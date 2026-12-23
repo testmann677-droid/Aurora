@@ -2410,6 +2410,10 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
     const float padding = 16.f;
     const float controlWidth = card.GetWidth() - 8.f - padding * 2.f;
     frame_size = ImVec2(controlWidth, 42.f);
+    // Round 20: fill the taller Window settings card by spreading its rows
+    // evenly instead of leaving one quiet strip at the bottom.
+    const float windowSpread = g_settingsSection == 1
+        ? ImClamp((card.GetHeight() - windowCardH) / 8.f, 0.f, 16.f) : 0.f;
 
     // Search stays outside the scrolling child, so it remains fixed at the
     // top of the card while the settings list moves underneath it.
@@ -2491,7 +2495,7 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
         const ImVec2 pos = ImGui::GetCursorScreenPos();
         draw->AddText(AuroraFont(aurora_semibold_font), 15.f, ImVec2(pos.x, pos.y),
             AuroraToneU32(0.96f), title);
-        ImGui::Dummy(ImVec2(0.f, 20.f));
+        ImGui::Dummy(ImVec2(0.f, 20.f + windowSpread * 0.5f));
     };
     auto rowGap = [&]() { ImGui::Dummy(ImVec2(0.f, 3.f)); };
 
@@ -2806,25 +2810,29 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
         const float rowWidth = controlWidth;
         const ImVec2 start = ImGui::GetCursorScreenPos();
         const ImRect closeRow(start, start + ImVec2(rowWidth, 70.f));
-        const ImRect minimizeRow(ImVec2(start.x, closeRow.Max.y + 10.f), ImVec2(closeRow.Max.x, closeRow.Max.y + 80.f));
-        const ImRect hotkeyRow(ImVec2(start.x, minimizeRow.Max.y + 10.f), ImVec2(closeRow.Max.x, minimizeRow.Max.y + 54.f));
+        const ImRect minimizeRow(ImVec2(start.x, closeRow.Max.y + 10.f + windowSpread),
+            ImVec2(closeRow.Max.x, closeRow.Max.y + 80.f + windowSpread));
+        const ImRect hotkeyRow(ImVec2(start.x, minimizeRow.Max.y + 10.f + windowSpread),
+            ImVec2(closeRow.Max.x, minimizeRow.Max.y + 54.f + windowSpread));
         static const char* closeOptions[4] = { "Exit app", "Minimize", "Hide to tray", "Hide all" };
         static const char* minimizeOptions[2] = { "Taskbar", "Tray" };
         AuroraSettingsChoiceRow("##CloseBehavior", "Close button", &aurora_close_action, closeOptions, 4, closeRow, 168.f);
         AuroraSettingsChoiceRow("##MinimizeBehavior", "Minimize button", &aurora_minimize_action, minimizeOptions, 2, minimizeRow, 168.f);
         AuroraHotkeyRow(draw, hotkeyRow, 168.f);
-        const ImRect suspendRow(ImVec2(start.x, hotkeyRow.Max.y + 10.f),
-            ImVec2(closeRow.Max.x, hotkeyRow.Max.y + 54.f));
+        const ImRect suspendRow(ImVec2(start.x, hotkeyRow.Max.y + 10.f + windowSpread),
+            ImVec2(closeRow.Max.x, hotkeyRow.Max.y + 54.f + windowSpread));
         AuroraSuspendHotkeyRow(draw, suspendRow, 168.f);
 
-        ImGui::SetCursorScreenPos(ImVec2(start.x, suspendRow.Max.y + 16.f));
+        ImGui::SetCursorScreenPos(ImVec2(start.x, suspendRow.Max.y + 16.f + windowSpread));
         AuroraSettingsToggleRow(draw, "##HideTaskbar", "Hide from taskbar", &aurora_hide_from_taskbar,
             "Removes the Aurora button from the taskbar. The tray icon and hotkey still work.");
+        ImGui::Dummy(ImVec2(0.f, windowSpread));
         AuroraSettingsToggleRow(draw, "##HideCapture", "Hide from screen capture", &aurora_hide_from_capture,
             "Excludes the menu from desktop capture while still leaving the overlays visible.");
+        ImGui::Dummy(ImVec2(0.f, windowSpread));
         AuroraSettingsToggleRow(draw, "##WindowAnimation", "Open and close animation", &aurora_window_anim_enabled,
             "Fades and scales the window in and out. Turn off to show and hide it instantly.");
-        rowGap();
+        ImGui::Dummy(ImVec2(0.f, 3.f + windowSpread));
     }
 
     if (g_settingsSection != 1)
@@ -5544,11 +5552,9 @@ static void AuroraDrawDragBindMenu(const ImRect& content)
     const int selected = action == 0 ? AuroraDragMacroTriggerSlot() : AuroraDragMacroConfirmSlot();
     const float width = 246.f;
     const float height = 118.f;
-    float x = ImClamp(g_dragBindMenuAnchor.x, content.Min.x + 8.f, content.Max.x - width - 8.f);
-    float y = g_dragBindMenuAnchor.y + 58.f;
-    if (y + height > content.Max.y - 8.f)
-        y = g_dragBindMenuAnchor.y - height - 6.f;
-    y = ImClamp(y, content.Min.y + 8.f, content.Max.y - height - 8.f);
+    const ImVec2 bindDisplay = ImGui::GetIO().DisplaySize;
+    float x = ImFloor((bindDisplay.x - width) * 0.5f);
+    float y = ImFloor((bindDisplay.y - height) * 0.5f - 18.f);
     const float t = static_cast<float>(ImClamp((ImGui::GetTime() - g_dragBindMenuOpened) / 0.12, 0.0, 1.0));
     y += (1.f - t) * 5.f;
 
@@ -7703,11 +7709,9 @@ static void AuroraDrawWallBindMenu(const ImRect& content)
         : AuroraUtilityWallRetakeWallSlot();
     const float width = 246.f;
     const float height = 118.f;
-    float x = ImClamp(g_wallBindMenuAnchor.x, content.Min.x + 8.f, content.Max.x - width - 8.f);
-    float y = g_wallBindMenuAnchor.y + 68.f;
-    if (y + height > content.Max.y - 8.f)
-        y = g_wallBindMenuAnchor.y - height - 6.f;
-    y = ImClamp(y, content.Min.y + 8.f, content.Max.y - height - 8.f);
+    const ImVec2 bindDisplay = ImGui::GetIO().DisplaySize;
+    float x = ImFloor((bindDisplay.x - width) * 0.5f);
+    float y = ImFloor((bindDisplay.y - height) * 0.5f - 18.f);
     const float t = static_cast<float>(ImClamp((ImGui::GetTime() - g_wallBindMenuOpened) / 0.12, 0.0, 1.0));
     y += (1.f - t) * 5.f;
 
@@ -9600,7 +9604,7 @@ void AuroraDrawWallAnalyzerWindow()
     AuroraDrawPopupBackdrop();
     ImGuiViewport* viewport = ImGui::GetMainViewport();
     const float width = 460.f;
-    const float height = view.scanning ? 184.f : 158.f;
+    const float height = view.scanning ? 196.f : 158.f;
     const ImVec2 pos(viewport->Pos.x + (viewport->Size.x - width) * 0.5f,
         viewport->Pos.y + (viewport->Size.y - height) * 0.5f - 18.f);
     ImGui::SetNextWindowPos(pos, ImGuiCond_Always);
