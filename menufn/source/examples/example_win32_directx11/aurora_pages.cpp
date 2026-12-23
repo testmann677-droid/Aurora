@@ -1298,16 +1298,19 @@ void AuroraDrawSoundPopup()
         return;
     }
 
-    const float rowHeight = 30.f;
-    const float padding = 8.f;
-    const float width = 264.f;
-    const float contentHeight = rowHeight * static_cast<float>(items.size());
+    // Round 22: all embedded cues in one 2-column grid that fits without
+    // scrolling, including at 900x680.
+    const int count = static_cast<int>(items.size());
+    const int cols = 2;
+    const int rows = (count + cols - 1) / cols;
+    const float padding = 10.f;
+    const float colGap = 10.f;
+    const float rowHeight = 32.f;
+    const float rowStep = 36.f;
+    const float width = 444.f;
+    const float gridHeight = rows > 0 ? rows * rowHeight + (rows - 1) * (rowStep - rowHeight) : 0.f;
+    const float height = gridHeight + padding * 2.f;
     const ImVec2 display = ImGui::GetIO().DisplaySize;
-    const float maxListHeight = ImMax(120.f, ImMin(360.f, display.y - 60.f));
-    const int maxRows = ImMax(2, static_cast<int>((maxListHeight - padding * 2.f) / rowHeight));
-    const int visibleRows = ImMin(static_cast<int>(items.size()), maxRows);
-    const float height = visibleRows * rowHeight + padding * 2.f;
-    const bool scrolls = visibleRows < static_cast<int>(items.size());
     ImVec2 position(g_soundPopupAnchor.x, g_soundPopupAnchor.y + 4.f);
     if (position.y + height > display.y - 8.f)
         position.y = g_soundPopupAnchor.y - g_soundFieldHeight - height - 6.f;
@@ -1325,32 +1328,51 @@ void AuroraDrawSoundPopup()
     ImGui::PushStyleColor(ImGuiCol_Border, ImGui::GetColorU32(AuroraMainBorderTone(0.34f).Value));
     const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove
         | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing
-        | (scrolls ? ImGuiWindowFlags_AlwaysVerticalScrollbar : ImGuiWindowFlags_NoScrollbar);
+        | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse;
     if (ImGui::Begin("##AuroraSoundPopup", nullptr, flags))
     {
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        const float rowWidth = width - padding * 2.f - (scrolls ? 18.f : 0.f);
-        for (int i = 0; i < static_cast<int>(items.size()); ++i)
+        const ImVec2 winPos = ImGui::GetWindowPos();
+        const float cellW = (width - padding * 2.f - colGap) / static_cast<float>(cols);
+        const float startX = winPos.x + padding;
+        const float startY = winPos.y + padding;
+        for (int i = 0; i < count; ++i)
         {
-            const ImVec2 rowMin = ImGui::GetCursorScreenPos();
-            ImGui::InvisibleButton("##SoundItem", ImVec2(rowWidth, rowHeight));
+            const int col = i % cols;
+            const int row = i / cols;
+            const ImVec2 rowMin(startX + col * (cellW + colGap), startY + row * rowStep);
+            const ImRect box(rowMin, rowMin + ImVec2(cellW, rowHeight));
+            ImGui::PushID(i);
+            ImGui::SetCursorScreenPos(box.Min);
+            ImGui::InvisibleButton("##SoundItem", box.GetSize());
             const bool hovered = ImGui::IsItemHovered();
-            if (hovered)
-                draw->AddRectFilled(rowMin, rowMin + ImVec2(rowWidth, rowHeight), AuroraToneU32(0.06f), 6.f);
             const bool selected = i == aurora_hover_sound_index;
+            if (hovered)
+                ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+            ImVec4 fill = AuroraControlSurface(selected ? 0.50f + 0.06f : 0.28f + (hovered ? 0.12f : 0.f));
+            if (selected)
+                fill = ImLerp(fill, AuroraAccentTone(), 0.16f);
+            draw->AddRectFilled(box.Min, box.Max, ImGui::GetColorU32(fill), 8.f);
+            draw->AddRect(box.Min, box.Max,
+                selected ? AuroraAccentColorU32(0.44f) : AuroraToneU32(0.09f + (hovered ? 0.08f : 0.f)),
+                8.f, 0, 1.f);
+            const std::string& name = items[static_cast<size_t>(i)];
+            const float textW = AuroraTextWidth(AuroraFont(small_font), aurora_font_body, name.c_str());
+            draw->AddText(AuroraFont(small_font), aurora_font_body,
+                ImVec2(box.GetCenter().x - textW * 0.5f, box.GetCenter().y - 8.f),
+                AuroraToneU32(selected ? 0.98f : 0.88f), name.c_str());
             if (selected)
             {
-                draw->AddRectFilled(rowMin, rowMin + ImVec2(rowWidth, rowHeight), AuroraAccentColorU32(0.14f), 8.f);
-                draw->AddCircleFilled(rowMin + ImVec2(10.f, rowHeight * 0.5f), 2.2f, AuroraAccentColorU32(0.92f), 10);
+                const ImVec2 dot(box.Max.x - 12.f, box.GetCenter().y);
+                draw->AddCircleFilled(dot, 2.8f, AuroraAccentColorU32(0.90f), 12);
             }
-            draw->AddText(AuroraFont(small_font), aurora_font_body, rowMin + ImVec2(selected ? 20.f : 10.f, 7.f),
-                selected ? AuroraToneU32(0.96f) : AuroraToneU32(0.90f), items[static_cast<size_t>(i)].c_str());
             if (ImGui::IsItemClicked())
             {
                 aurora_hover_sound_index = i;
                 AuroraAudioPlay(i, 1.f);
                 g_soundPopupOpen = false;
             }
+            ImGui::PopID();
         }
     }
     ImGui::End();
@@ -1814,7 +1836,8 @@ static void AuroraProfileNotify(const char* text)
     g_profileMessageUntil = ImGui::GetTime() + 3.0;
 }
 
-static bool AuroraProfileButton(const char* label, float width = 0.f, bool accent = false, bool enabled = true)
+static bool AuroraProfileButton(const char* label, float width = 0.f, bool accent = false, bool enabled = true,
+    bool danger = false)
 {
     const ImVec2 textSize = ImGui::CalcTextSize(label);
     const float w = width > 0.f ? width : textSize.x + 24.f;
@@ -1831,13 +1854,25 @@ static bool AuroraProfileButton(const char* label, float width = 0.f, bool accen
         ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
     const bool pressed = enabled && ImGui::IsItemClicked();
     ImGui::PopID();
-    const float fillA = !enabled ? 0.05f
-        : held ? (accent ? 0.34f : 0.22f)
-        : hovered ? (accent ? 0.30f : 0.18f)
-        : (accent ? 0.24f : 0.12f);
-    draw->AddRectFilled(min, min + size, ImGui::GetColorU32(ImVec4(1.f, 1.f, 1.f, fillA)), 8.f);
-    const float borderA = !enabled ? 0.14f : accent ? 0.45f : 0.24f;
-    draw->AddRect(min, min + size, AuroraToneU32(borderA), 8.f, 0, 1.f);
+    if (danger)
+    {
+        // Round 22: destructive action uses a muted red fill and border so
+        // it cannot be mistaken for a normal button such as Cancel.
+        const float dangerA = !enabled ? 0.10f : held ? 0.52f : hovered ? 0.44f : 0.30f;
+        draw->AddRectFilled(min, min + size, ImGui::GetColorU32(ImVec4(0.62f, 0.27f, 0.26f, dangerA)), 8.f);
+        const float dangerBorderA = !enabled ? 0.20f : hovered ? 0.78f : 0.52f;
+        draw->AddRect(min, min + size, ImGui::GetColorU32(ImVec4(0.80f, 0.42f, 0.40f, dangerBorderA)), 8.f, 0, 1.f);
+    }
+    else
+    {
+        const float fillA = !enabled ? 0.05f
+            : held ? (accent ? 0.34f : 0.22f)
+            : hovered ? (accent ? 0.30f : 0.18f)
+            : (accent ? 0.24f : 0.12f);
+        draw->AddRectFilled(min, min + size, ImGui::GetColorU32(ImVec4(1.f, 1.f, 1.f, fillA)), 8.f);
+        const float borderA = !enabled ? 0.14f : accent ? 0.45f : 0.24f;
+        draw->AddRect(min, min + size, AuroraToneU32(borderA), 8.f, 0, 1.f);
+    }
     draw->AddText(ImVec2(min.x + (w - textSize.x) * 0.5f, min.y + (h - textSize.y) * 0.5f),
         AuroraToneU32(enabled ? 0.98f : 0.74f), label);
     return pressed;
@@ -2079,7 +2114,7 @@ static void AuroraDrawProfilePopups()
         {
             ImGui::TextWrapped("Delete \"%s\"?", g_profileDeleteName.c_str());
             ImGui::Dummy(ImVec2(0.f, 4.f));
-            if (AuroraProfileButton("Delete", 180.f, true))
+            if (AuroraProfileButton("Delete", 180.f, false, true, true))
             {
                 std::string text;
                 std::error_code error;
@@ -2448,7 +2483,7 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
         ImVec2(card.Max.x - 20.f, card.Min.y + 50.f));
     ImGui::PushID("##AuroraSettingsSearch");
     ImGui::SetCursorScreenPos(searchRect.Min);
-    ImGui::SetNextItemWidth(searchRect.GetWidth() - 34.f);
+    ImGui::SetNextItemWidth(searchRect.GetWidth());
     draw->AddRectFilled(searchRect.Min, searchRect.Max, AuroraControlU32(0.34f), aurora_radius_control);
     draw->AddRect(searchRect.Min, searchRect.Max, AuroraToneU32(0.10f), aurora_radius_control, 0, 1.f);
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(26.f, 9.f));
@@ -9396,7 +9431,29 @@ void AuroraDrawColorPopups()
         {
             ImDrawList* draw = ImGui::GetWindowDrawList();
             pickerHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
-            draw->AddText(AuroraFont(aurora_section_font), aurora_font_body, ImGui::GetCursorScreenPos(), AuroraToneU32(0.86f), "Color picker");
+            const ImVec2 pickerPos = ImGui::GetWindowPos();
+            const ImVec2 pickerSize = ImGui::GetWindowSize();
+            const ImVec2 pickerContent = ImGui::GetCursorScreenPos();
+            draw->AddText(AuroraFont(aurora_section_font), aurora_font_body, pickerContent, AuroraToneU32(0.86f), "Color picker");
+            // Round 22: visible close X in the top-right corner, same style as
+            // the other dialogs.
+            const ImRect pickerClose(ImVec2(pickerPos.x + pickerSize.x - 42.f, pickerPos.y + 7.f),
+                ImVec2(pickerPos.x + pickerSize.x - 10.f, pickerPos.y + 39.f));
+            ImGui::SetCursorScreenPos(pickerClose.Min);
+            ImGui::InvisibleButton("##closePicker", pickerClose.GetSize());
+            const bool pickerCloseHovered = ImGui::IsItemHovered();
+            if (pickerCloseHovered)
+                ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+            if (ImGui::IsItemClicked())
+                state.open = false;
+            draw->AddRectFilled(pickerClose.Min, pickerClose.Max,
+                ImGui::GetColorU32(AuroraControlTone(pickerCloseHovered ? 0.46f : 0.26f).Value), 8.f);
+            const ImVec2 pickerCloseCenter = pickerClose.GetCenter();
+            draw->AddLine(pickerCloseCenter - ImVec2(4.f, 4.f), pickerCloseCenter + ImVec2(4.f, 4.f),
+                AuroraToneU32(pickerCloseHovered ? 0.94f : 0.74f), 1.4f);
+            draw->AddLine(pickerCloseCenter + ImVec2(-4.f, 4.f), pickerCloseCenter + ImVec2(4.f, -4.f),
+                AuroraToneU32(pickerCloseHovered ? 0.94f : 0.74f), 1.4f);
+            ImGui::SetCursorScreenPos(pickerContent);
             ImGui::Dummy(ImVec2(0.f, 18.f));
 
             const ImVec2 svMin = ImGui::GetCursorScreenPos();
@@ -9673,7 +9730,11 @@ void AuroraDrawWallAnalyzerWindow()
         }
 
         const float btnY = p.y + size.y - 56.f;
-        const ImRect scanBtn(ImVec2(p.x + 24.f, btnY), ImVec2(p.x + 24.f + 148.f, btnY + 34.f));
+        // Round 22: same right-aligned button row as the other dialogs.
+        const ImRect closeBtn(ImVec2(p.x + width - 24.f - 92.f, btnY),
+            ImVec2(p.x + width - 24.f, btnY + 34.f));
+        const ImRect scanBtn(ImVec2(closeBtn.Min.x - 10.f - 148.f, btnY),
+            ImVec2(closeBtn.Min.x - 10.f, btnY + 34.f));
         ImGui::PushID("##wallAnalyzerScanButton");
         ImGui::SetCursorScreenPos(scanBtn.Min);
         ImGui::InvisibleButton("##scan", scanBtn.GetSize());
@@ -9687,13 +9748,13 @@ void AuroraDrawWallAnalyzerWindow()
             AuroraAccentColorU32(view.scanning ? 0.08f : 0.14f + scanHover * 0.10f), aurora_radius_control);
         draw->AddRect(scanBtn.Min, scanBtn.Max,
             AuroraAccentColorU32(view.scanning ? 0.16f : 0.36f + scanHover * 0.18f), aurora_radius_control, 0, 1.f);
-        const float scanW = AuroraTextWidth(AuroraFont(small_font), aurora_font_body, "Scan");
+        const char* scanLabel = view.wallDetected ? "Scan again" : "Scan";
+        const float scanW = AuroraTextWidth(AuroraFont(small_font), aurora_font_body, scanLabel);
         draw->AddText(AuroraFont(small_font), aurora_font_body,
             ImVec2(scanBtn.GetCenter().x - scanW * 0.5f, scanBtn.GetCenter().y - 8.f),
-            AuroraToneU32(view.scanning ? 0.72f : 0.96f), "Scan");
+            AuroraToneU32(view.scanning ? 0.72f : 0.96f), scanLabel);
         ImGui::PopID();
 
-        const ImRect closeBtn(ImVec2(scanBtn.Max.x + 10.f, btnY), ImVec2(scanBtn.Max.x + 10.f + 92.f, btnY + 34.f));
         ImGui::PushID("##wallAnalyzerCloseButton");
         ImGui::SetCursorScreenPos(closeBtn.Min);
         ImGui::InvisibleButton("##close", closeBtn.GetSize());
