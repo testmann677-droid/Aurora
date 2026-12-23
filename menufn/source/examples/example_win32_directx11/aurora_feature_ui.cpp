@@ -238,9 +238,12 @@ void AuroraDrawFeatureSoundBar(ImDrawList* draw, const ImRect& rect, int feature
 
     const char* title = AuroraSequenceFeatureName(feature);
     ImFont* labelFont = SeqFont(small_font);
-    const ImVec2 titleExtent = labelFont->CalcTextSizeA(aurora_font_caption, FLT_MAX, 0.f, title);
-    draw->AddText(labelFont, aurora_font_caption,
-        ImVec2(rect.Min.x + inset, rowCenter - titleExtent.y * 0.5f), SeqTextU32(0.62f), title);
+    const bool narrowBar = rect.GetWidth() < 700.f;
+    const ImVec2 titleExtent = narrowBar ? ImVec2(0.f, 0.f)
+        : labelFont->CalcTextSizeA(aurora_font_caption, FLT_MAX, 0.f, title);
+    if (!narrowBar)
+        draw->AddText(labelFont, aurora_font_caption,
+            ImVec2(rect.Min.x + inset, rowCenter - titleExtent.y * 0.5f), SeqTextU32(0.62f), title);
 
     // Three groups: sound switches, pitch stepper, previews. Groups are
     // separated by 20 px gaps with a 1 px divider so nothing runs together.
