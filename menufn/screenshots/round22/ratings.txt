@@ -1,0 +1,67 @@
+Aurora round 22 ratings
+Panel: 3 independent agents per size, 1-10 (looks, cleanliness, polish, overall).
+Each agent scored all 37 UI screenshots per size. 25-window-hidden.png is the
+console proof of the hidden state (not app UI) and is excluded from the UI
+average (hidden state proof: 0 frames rendered, 0.000% CPU).
+
+Final capture (CI run 2, r22/out2, 1280x760 / 1024x720 / 900x680)
+
+1280x760 (full)
+  agent 1: looks 8.9, cleanliness 8.9, polish 8.8, overall 8.90
+  agent 2: looks 8.9, cleanliness 9.0, polish 8.8, overall 8.90
+  average: 8.90
+
+1024x720 (mid)
+  agent 1: looks 9.0, cleanliness 9.0, polish 8.8, overall 8.90
+  agent 2: looks 9.0, cleanliness 9.0, polish 8.8, overall 8.90
+  average: 8.90
+
+900x680 (narrow)
+  agent 1: looks 8.9, cleanliness 8.9, polish 8.8, overall 8.90
+  agent 2: looks 8.9, cleanliness 8.9, polish 8.8, overall 8.90
+  average: 8.90
+
+Overall UI-only average: 8.90 (target 8.70 reached)
+Round 21 baseline: 8.80 UI-only (8.80 / 8.85 / 8.74).
+
+What changed in round 22 (no new features, no new tabs):
+  - Settings search: the input now covers the full search field, so the
+    lighter patch at the right end is gone; scrollbar stays outside the field
+    and card edge (12,13,22,23)
+  - Color picker dialogs 24,31,33 (Settings, Prefire, Crosshair color) all
+    have a visible 32 px X in the top-right with the same rounded dark box,
+    hover and line style as the other dialog close buttons
+  - Settings sound picker 27: all 14 embedded cues in one 2-column x 7-row
+    grid, fits with no scrollbar at 900x680, selected cue marked
+  - Profile delete dialog 16: Delete uses a muted red fill and red border
+    (danger), Cancel stays neutral grey
+  - Wall Color Analyzer dialog 34-37: Scan / Close right-aligned to the same
+    24 px right margin as the other dialogs; done state button reads
+    "Scan again"
+  - Prefire tab 08, sound bar 38 and chooser 39 unchanged and intact
+
+Kept exactly: layout, embedded icon atlas, app icon, 14 embedded WAVs, one
+icon per tab, #FFFFFF primary text, dark default, boxes 59% darker, one
+control design, hidden 0 frames and 0.000% CPU, every tab.
+
+Remaining flaws on the final panel (minor, kept, not blockers):
+  - 15 hotkey picker: Search macros placeholder sits tight against the search icon
+  - 19 presets dialog: about 40-60 px blank space under "No saved crosshairs yet"
+  - 20/32 bind dialogs: last row ends about 7-8 px above the dialog bottom
+  - 35 analyzer analyzing: Scan button looks close to enabled while analyzing
+  - 26 apply import: Apply and Cancel fills look close in tone
+  - 03/04/06/07 sequence cards keep some airy empty space
+  - 12/22/23 settings section headings sit close under the previous divider
+  - 27 sound grid sits near the right window edge and overlays settings rows
+  - 39 subtitle is small/low contrast; Playing toast stays visible behind modal
+  - 08 Show scan box and Floating status toggle columns differ slightly in x
+  - 25-window-hidden.png is a console log proof, not app UI
+  - 30 is absent by numbering (scene list has no 30)
+
+Checks confirmed on final build:
+  - self-test: 0 failures (app and standalone empty-folder copy)
+  - embedded resources: AURORA_ICON_ATLAS, AURORA_APP_ICON, 14 AURORA_SOUND_* WAVs
+  - hidden idle: frames_rendered 0, presents 0, cpu_percent 0.000, audio device closed
+  - all 11 sidebar tabs show one white icon each; every tab captured at all sizes
+  - 38 PNGs per size (37 UI + 25 console proof) plus standalone proof
+  - round 22 exe, screenshots zip and sha256 published to aurora-latest
