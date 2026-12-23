@@ -8419,16 +8419,13 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         AuroraRequestConfigSave();
     }
 
-    const bool stackedColumns = content.GetWidth() < 760.f;
-    const float gap = stackedColumns ? 12.f : 16.f;
+    const float gap = 16.f;
     const bool compactPrefire = content.GetWidth() < 860.f;
     const float pad = compactPrefire ? 12.f : 20.f;
     const float top = content.Min.y + kAuroraStatusHeaderHeight + 16.f;
-    const float leftWidth = stackedColumns ? content.GetWidth()
-        : compactPrefire ? ImFloor(content.GetWidth() * 0.46f)
+    const float leftWidth = compactPrefire ? ImFloor(content.GetWidth() * 0.46f)
         : ImClamp(content.GetWidth() * 0.45f, 330.f, 520.f);
-    const float targetCardH = stackedColumns ? 486.f : (content.Max.y - top);
-    const ImRect targetCard(ImVec2(content.Min.x, top), ImVec2(content.Min.x + leftWidth, top + targetCardH));
+    const ImRect targetCard(ImVec2(content.Min.x, top), ImVec2(content.Min.x + leftWidth, content.Max.y));
     // Trigger rows use one 16 px gap between rows. The card height follows
     // the visible rows, with 20 px padding above the bottom edge.
     const float triggerTitleH = AuroraFont(aurora_section_font)->CalcTextSizeA(
@@ -8437,9 +8434,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         settings.triggerToggleMode ? 1.f : 0.f, 16.f);
     const bool showToggleBehavior = settings.triggerToggleMode || toggleReveal > 0.01f;
     const bool pumpWarning = settings.pressPumpAtEnd && settings.pumpKey == 0;
-    const float triggerInnerW = stackedColumns
-        ? (content.Max.x - content.Min.x) - pad * 2.f
-        : (content.Max.x - (content.Min.x + leftWidth + gap)) - pad * 2.f;
+    const float triggerInnerW = (content.Max.x - (content.Min.x + leftWidth + gap)) - pad * 2.f;
     const bool stackedTriggers = triggerInnerW < 290.f;
     float modeRowH = 30.f;
     float shootRowH = stackedTriggers ? 62.f : 38.f;
@@ -8457,9 +8452,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
     if (showToggleBehavior) triggerRowSum += toggleBehaviorH;
     float triggerCardH = pad + triggerTitleH + 16.f + triggerRowSum
         + 16.f * static_cast<float>(visibleTriggerRows - 1) + 20.f;
-    const float triggerAvailableH = stackedColumns
-        ? content.Max.y - (targetCard.Max.y + gap)
-        : content.Max.y - top;
+    const float triggerAvailableH = content.Max.y - top;
     auto trimTriggerRow = [&](float& h, float minH)
     {
         if (triggerCardH <= triggerAvailableH)
@@ -8481,11 +8474,8 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
     trimTriggerRow(modeRowH, 26.f);
     trimTriggerRow(pumpRowH, 26.f);
     trimTriggerRow(missToggleH, 26.f);
-    const ImRect triggerCard = stackedColumns
-        ? ImRect(ImVec2(content.Min.x, targetCard.Max.y + gap),
-            ImVec2(content.Max.x, targetCard.Max.y + gap + ImMin(triggerAvailableH, triggerCardH)))
-        : ImRect(ImVec2(targetCard.Max.x + gap, top),
-            ImVec2(content.Max.x, top + ImMin(triggerAvailableH, triggerCardH)));
+    const ImRect triggerCard(ImVec2(targetCard.Max.x + gap, top),
+        ImVec2(content.Max.x, top + ImMin(triggerAvailableH, triggerCardH)));
     AuroraCard(draw, targetCard);
     AuroraCard(draw, triggerCard);
 
@@ -8884,25 +8874,20 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
             AuroraToneU32(boxClearHovered ? 0.86f : 0.56f), 1.2f);
     }
 
-    const float overlayGap = compactPrefire ? 4.f : 8.f;
+    const float overlayGap = compactPrefire ? 2.f : 8.f;
     const float overlayRowTop = showY + rowHeight + overlayGap;
-    const bool stackedOverlay = targetW < 360.f;
-    const float overlayHeight = stackedOverlay ? 62.f : rowHeight;
+    const bool compactOverlay = targetW < 360.f;
+    const float lockWidth = compactOverlay ? 54.f : 72.f;
+    const float overlayKeyWidth = compactOverlay ? 50.f : keyW;
+    const float overlayHeight = rowHeight;
     const float overlayCenterY = overlayRowTop + rowHeight * 0.5f;
     const float overlayLine2Y = overlayRowTop + 34.f;
-    const ImRect overlayLockRect = stackedOverlay
-        ? ImRect(ImVec2(showRight - 72.f, overlayLine2Y), ImVec2(showRight, overlayLine2Y + controlH))
-        : ImRect(ImVec2(showRight - 72.f, overlayCenterY - controlH * 0.5f),
-            ImVec2(showRight, overlayCenterY + controlH * 0.5f));
-    const ImRect overlayKeyRect = stackedOverlay
-        ? ImRect(ImVec2(targetX, overlayLine2Y), ImVec2(overlayLockRect.Min.x - 8.f, overlayLine2Y + controlH))
-        : ImRect(ImVec2(overlayLockRect.Min.x - 8.f - keyW, overlayCenterY - controlH * 0.5f),
-            ImVec2(overlayLockRect.Min.x - 8.f, overlayCenterY + controlH * 0.5f));
-    const ImRect overlaySwitch = stackedOverlay
-        ? ImRect(ImVec2(showRight - switchW, overlayRowTop + 8.f),
-            ImVec2(showRight, overlayRowTop + 8.f + switchH))
-        : ImRect(ImVec2(overlayKeyRect.Min.x - 8.f - switchW, overlayCenterY - switchH * 0.5f),
-            ImVec2(overlayKeyRect.Min.x - 8.f, overlayCenterY + switchH * 0.5f));
+    const ImRect overlayLockRect(ImVec2(showRight - lockWidth, overlayCenterY - controlH * 0.5f),
+        ImVec2(showRight, overlayCenterY + controlH * 0.5f));
+    const ImRect overlayKeyRect(ImVec2(overlayLockRect.Min.x - 6.f - overlayKeyWidth, overlayCenterY - controlH * 0.5f),
+        ImVec2(overlayLockRect.Min.x - 6.f, overlayCenterY + controlH * 0.5f));
+    const ImRect overlaySwitch(ImVec2(overlayKeyRect.Min.x - 6.f - switchW, overlayCenterY - switchH * 0.5f),
+        ImVec2(overlayKeyRect.Min.x - 6.f, overlayCenterY + switchH * 0.5f));
     bool overlayEnabled = settings.overlayStatusEnabled;
     AuroraCrosshairSwitch(draw, "##PrefireOverlayEnabled", overlaySwitch, &overlayEnabled);
     if (overlayEnabled != settings.overlayStatusEnabled)
@@ -8910,9 +8895,13 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         AuroraPrefireSetOverlayEnabled(overlayEnabled);
         AuroraRequestConfigSave();
     }
-    draw->AddText(AuroraFont(small_font), aurora_font_body,
-        ImVec2(targetX, overlayRowTop + (stackedOverlay ? 10.f : 14.f)),
-        AuroraToneU32(0.80f), "Floating status");
+    {
+        const float labelMaxW = ImMax(48.f, overlaySwitch.Min.x - 8.f - targetX);
+        const std::string fittedLabel = AuroraCrosshairFitText(AuroraFont(small_font), aurora_font_body,
+            "Floating status", labelMaxW);
+        draw->AddText(AuroraFont(small_font), aurora_font_body,
+            ImVec2(targetX, overlayCenterY - 8.f), AuroraToneU32(0.80f), fittedLabel.c_str());
+    }
     ImGui::PushID("##PrefireOverlayHotkey");
     ImGui::SetCursorScreenPos(overlayKeyRect.Min);
     ImGui::InvisibleButton("##overlayHotkey", overlayKeyRect.GetSize());
@@ -8993,9 +8982,9 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
     // middle, minus / 72 px value / plus on the right. Scan rate keeps the
     // full 20 px bottom padding.
     {
-        const float bottomPad = compactPrefire ? 12.f : 20.f;
-        const float scanY = targetCard.Max.y - bottomPad - 42.f;
-        const float coolY = scanY - (compactPrefire ? 0.f : 2.f) - 42.f;
+        const float bottomPad = compactPrefire ? 8.f : 20.f;
+        const float scanY = targetCard.Max.y - bottomPad - 36.f;
+        const float coolY = scanY - (compactPrefire ? 2.f : 2.f) - 40.f;
 
         float cooldown = static_cast<float>(settings.cooldownMs);
         const float previousCooldown = cooldown;
@@ -9241,35 +9230,9 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
 void AuroraDrawPrefirePage(ImDrawList* draw, const ImRect& content)
 {
     constexpr float kSoundBarSpace = 58.f;
-    if (content.GetWidth() < 760.f)
-    {
-        ImRect view = content;
-        view.Max.y = ImMax(view.Min.y + 140.f, view.Max.y - kSoundBarSpace);
-        ImGui::SetCursorScreenPos(view.Min);
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.f, 0.f));
-        ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 8.f);
-        ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.f, 0.f, 0.f, 0.f));
-        ImGui::BeginChild("##PrefireNarrowScroll", view.GetSize(), false, ImGuiWindowFlags_None);
-        ImGui::SetCursorPos(ImVec2(0.f, 1040.f));
-        ImGui::Dummy(ImVec2(1.f, 1.f));
-        const float scrollY = ImGui::GetScrollY();
-        const float availW = ImMax(300.f, ImGui::GetWindowSize().x - 10.f);
-        ImDrawList* bodyDraw = ImGui::GetWindowDrawList();
-        ImRect body(ImVec2(view.Min.x, view.Min.y - scrollY),
-            ImVec2(view.Min.x + availW, view.Min.y - scrollY + 1040.f));
-        bodyDraw->PushClipRect(view.Min, view.Max, true);
-        AuroraDrawPrefirePageBody(bodyDraw, body);
-        bodyDraw->PopClipRect();
-        ImGui::EndChild();
-        ImGui::PopStyleColor();
-        ImGui::PopStyleVar(2);
-    }
-    else
-    {
-        ImRect body = content;
-        body.Max.y = ImMax(body.Min.y + 140.f, body.Max.y - kSoundBarSpace);
-        AuroraDrawPrefirePageBody(draw, body);
-    }
+    ImRect body = content;
+    body.Max.y = ImMax(body.Min.y + 140.f, body.Max.y - kSoundBarSpace);
+    AuroraDrawPrefirePageBody(draw, body);
     const ImRect soundBar(ImVec2(content.Min.x, content.Max.y - 50.f), content.Max);
     AuroraDrawFeatureSoundBar(draw, soundBar, AuroraSeqPrefire);
 }
