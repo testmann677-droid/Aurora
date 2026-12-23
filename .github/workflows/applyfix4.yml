@@ -1,0 +1,25 @@
+name: Apply header clip fix
+on:
+  push:
+    paths:
+      - '.github/workflows/applyfix4.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/srcfix4.tar.gz 'https://tmpfiles.org/dl/1798027353.2f09fceb066a7e9e/wSAb4wRpa6aS/srcfix4.tar.gz'
+          file /tmp/srcfix4.tar.gz
+          tar tzf /tmp/srcfix4.tar.gz
+          tar xzf /tmp/srcfix4.tar.gz -C .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add menufn/source/examples/example_win32_directx11/aurora_pages.cpp
+          git commit -m 'Round 17 keep Drag Edit header visible'
+          git push origin HEAD:main
