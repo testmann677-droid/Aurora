@@ -4524,8 +4524,30 @@ static void AuroraDrawCrosshairColorPopup()
     {
         ImDrawList* draw = ImGui::GetWindowDrawList();
         pickerHovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
-        draw->AddText(AuroraFont(aurora_section_font), aurora_font_body, ImGui::GetCursorScreenPos(),
+        const ImVec2 colorPos = ImGui::GetWindowPos();
+        const ImVec2 colorSize = ImGui::GetWindowSize();
+        const ImVec2 colorContent = ImGui::GetCursorScreenPos();
+        draw->AddText(AuroraFont(aurora_section_font), aurora_font_body, colorContent,
             AuroraToneU32(0.86f), g_crosshairColorTarget == 1 ? "Outline color" : "Crosshair color");
+        // Round 22: visible close X in the top-right corner, same style as
+        // the other dialogs.
+        const ImRect colorClose(ImVec2(colorPos.x + colorSize.x - 42.f, colorPos.y + 7.f),
+            ImVec2(colorPos.x + colorSize.x - 10.f, colorPos.y + 39.f));
+        ImGui::SetCursorScreenPos(colorClose.Min);
+        ImGui::InvisibleButton("##closeCrosshairColor", colorClose.GetSize());
+        const bool colorCloseHovered = ImGui::IsItemHovered();
+        if (colorCloseHovered)
+            ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+        if (ImGui::IsItemClicked())
+            g_crosshairColorOpen = false;
+        draw->AddRectFilled(colorClose.Min, colorClose.Max,
+            ImGui::GetColorU32(AuroraControlTone(colorCloseHovered ? 0.46f : 0.26f).Value), 8.f);
+        const ImVec2 colorCloseCenter = colorClose.GetCenter();
+        draw->AddLine(colorCloseCenter - ImVec2(4.f, 4.f), colorCloseCenter + ImVec2(4.f, 4.f),
+            AuroraToneU32(colorCloseHovered ? 0.94f : 0.74f), 1.4f);
+        draw->AddLine(colorCloseCenter + ImVec2(-4.f, 4.f), colorCloseCenter + ImVec2(4.f, -4.f),
+            AuroraToneU32(colorCloseHovered ? 0.94f : 0.74f), 1.4f);
+        ImGui::SetCursorScreenPos(colorContent);
         ImGui::Dummy(ImVec2(0.f, 18.f));
 
         const ImVec2 svMin = ImGui::GetCursorScreenPos();
