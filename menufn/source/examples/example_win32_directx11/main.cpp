@@ -5290,6 +5290,10 @@ static int AuroraRunSelfTests()
         // press after resume. The suspension toggle itself always works.
         const bool savedAutoEnabled = AuroraUtilityAutoBuildEnabled();
         const int savedAutoTrigger = AuroraUtilityAutoBuildTrigger();
+        AuroraUtilityBindings suspendBindings = AuroraUtilityGetBindings();
+        const int savedAutoBind = suspendBindings.autoBuild;
+        suspendBindings.autoBuild = VK_F18;
+        AuroraUtilitySetBindings(suspendBindings);
         AuroraPrefireWallClose();
         AuroraHotkeysSetSuspended(false);
         AuroraUtilitySetPauseWhenMenuOpen(false);
@@ -5315,6 +5319,8 @@ static int AuroraRunSelfTests()
         SelfCheck(!AuroraHotkeysSuspended(), "suspend toggle resumes and latches clear");
         AuroraUtilitySetAutoBuildTrigger(savedAutoTrigger);
         AuroraUtilitySetAutoBuildEnabled(savedAutoEnabled);
+        suspendBindings.autoBuild = savedAutoBind;
+        AuroraUtilitySetBindings(suspendBindings);
         AuroraUtilitySetPauseWhenMenuOpen(true);
 
         // Prefire is silent while suspended and resumes only on fresh input.
