@@ -459,7 +459,7 @@ void AuroraDrawFeatureSoundBar(ImDrawList* draw, const ImRect& rect, int feature
         ImDrawList* dl = ImGui::GetWindowDrawList();
         const ImVec2 wp = ImGui::GetWindowPos();
         const ImVec2 ws = ImGui::GetWindowSize();
-        dl->AddRectFilled(wp, wp + ws, ImGui::GetColorU32(AuroraSurface(1.f)), 16.f);
+        dl->AddRectFilled(wp, wp + ws, ImGui::GetColorU32(AuroraSurfaceTone(1.f).Value), 16.f);
         dl->AddRect(wp + ImVec2(0.5f, 0.5f), wp + ws - ImVec2(0.5f, 0.5f), AuroraAccentColorU32(0.26f), 16.f, 0, 1.f);
         dl->AddRectFilled(wp + ImVec2(20.f, 22.f), wp + ImVec2(24.f, 42.f), AuroraAccentColorU32(0.84f), 2.f);
         dl->AddText(SeqFont(aurora_semibold_font), 20.f, wp + ImVec2(34.f, 21.f),
