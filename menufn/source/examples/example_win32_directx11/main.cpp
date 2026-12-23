@@ -6092,6 +6092,7 @@ int main(int, char**)
 
             draw->AddRect(origin + ImVec2(0.5f, 0.5f), origin + ImVec2(width - 0.5f, height - 0.5f),
                 ImGui::GetColorU32(ImVec4(1.f, 1.f, 1.f, 0.055f)), style.WindowRounding, ImDrawFlags_RoundCornersAll, 1.f);
+            AuroraDrawPopupScrim(draw);
         }
         ImGui::End();
 

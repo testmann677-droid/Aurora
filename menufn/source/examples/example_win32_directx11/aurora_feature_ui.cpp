@@ -138,7 +138,7 @@ namespace
 // stay readable, and the whole column stays inside the sequence card.
 TransitionBadgeLayout LayoutTransitionBadges(const ImVec2& center, float gapWidth)
 {
-    const float width = std::clamp(gapWidth - 6.f, 26.f, 40.f);
+    const float width = std::clamp(gapWidth - 4.f, 30.f, 42.f);
     TransitionBadgeLayout layout;
     layout.delay = ImRect(ImVec2(center.x - width * 0.5f, center.y - 27.f),
         ImVec2(center.x + width * 0.5f, center.y - 12.f));
@@ -190,7 +190,7 @@ void DrawBranchBadge(ImDrawList* draw, int feature, int transition, const ImRect
         SeqControlU32(conditional ? 0.42f : 0.32f), 5.f);
     draw->AddRect(ImVec2(rect.Min.x, rect.Min.y + 1.f), ImVec2(rect.Max.x, rect.Max.y - 1.f),
         conditional ? SeqAccentU32(0.34f) : SeqTextU32(0.09f), 5.f, 0, 1.f);
-    const std::string fitted = FitText(SeqFont(small_font), 12.f, text, rect.GetWidth() - 6.f);
+    const std::string fitted = FitText(SeqFont(small_font), 12.f, text, rect.GetWidth() - 2.f);
     CenterText(draw, SeqFont(small_font), 12.f, rect,
         conditional ? SeqAccentU32(0.96f) : SeqTextU32(0.68f), fitted.c_str());
 }
@@ -420,7 +420,7 @@ void AuroraDrawSequenceEditorCard(ImDrawList* draw, const ImRect& rect, int feat
     const float chipTop = rect.Min.y + 42.f;
     const float chipH = 36.f;
     const float rowCenterY = chipTop + chipH * 0.5f;
-    const float arrowGap = transitions > 0 ? 40.f : 0.f;
+    const float arrowGap = transitions > 0 ? 44.f : 0.f;
     const float chipW = std::max(36.f, (innerW - arrowGap * transitions) / stepCount);
     float cursorX = innerX;
 

@@ -7379,7 +7379,7 @@ static void AuroraDrawPickupPageBody(ImDrawList* draw, const ImRect& content)
     const float chipTop = y;
     const float sliderY = card.Max.y - pad - 54.f;
     const float chipH = ImClamp(sliderY - 14.f - chipTop, 104.f, 140.f);
-    const float chipGap = narrow ? 36.f : 56.f;
+    const float chipGap = narrow ? 44.f : 56.f;
     const float chipW = ImMax(48.f, (w - chipGap * (visibleSteps - 1)) / visibleSteps);
     const std::string pickupKeyName = b.pickup > 0 ? AuroraUtilityBindName(b.pickup) : std::string();
     for (int index = 0; index < visibleSteps; ++index)
@@ -7896,7 +7896,7 @@ static void AuroraDrawWallRetakePageBody(ImDrawList* draw, const ImRect& content
     draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_caption,
         ImVec2(sx, bottomCard.Min.y + pad), AuroraToneU32(0.58f), "Sequence");
     const int stepCount = 5;
-    const float arrowGap = narrowSeq ? 34.f : 48.f;
+    const float arrowGap = narrowSeq ? 44.f : 48.f;
     const float tileWidth = narrowSeq
         ? ImMax(64.f, (seqInner - arrowGap * 2.f) / 3.f)
         : ImMax(48.f, (seqInner - arrowGap * (stepCount - 1)) / stepCount);
@@ -9424,6 +9424,25 @@ void AuroraDrawColorPopups()
     }
 }
 
+
+
+void AuroraDrawPopupScrim(ImDrawList* draw)
+{
+    if (!draw)
+        return;
+    bool anyOpen = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopup);
+    anyOpen = anyOpen || g_soundPopupOpen || g_profileConfirmOpen || g_profileImportCodeOpen
+        || g_profileDeleteOpen || g_profileExportOpen || g_hotkeyPickerOpen
+        || g_crosshairColorOpen || g_crosshairPresetsOpen || g_crosshairSaveOpen
+        || g_crosshairExportOpen || g_dragBindMenu >= 0 || g_wallBindMenu >= 0
+        || g_wallAdvancedOpen || AuroraPrefireWallGetView().open;
+    for (int i = 0; i < 4; ++i)
+        anyOpen = anyOpen || g_pickers[i].open;
+    if (!anyOpen)
+        return;
+    const ImVec2 display = ImGui::GetIO().DisplaySize;
+    draw->AddRectFilled(ImVec2(0.f, 0.f), display, ImGui::GetColorU32(ImVec4(0.f, 0.f, 0.f, 0.42f)));
+}
 
 void AuroraDrawTipOverlay()
 {
