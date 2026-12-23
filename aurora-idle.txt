@@ -5,9 +5,9 @@ armed 0
 seconds 5.03
 cpu_ms 0.00
 cpu_percent 0.000
-ram_mb 40.76
-working_set_mb 40.76
-private_mb 23.66
+ram_mb 40.75
+working_set_mb 40.75
+private_mb 23.58
 frames_rendered 0
 presents 0
 presents_while_hidden 0

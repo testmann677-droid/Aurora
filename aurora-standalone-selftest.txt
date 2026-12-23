@@ -145,7 +145,7 @@ PASS bind slot selector lists Bind 1, Bind 2, Unbound when empty
 PASS bind slot selector shows the real key
 PASS bind Esc twice unbinds within 500 ms
 hidden_fire Drag Edit PASS (4 actions)
-hidden_fire Rapid Edit PASS (4 actions)
+hidden_fire Rapid Edit PASS (2 actions)
 hidden_fire Rapid Reset PASS (2 actions)
 hidden_fire Pickup PASS (2 actions)
 hidden_fire Auto Build PASS (2 actions)
@@ -156,7 +156,7 @@ editkey_output Drag Edit PASS (3 actions)
 editkey_output Edit Style PASS (2 actions)
 editkey_output Rapid Edit PASS (2 actions)
 editkey_output Rapid Reset PASS (3 actions)
-editkey_output Pickup PASS (2 actions)
+editkey_output Pickup PASS (3 actions)
 editkey_output Auto Build PASS (1 actions)
 editkey_output Wall Retake PASS (0 actions)
 editkey_output Prefire PASS (3 actions)
