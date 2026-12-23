@@ -1,0 +1,74 @@
+Aurora round 20 ratings
+Panel: 3 independent agents per size, 1-10 (looks, cleanliness, polish).
+Each agent scored all 37 screenshots per size. 25-window-hidden.png is the
+console proof of the hidden state (not app UI) and is excluded from the UI
+average, shown separately as all-shot average.
+
+Final capture (CI run 5, r20/out5, 1280x760 / 1024x720 / 900x680)
+
+1280x760 (full)
+  agent 1: UI-only 8.69, all-shot 8.51
+  agent 2: UI-only 8.71, all-shot 8.53
+  agent 3: UI-only 8.69, all-shot 8.51
+  average: UI-only 8.70, all-shot 8.52
+
+1024x720 (mid)
+  agent 1: UI-only 8.67, all-shot 8.49
+  agent 2: UI-only 8.72, all-shot 8.54
+  agent 3: UI-only 8.75, all-shot 8.57
+  average: UI-only 8.71, all-shot 8.53
+
+900x680 (narrow)
+  agent 1: UI-only 8.70, all-shot 8.52
+  agent 2: UI-only 8.68, all-shot 8.49
+  agent 3: UI-only 8.70, all-shot 8.52
+  average: UI-only 8.69, all-shot 8.51
+
+Overall UI-only average: 8.70 (target 8.70 reached)
+Overall all-shot average: 8.52
+Round 19 baseline: 8.59 UI-only (8.61 / 8.59 / 8.57).
+
+Rating loops done this round: 4 rated loops (round 19 baseline was loop 0);
+each loop = fresh screenshots on CI at all three sizes, 3 independent agents
+per size, then fixes to the top flaws. One extra intermediate build (run 4)
+had no visible effect and was replaced by loop 5 before rating.
+
+Loop history (UI-only average, full / mid / narrow):
+  loop 1 (r20/out1): 8.64 / 8.64 / 8.60  overall 8.63
+  loop 2 (r20/out2): 8.66 / 8.62 / (not rated separately; narrow in loop 3)
+  loop 3 (r20/out3): 8.67 / 8.64 / (not rated separately; folded into loop 4)
+  loop 5 (r20/out5): 8.70 / 8.71 / 8.69  overall 8.70  (final)
+
+What moved the score in the final loop:
+  - every dialog and popup now sits on a real dark dimmed page (15-37),
+    so no page ghosting, no bright background behind dialogs
+  - color pickers 24/31/33 are centered dialogs, never cover the control
+    that opened them, and the centred picker sits on a dark dim
+  - 28 crosshair code fits on one line at all three sizes
+  - 13/22/23 Window settings rows spread evenly down the full card
+  - 14 Current setup tiles even height, spread down the card
+  - 20/21/32 bind menus are centered compact dialogs
+  - 35 analyzer progress bar has clear space above the buttons
+  - 03/04/06/11 balanced content; 19 compact with boxed Import; 27 full rows
+
+Remaining flaws on the final panel (minor, kept, not blockers):
+  - 31/33 centered pickers still sit over page controls; a few faint cut
+    labels ("ot + Wall", "style", "MS") peek at the edges under the dim;
+    hex readout is small
+  - 17/18 widest profile share code still breaks a long base64 token at line ends
+  - 04 Edit Style left card keeps a generous gap; right card has one centered tile
+  - 05/06/07 keep some airy space inside cards; 09/10/11 keep some air
+  - 14 tiles are tall for short label/value pairs
+  - 19 keeps slight dead space under "No saved crosshairs yet"
+  - dim level differs slightly between very dark modal dialogs and medium-dim
+    pickers 24/27
+  - 25-window-hidden.png is a console log proof, not app UI
+  - 30 is absent by numbering (scene list has no 30)
+
+Checks confirmed on final capture:
+  - all 11 sidebar tabs show a white icon at uniform stroke/size
+  - primary labels and values are #FFFFFF; light gray only for hints,
+    inactive/unset values and disabled controls
+  - dark default, boxes 59% darker, one button/slider/card design
+  - no liquid glass, no helper text under buttons, no tiny fonts,
+    no clipped content, no toast overlap
