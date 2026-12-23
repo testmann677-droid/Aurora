@@ -1796,7 +1796,7 @@ static bool AuroraProfileButton(const char* label, float width = 0.f, bool accen
         const ImVec2 min = ImGui::GetCursorScreenPos();
         ImGui::InvisibleButton(label, size);
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        draw->AddRectFilled(min, min + size, ImVec4(1.f, 1.f, 1.f, 0.06f), 8.f);
+        draw->AddRectFilled(min, min + size, ImGui::GetColorU32(ImVec4(1.f, 1.f, 1.f, 0.06f)), 8.f);
         draw->AddRect(min, min + size, AuroraToneU32(0.18f), 8.f, 0, 1.f);
         draw->AddText(ImVec2(min.x + (size.x - textSize.x) * 0.5f, min.y + (size.y - textSize.y) * 0.5f),
             AuroraToneU32(0.74f), label);
