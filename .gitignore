@@ -1,0 +1,13 @@
+# build output
+menufn/aurora.exe
+menufn/source/examples/example_win32_directx11/obj/
+# runtime files
+menufn/aurora_config.ini
+menufn/aurora.log
+perf/
+aurora-selftest.txt
+aurora-standalone-selftest.txt
+aurora-idle.txt
+aurora-perf.txt
+standalone-proof/
+proof-out/
