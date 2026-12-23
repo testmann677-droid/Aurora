@@ -1,5 +1,5 @@
 name: Aurora build, test, screenshots
-# Round 19 run 12: embedded icons and sounds, white text, tab icons.
+# Round 20 run 1: polish only, embedded icons and sounds kept.
 
 # Builds, self-tests, measures perf, captures all pages, runs standalone proof,
 # commits screenshots and reports, and uploads release assets.
@@ -67,28 +67,28 @@ jobs:
         shell: bash
         run: |
           cd menufn
-          rm -rf screenshots/round19/full screenshots/round19/mid screenshots/round19/narrow screenshots/round19/standalone
-          mkdir -p screenshots/round19/full screenshots/round19/mid screenshots/round19/narrow screenshots/round19/standalone
-          ./aurora.exe --capture screenshots/round19/full --width 1280 --height 760
-          ./aurora.exe --capture screenshots/round19/mid --width 1024 --height 720
-          ./aurora.exe --capture screenshots/round19/narrow --width 900 --height 680
-          ls -la screenshots/round19/full screenshots/round19/mid screenshots/round19/narrow
+          rm -rf screenshots/round20/full screenshots/round20/mid screenshots/round20/narrow screenshots/round20/standalone
+          mkdir -p screenshots/round20/full screenshots/round20/mid screenshots/round20/narrow screenshots/round20/standalone
+          ./aurora.exe --capture screenshots/round20/full --width 1280 --height 760
+          ./aurora.exe --capture screenshots/round20/mid --width 1024 --height 720
+          ./aurora.exe --capture screenshots/round20/narrow --width 900 --height 680
+          ls -la screenshots/round20/full screenshots/round20/mid screenshots/round20/narrow
 
       - name: Test standalone exe in an empty folder
         shell: bash
         run: |
           rm -rf standalone-test
           mkdir standalone-test
-          cp menufn/aurora.exe standalone-test/aurora-round19.exe
+          cp menufn/aurora.exe standalone-test/aurora-round20.exe
           cd standalone-test
-          ./aurora-round19.exe --list-resources > ../aurora-standalone-resources.txt 2>&1
+          ./aurora-round20.exe --list-resources > ../aurora-standalone-resources.txt 2>&1
           cat ../aurora-standalone-resources.txt
-          ./aurora-round19.exe --self-test > ../aurora-standalone-selftest.txt 2>&1 || true
+          ./aurora-round20.exe --self-test > ../aurora-standalone-selftest.txt 2>&1 || true
           tail -3 ../aurora-standalone-selftest.txt
-          ./aurora-round19.exe --capture ../menufn/screenshots/round19/standalone --width 1280 --height 760
+          ./aurora-round20.exe --capture ../menufn/screenshots/round20/standalone --width 1280 --height 760
           cd ..
           rm -rf standalone-test
-          ls -la menufn/screenshots/round19/standalone
+          ls -la menufn/screenshots/round20/standalone
 
       - name: Real standalone proof screenshots from an empty folder
         shell: pwsh
@@ -96,19 +96,19 @@ jobs:
           $ErrorActionPreference = 'Stop'
           Remove-Item -Recurse -Force 'standalone-proof','proof-out' -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force -Path 'standalone-proof','proof-out' | Out-Null
-          Copy-Item -LiteralPath 'menufn/aurora.exe' -Destination 'standalone-proof/aurora-round19.exe'
+          Copy-Item -LiteralPath 'menufn/aurora.exe' -Destination 'standalone-proof/aurora-round20.exe'
           $items = Get-ChildItem 'standalone-proof'
-          if ($items.Count -ne 1 -or $items[0].Name -ne 'aurora-round19.exe') { throw 'empty folder must hold only the new exe' }
-          & (Join-Path (Get-Location) 'menufn/tools/capture-standalone-proof.ps1') -ExePath (Join-Path (Get-Location) 'standalone-proof/aurora-round19.exe') -OutDir (Join-Path (Get-Location) 'proof-out')
+          if ($items.Count -ne 1 -or $items[0].Name -ne 'aurora-round20.exe') { throw 'empty folder must hold only the new exe' }
+          & (Join-Path (Get-Location) 'menufn/tools/capture-standalone-proof.ps1') -ExePath (Join-Path (Get-Location) 'standalone-proof/aurora-round20.exe') -OutDir (Join-Path (Get-Location) 'proof-out')
           if (!(Test-Path 'proof-out/standalone-proof-3.png')) { throw 'standalone proof script produced no screenshots' }
-          Copy-Item 'proof-out/standalone-proof-*.png' 'menufn/screenshots/round19/standalone/' -Force
-          Get-ChildItem 'menufn/screenshots/round19/standalone/standalone-proof-*.png' | ForEach-Object { Write-Host $_.Name $_.Length }
+          Copy-Item 'proof-out/standalone-proof-*.png' 'menufn/screenshots/round20/standalone/' -Force
+          Get-ChildItem 'menufn/screenshots/round20/standalone/standalone-proof-*.png' | ForEach-Object { Write-Host $_.Name $_.Length }
 
       - name: Publish report
         if: always()
         shell: bash
         run: |
-          ls -la menufn/screenshots/round19/full menufn/screenshots/round19/mid menufn/screenshots/round19/narrow menufn/screenshots/round19/standalone || true
+          ls -la menufn/screenshots/round20/full menufn/screenshots/round20/mid menufn/screenshots/round20/narrow menufn/screenshots/round20/standalone || true
           echo "=== standalone self-test tail ==="
           tail -5 aurora-standalone-selftest.txt || true
           echo "=== embedded resources ==="
@@ -150,7 +150,7 @@ jobs:
             fi
           fi
 
-      - name: Package round 19 screenshots and upload new release assets (old assets kept)
+      - name: Package round 20 screenshots and upload new release assets (old assets kept)
         if: success() && github.ref == 'refs/heads/main'
         shell: bash
         env:
@@ -158,23 +158,23 @@ jobs:
         run: |
           python - <<'PY'
           import os, zipfile
-          root = "menufn/screenshots/round19"
-          out = "aurora-round19-screenshots.zip"
+          root = "menufn/screenshots/round20"
+          out = "aurora-round20-screenshots.zip"
           with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
               for folder in ("full", "mid", "narrow", "standalone"):
                   d = os.path.join(root, folder)
                   for name in sorted(os.listdir(d)):
                       if name.lower().endswith(".png"):
-                          z.write(os.path.join(d, name), arcname="round19/%s/%s" % (folder, name))
-              for name in ("ratings.txt", "nineteen.md"):
+                          z.write(os.path.join(d, name), arcname="round20/%s/%s" % (folder, name))
+              for name in ("ratings.txt", "round20.md"):
                   p = os.path.join(root, name)
                   if os.path.isfile(p):
-                      z.write(p, arcname="round19/" + name)
+                      z.write(p, arcname="round20/" + name)
                   else:
                       print("WARNING missing report:", p)
               rp = "aurora-resources.txt"
               if os.path.isfile(rp):
-                  z.write(rp, arcname="round19/aurora-resources.txt")
+                  z.write(rp, arcname="round20/aurora-resources.txt")
               for n in (1, 2, 3):
                   p = os.path.join("proof-out", "standalone-proof-%d.png" % n)
                   if not os.path.isfile(p):
@@ -187,12 +187,12 @@ jobs:
                   if "standalone-proof-%d.png" % n not in names:
                       raise SystemExit("proof missing from zip")
               print("has ratings:", any(n.endswith("ratings.txt") for n in names))
-              print("has nineteen:", any(n.endswith("nineteen.md") for n in names))
+              print("has round20:", any(n.endswith("round20.md") for n in names))
           print("zip size:", os.path.getsize(out))
           PY
-          cp menufn/aurora.exe aurora-round19.exe
-          sha256sum aurora-round19.exe | awk '{print $1 "  aurora-round19.exe"}' > aurora-round19.exe.sha256
-          cat aurora-round19.exe.sha256
+          cp menufn/aurora.exe aurora-round20.exe
+          sha256sum aurora-round20.exe | awk '{print $1 "  aurora-round20.exe"}' > aurora-round20.exe.sha256
+          cat aurora-round20.exe.sha256
           gh release view aurora-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create aurora-latest --title "Aurora latest" --notes "Aurora latest build" --repo "$GITHUB_REPOSITORY"
-          gh release upload aurora-latest aurora-round19.exe aurora-round19-screenshots.zip aurora-round19.exe.sha256 --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload aurora-latest aurora-round20.exe aurora-round20-screenshots.zip aurora-round20.exe.sha256 --clobber --repo "$GITHUB_REPOSITORY"
           gh release view aurora-latest --json assets --repo "$GITHUB_REPOSITORY"
