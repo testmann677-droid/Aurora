@@ -1278,9 +1278,11 @@ void AuroraDrawSoundPopup()
     const float width = 264.f;
     const float contentHeight = rowHeight * static_cast<float>(items.size());
     const ImVec2 display = ImGui::GetIO().DisplaySize;
-    const float maxListHeight = ImMax(120.f, ImMin(336.f, display.y - 60.f));
-    const float height = ImMin(contentHeight + padding * 2.f, maxListHeight);
-    const bool scrolls = contentHeight + padding * 2.f > maxListHeight;
+    const float maxListHeight = ImMax(120.f, ImMin(360.f, display.y - 60.f));
+    const int maxRows = ImMax(2, static_cast<int>((maxListHeight - padding * 2.f) / rowHeight));
+    const int visibleRows = ImMin(static_cast<int>(items.size()), maxRows);
+    const float height = visibleRows * rowHeight + padding * 2.f;
+    const bool scrolls = visibleRows < static_cast<int>(items.size());
     ImVec2 position(g_soundPopupAnchor.x, g_soundPopupAnchor.y + 4.f);
     if (position.y + height > display.y - 8.f)
         position.y = g_soundPopupAnchor.y - g_soundFieldHeight - height - 6.f;
@@ -2350,7 +2352,7 @@ static void AuroraDrawConfigsSection(ImDrawList* draw, const ImRect& content)
         const float summaryTop = ImGui::GetCursorScreenPos().y + 8.f;
         const float summaryLimit = ImGui::GetWindowPos().y + ImGui::GetWindowSize().y - 16.f;
         const float baseSummaryH = 44.f + 3.f * 78.f + 2.f * 8.f + 16.f;
-        const float summaryH = baseSummaryH;
+        const float summaryH = ImMax(baseSummaryH, summaryLimit - summaryTop);
         const ImRect summaryRect(ImVec2(origin.x, summaryTop), ImVec2(origin.x + width, summaryTop + summaryH));
         ImGui::Dummy(ImVec2(width, summaryH + 8.f));
         draw->AddRectFilled(summaryRect.Min, summaryRect.Max, ImGui::GetColorU32(AuroraSurface(0.26f)), 12.f);
@@ -2400,8 +2402,7 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
     const float windowCardH = 58.f + 16.f + 20.f + 70.f + 10.f + 70.f + 10.f + 44.f + 10.f + 44.f + 16.f
         + 3.f * 42.f + 3.f + 16.f + 12.f;
     const ImRect card(ImVec2(content.Min.x, content.Min.y + 44.f),
-        ImVec2(content.Max.x - 16.f,
-            g_settingsSection == 1 ? content.Min.y + 44.f + windowCardH : content.Max.y));
+        ImVec2(content.Max.x - 16.f, content.Max.y));
     AuroraCard(draw, card);
 
     const float padding = 16.f;
@@ -3543,7 +3544,7 @@ static void AuroraDrawHotkeysView(ImDrawList* draw, const ImRect& panel)
     const float innerW = inner.GetWidth() - pad * 2.f;
     const float innerH = inner.GetHeight() - pad * 2.f;
     const float unit = (innerW - (kKbUnitsPerRow - 1.f) * gap) / kKbUnitsPerRow;
-    const float keyH = ImClamp((innerH - (kKbRowCount - 1) * rowGap) / kKbRowCount, 28.f, 52.f);
+    const float keyH = ImClamp((innerH - (kKbRowCount - 1) * rowGap) / kKbRowCount, 28.f, 64.f);
     const float totalH = kKbRowCount * keyH + (kKbRowCount - 1) * rowGap;
     const float startY = inner.Min.y + (inner.GetHeight() - totalH) * 0.5f;
     const float startX = inner.Min.x + (inner.GetWidth() - (kKbUnitsPerRow * unit + (kKbUnitsPerRow - 1.f) * gap)) * 0.5f;
@@ -3661,9 +3662,8 @@ void AuroraDrawKeybindsPage(ImDrawList* draw, const ImRect& content)
     const float pad = 16.f;
     // The Hotkeys view uses a fixed-height card that ends 22 px under the
     // keyboard rows (22 pad + 6 rows * 52 + 5 gaps * 7 + 22 pad = 391).
-    const float hotkeysPanelH = 391.f;
     const ImRect panel(ImVec2(content.Min.x, content.Min.y + 50.f),
-        ImVec2(content.Max.x, aurora_keybinds_view == 1 ? content.Min.y + 50.f + hotkeysPanelH : content.Max.y));
+        ImVec2(content.Max.x, content.Max.y));
     AuroraCard(draw, panel, 0.74f, 16.f);
 
     // View switch: Bindings list / Hotkeys keyboard map.
@@ -4450,7 +4450,8 @@ static void AuroraDrawCrosshairColorPopup()
     ImVec4& targetColor = g_crosshairColorTarget == 1 ? preset.outlineColor : preset.color;
 
     AuroraDrawPopupBackdrop();
-    ImGui::SetNextWindowPos(g_crosshairColorAnchor, ImGuiCond_Always);
+    ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+    ImGui::SetNextWindowSizeConstraints(ImVec2(236.f, 0.f), ImVec2(236.f, 600.f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.f, 10.f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, aurora_radius_card);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.f);
@@ -4563,7 +4564,7 @@ static void AuroraDrawCrosshairPopups()
         ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImGui::GetColorU32(AuroraControlSurface(0.44f)));
         ImGui::PushStyleColor(ImGuiCol_Text, AuroraTone(0.92f));
         ImGui::PushStyleColor(ImGuiCol_TextDisabled, AuroraTone(0.54f));
-        ImGui::SetNextWindowSize(ImVec2(430.f, aurora_crosshair_saved_count == 0 ? 286.f : 470.f), ImGuiCond_Appearing);
+        ImGui::SetNextWindowSize(ImVec2(460.f, aurora_crosshair_saved_count == 0 ? 252.f : 470.f), ImGuiCond_Appearing);
         ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
         if (ImGui::Begin("Saved crosshairs##AuroraPresets", &g_crosshairPresetsOpen,
                 ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings))
@@ -4572,18 +4573,8 @@ static void AuroraDrawCrosshairPopups()
             std::snprintf(countText, sizeof(countText), "%d / %d saved", aurora_crosshair_saved_count, kAuroraCrosshairSavedMax);
             ImGui::TextColored(AuroraTone(0.88f), "%s", countText);
             ImGui::SetNextItemWidth(-1.f);
-            ImGui::InputTextMultiline("##importCode", g_crosshairImportCode, sizeof(g_crosshairImportCode),
-                ImVec2(-1.f, 60.f));
-            const bool crosshairImportActive = ImGui::IsItemActive();
-            if (!crosshairImportActive)
-                AuroraWrapCodeBuffer(g_crosshairImportCode, sizeof(g_crosshairImportCode), 40);
-            if (g_crosshairImportCode[0] == 0 && !crosshairImportActive)
-            {
-                const ImVec2 hintPos = ImGui::GetItemRectMin();
-                ImGui::GetWindowDrawList()->AddText(AuroraFont(small_font), aurora_font_body,
-                    ImVec2(hintPos.x + 10.f, hintPos.y + 8.f), AuroraToneU32(0.80f), "crosshair_... code");
-            }
-            if (ImGui::Button("Import"))
+            ImGui::InputTextWithHint("##importCode", "crosshair_... code", g_crosshairImportCode, sizeof(g_crosshairImportCode));
+            if (AuroraProfileButton("Import", 120.f, true))
             {
                 AuroraCrosshairPreset imported;
                 if (AuroraCrosshairFromCode(g_crosshairImportCode, imported))
@@ -4733,7 +4724,7 @@ static void AuroraDrawCrosshairPopups()
     if (g_crosshairExportOpen)
     {
         AuroraPushDialogStyle();
-        ImGui::SetNextWindowSize(ImVec2(430.f, 0.f), ImGuiCond_Appearing);
+        ImGui::SetNextWindowSize(ImVec2(600.f, 0.f), ImGuiCond_Appearing);
         ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
         if (ImGui::Begin("Crosshair code##AuroraExportCrosshair", &g_crosshairExportOpen,
                 ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize))
@@ -4741,10 +4732,11 @@ static void AuroraDrawCrosshairPopups()
             ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x);
             ImGui::TextUnformatted("Share this code. It adds the crosshair to another Aurora list without changing their settings.");
             ImGui::PopTextWrapPos();
-            AuroraWrapCodeBuffer(g_crosshairExportCode, sizeof(g_crosshairExportCode), 40);
+            const std::string compactExport = AuroraCompactCode(g_crosshairExportCode);
+            std::snprintf(g_crosshairExportCode, sizeof(g_crosshairExportCode), "%s", compactExport.c_str());
             ImGui::SetNextItemWidth(-1.f);
-            ImGui::InputTextMultiline("##code", g_crosshairExportCode, sizeof(g_crosshairExportCode),
-                ImVec2(-1.f, 80.f), ImGuiInputTextFlags_ReadOnly);
+            ImGui::InputText("##code", g_crosshairExportCode, sizeof(g_crosshairExportCode),
+                ImGuiInputTextFlags_ReadOnly);
             ImGui::Dummy(ImVec2(0.f, 4.f));
             if (AuroraProfileButton("Copy", 150.f, true))
             {
@@ -5895,7 +5887,8 @@ static void AuroraDrawEditStylePageBody(ImDrawList* draw, const ImRect& content)
         const float chipGap = 40.f;
         const int stepCount = static_cast<int>(steps.size());
         const float chipWidth = (sw - chipGap * (stepCount - 1)) / ImMax(1, stepCount);
-        const float nodesY = seqCard.Min.y + pad + seqTitleH + 12.f;
+        const float nodesTop = seqCard.Min.y + pad + seqTitleH + 12.f;
+        const float nodesY = nodesTop + ImMax(0.f, (seqCard.Max.y - pad - nodesTop - chipH) * 0.5f);
         float cursorX = sx;
         ImRect previous;
         for (int index = 0; index < stepCount; ++index)
@@ -5988,9 +5981,10 @@ static void AuroraDrawEditStylePageBody(ImDrawList* draw, const ImRect& content)
         AuroraCard(draw, leftCard, 0.86f, kCardRounding);
         const float lx = leftCard.Min.x + pad;
         const float lw = leftCard.GetWidth() - pad * 2.f;
-        float y = leftCard.Min.y + pad;
+        const float extraH = ImMax(0.f, leftCard.GetHeight() - leftH);
+        float y = leftCard.Min.y + pad + extraH * 0.22f;
         drawBuildingBlock(lx, y, lw);
-        y += blockAHeight + blockGap;
+        y += blockAHeight + blockGap + extraH * 0.56f;
         drawStyleBlock(lx, y, lw);
         drawSequenceCard(rightCard);
     }
@@ -7176,6 +7170,9 @@ static void AuroraDrawRapidEditPageBody(ImDrawList* draw, const ImRect& content)
     const float chipMax = 132.f;
     const float chipHeight = 52.f;
     const float arrowGap = 56.f;
+    const float chipAreaTop = y;
+    const float chipAreaBottom = settingsCard.Max.y - pad - 36.f - 16.f;
+    y = chipAreaTop + ImMax(0.f, (chipAreaBottom - chipAreaTop - chipHeight) * 0.5f);
     float cursorX = x;
     ImRect previous;
 
@@ -7279,17 +7276,21 @@ static void AuroraDrawRapidEditPageBody(ImDrawList* draw, const ImRect& content)
         draw->AddText(AuroraFont(aurora_semibold_font), aurora_font_body,
             ImVec2(sx + sw - valueW, rowY - 1.f), AuroraToneU32(0.88f), fitted.c_str());
     };
-    const float summaryRowH = 44.f;
     const float summaryTopRow = summaryCard.Min.y + pad + 30.f;
-    summaryRow(summaryTopRow, "Trigger", "Building Edit");
-    draw->AddLine(ImVec2(sx, summaryTopRow + 30.f), ImVec2(sx + sw, summaryTopRow + 30.f), AuroraToneU32(0.10f), 1.f);
-    summaryRow(summaryTopRow + summaryRowH, "Action", selectedMode == 0 ? "Select" : "Select First");
-    draw->AddLine(ImVec2(sx, summaryTopRow + summaryRowH + 30.f), ImVec2(sx + sw, summaryTopRow + summaryRowH + 30.f),
-        AuroraToneU32(0.10f), 1.f);
-    summaryRow(summaryTopRow + summaryRowH * 2.f, "Edit key", firstLabel);
-    draw->AddLine(ImVec2(sx, summaryTopRow + summaryRowH * 2.f + 30.f), ImVec2(sx + sw, summaryTopRow + summaryRowH * 2.f + 30.f),
-        AuroraToneU32(0.10f), 1.f);
-    summaryRow(summaryTopRow + summaryRowH * 3.f, "Select key", secondLabel);
+    const float summaryRowH = ImMax(44.f, (summaryCard.Max.y - pad - 18.f - summaryTopRow) / 3.f);
+    const char* summaryLabels[4] = { "Trigger", "Action", "Edit key", "Select key" };
+    const std::string summaryValues[4] = {
+        "Building Edit", selectedMode == 0 ? "Select" : "Select First", firstLabel, secondLabel };
+    for (int row = 0; row < 4; ++row)
+    {
+        const float rowY = summaryTopRow + summaryRowH * static_cast<float>(row);
+        summaryRow(rowY, summaryLabels[row], summaryValues[row]);
+        if (row < 3)
+        {
+            const float lineY = rowY + summaryRowH * 0.5f + 8.f;
+            draw->AddLine(ImVec2(sx, lineY), ImVec2(sx + sw, lineY), AuroraToneU32(0.10f), 1.f);
+        }
+    }
 }
 
 
@@ -7570,7 +7571,9 @@ static void AuroraDrawAutoBuildPageBody(ImDrawList* draw, const ImRect& content)
 
     draw->AddText(AuroraFont(aurora_section_font), aurora_font_label, ImVec2(x, y),
         AuroraToneU32(0.90f), "Output");
-    y += 34.f;
+    const float restTop = card.Min.y + pad + 34.f;
+    const float restBlockH = 56.f + 16.f + (hasWarning ? 24.f : 0.f);
+    y = restTop + ImMax(0.f, (card.Max.y - pad - restTop - restBlockH) * 0.5f);
 
     const float labelCol = ImClamp(w * 0.42f, 128.f, 176.f);
     const ImRect chip(ImVec2(x + labelCol, y), ImVec2(x + w, y + 56.f));
@@ -9331,6 +9334,11 @@ void AuroraDrawColorPopups()
 {
     ImGuiContext& g = *GImGui;
     static const char* pickerNames[4] = { "##AuroraPickerMain", "##AuroraPickerAccent", "##AuroraPickerPrefire1", "##AuroraPickerPrefire2" };
+    bool anyPickerOpen = false;
+    for (int slot = 0; slot < 4; ++slot)
+        anyPickerOpen = anyPickerOpen || g_pickers[slot].open;
+    if (anyPickerOpen)
+        AuroraDrawPopupBackdrop();
     for (int slot = 0; slot < 4; ++slot)
     {
         PickerState& state = g_pickers[slot];
@@ -9338,7 +9346,10 @@ void AuroraDrawColorPopups()
             continue;
         ImColor& color = AuroraPickerColor(slot);
         ImGui::PushID(slot);
-        ImGui::SetNextWindowPos(state.anchor, ImGuiCond_Always);
+        // Round 20: the picker opens as a centered dialog so it never covers
+        // the colour well that opened it, and reads as one clean overlay.
+        ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+        ImGui::SetNextWindowSizeConstraints(ImVec2(236.f, 0.f), ImVec2(236.f, 600.f));
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.f, 10.f));
         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, aurora_radius_card);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.f);
@@ -9587,7 +9598,7 @@ void AuroraDrawWallAnalyzerWindow()
     AuroraDrawPopupBackdrop();
     ImGuiViewport* viewport = ImGui::GetMainViewport();
     const float width = 460.f;
-    const float height = view.scanning ? 180.f : 200.f;
+    const float height = view.scanning ? 170.f : 158.f;
     const ImVec2 pos(viewport->Pos.x + (viewport->Size.x - width) * 0.5f,
         viewport->Pos.y + (viewport->Size.y - height) * 0.5f - 18.f);
     ImGui::SetNextWindowPos(pos, ImGuiCond_Always);

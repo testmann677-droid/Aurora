@@ -421,8 +421,11 @@ void AuroraDrawSequenceEditorCard(ImDrawList* draw, const ImRect& rect, int feat
     draw->AddText(SeqFont(small_font), aurora_font_caption,
         ImVec2(innerX, rect.Min.y + 17.f), SeqTextU32(0.90f), "Sequence");
 
-    const float chipTop = rect.Min.y + 42.f;
     const float chipH = 36.f;
+    const float headerBottom = rect.Min.y + 42.f;
+    const float footerReserve = transitions > 0 ? (24.f + 16.f + pad) : pad;
+    const float areaBottom = rect.Max.y - footerReserve;
+    const float chipTop = headerBottom + ImMax(0.f, (areaBottom - headerBottom - chipH) * 0.5f);
     const float rowCenterY = chipTop + chipH * 0.5f;
     const float arrowGap = transitions > 0 ? 44.f : 0.f;
     const float chipW = std::max(36.f, (innerW - arrowGap * transitions) / stepCount);
