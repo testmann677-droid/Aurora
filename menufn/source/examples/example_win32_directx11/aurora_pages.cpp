@@ -6614,7 +6614,7 @@ void AuroraDrawDragEditPage(ImDrawList* draw, const ImRect& content)
     const float viewH = content.GetHeight() - kSoundBarSpace;
     const float maxScroll = ImMax(0.f, contentNeed - viewH);
     ImRect view = content;
-    view.Min.y = content.Min.y + kAuroraStatusHeaderHeight + 2.f;
+    view.Min.y = content.Min.y;
     view.Max.y = ImMax(view.Min.y + 80.f, content.Max.y - kSoundBarSpace);
     ImGuiIO& io = ImGui::GetIO();
     if (maxScroll > 0.f && io.MousePos.x >= view.Min.x && io.MousePos.x <= view.Max.x
