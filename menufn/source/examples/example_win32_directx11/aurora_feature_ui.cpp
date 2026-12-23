@@ -85,8 +85,8 @@ namespace
         if (hovered && enabled)
             ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
         ImGui::PopID();
-        const ImVec4 base = enabled ? AuroraControlTone(active ? 0.50f : 0.38f).Value
-            : AuroraSurfaceTone(0.22f).Value;
+        const ImVec4 base = enabled ? AuroraControlTone(active ? 0.50f : 0.40f).Value
+            : AuroraControlTone(0.30f).Value;
         ImVec4 fill = base;
         if (active && enabled)
             fill = ImLerp(base, AuroraAccentTone(), 0.16f);
@@ -102,7 +102,7 @@ namespace
         const float textH = font->CalcTextSizeA(fontSize, FLT_MAX, 0.f, label).y;
         draw->AddText(font, fontSize,
             ImVec2(rect.GetCenter().x - textW * 0.5f, rect.GetCenter().y - textH * 0.5f),
-            ImGui::GetColorU32(SeqTextColor(enabled ? (active ? 0.96f : 0.84f) : 0.32f)), label);
+            ImGui::GetColorU32(SeqTextColor(enabled ? (active ? 0.96f : 0.86f) : 0.58f)), label);
         return pressed && enabled;
     }
 
@@ -138,12 +138,12 @@ namespace
 // stay readable, and the whole column stays inside the sequence card.
 TransitionBadgeLayout LayoutTransitionBadges(const ImVec2& center, float gapWidth)
 {
-    const float width = std::clamp(gapWidth, 34.f, 40.f);
+    const float width = std::clamp(gapWidth - 6.f, 26.f, 40.f);
     TransitionBadgeLayout layout;
-    layout.delay = ImRect(ImVec2(center.x - width * 0.5f, center.y - 25.f),
-        ImVec2(center.x + width * 0.5f, center.y - 11.f));
-    layout.branch = ImRect(ImVec2(center.x - width * 0.5f, center.y + 11.f),
-        ImVec2(center.x + width * 0.5f, center.y + 25.f));
+    layout.delay = ImRect(ImVec2(center.x - width * 0.5f, center.y - 27.f),
+        ImVec2(center.x + width * 0.5f, center.y - 12.f));
+    layout.branch = ImRect(ImVec2(center.x - width * 0.5f, center.y + 12.f),
+        ImVec2(center.x + width * 0.5f, center.y + 27.f));
     return layout;
 }
 
@@ -173,8 +173,12 @@ void DrawDelayBadge(ImDrawList* draw, int feature, int transition, const ImRect&
 {
     char text[24] = {};
     std::snprintf(text, sizeof(text), "%d ms", AuroraSequenceDelayMs(feature, transition));
+    draw->AddRectFilled(ImVec2(rect.Min.x, rect.Min.y + 1.f), ImVec2(rect.Max.x, rect.Max.y - 1.f),
+        SeqControlU32(active ? 0.56f : 0.34f), 5.f);
+    draw->AddRect(ImVec2(rect.Min.x, rect.Min.y + 1.f), ImVec2(rect.Max.x, rect.Max.y - 1.f),
+        active ? SeqAccentU32(0.38f) : SeqTextU32(0.10f), 5.f, 0, 1.f);
     CenterText(draw, SeqFont(small_font), 12.f, rect,
-        active ? SeqTextU32(0.98f) : SeqTextU32(0.72f), text);
+        active ? SeqTextU32(0.98f) : SeqTextU32(0.86f), text);
 }
 
 void DrawBranchBadge(ImDrawList* draw, int feature, int transition, const ImRect& rect)
@@ -182,14 +186,20 @@ void DrawBranchBadge(ImDrawList* draw, int feature, int transition, const ImRect
     const AuroraSeqCondition condition = AuroraSequenceConditionAt(feature, transition);
     const bool conditional = condition != AuroraSeqAlways;
     const char* text = ShortConditionName(condition);
+    draw->AddRectFilled(ImVec2(rect.Min.x, rect.Min.y + 1.f), ImVec2(rect.Max.x, rect.Max.y - 1.f),
+        SeqControlU32(conditional ? 0.42f : 0.32f), 5.f);
+    draw->AddRect(ImVec2(rect.Min.x, rect.Min.y + 1.f), ImVec2(rect.Max.x, rect.Max.y - 1.f),
+        conditional ? SeqAccentU32(0.34f) : SeqTextU32(0.09f), 5.f, 0, 1.f);
+    const std::string fitted = FitText(SeqFont(small_font), 12.f, text, rect.GetWidth() - 6.f);
     CenterText(draw, SeqFont(small_font), 12.f, rect,
-        conditional ? SeqAccentU32(0.95f) : SeqTextU32(0.46f), text);
+        conditional ? SeqAccentU32(0.96f) : SeqTextU32(0.68f), fitted.c_str());
 }
 
 void DrawTransitionPopup(int feature, int transition)
     {
         if (!ImGui::BeginPopup("##seqTransition"))
             return;
+        AuroraDrawPopupBackdrop();
         const int currentDelay = AuroraSequenceDelayMs(feature, transition);
         char header[64] = {};
         std::snprintf(header, sizeof(header), "Transition %d  |  %d ms", transition + 1, currentDelay);
@@ -440,7 +450,7 @@ void AuroraDrawSequenceEditorCard(ImDrawList* draw, const ImRect& rect, int feat
             8.f, 0, 1.f);
         CenterText(draw, SeqFont(small_font), 13.f, chip,
             isMissing ? ImGui::GetColorU32(ImVec4(0.95f, 0.70f, 0.58f, 0.94f))
-                : clickToSet ? SeqTextU32(0.46f) : SeqTextU32(0.88f),
+                : clickToSet ? SeqTextU32(0.62f) : SeqTextU32(0.90f),
             label.c_str());
         if (clicked)
         {
@@ -546,6 +556,7 @@ bool AuroraDrawBindSlotSelector(const char* popupId, const std::vector<std::stri
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(4.f, 4.f));
     if (ImGui::BeginPopup(popupId))
     {
+        AuroraDrawPopupBackdrop();
         const int count = static_cast<int>(slotLabels.size());
         for (int slot = 0; slot < count; ++slot)
         {

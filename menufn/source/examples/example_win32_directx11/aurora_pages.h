@@ -117,6 +117,7 @@ void AuroraDrawPrefirePage(ImDrawList* draw, const ImRect& content);
 void AuroraDrawEmptyPage(ImDrawList* draw, const ImRect& content);
 void AuroraDrawPlaceholderPage(ImDrawList* draw, const ImRect& content, const char* title, const char* icon);
 void AuroraDrawColorPopups();
+void AuroraDrawPopupBackdrop();
 void AuroraDrawSoundPopup();
 void AuroraResetTips();
 void AuroraShowToast(const char* text, double seconds = 1.6);

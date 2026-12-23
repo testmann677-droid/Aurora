@@ -3305,11 +3305,11 @@ static void AuroraStyleRefresh()
     s.Colors[ImGuiCol_TextDisabled] = text_color[2];
     s.Colors[ImGuiCol_WindowBg] = winbg_color;
     s.Colors[ImGuiCol_ChildBg] = ImVec4(0.f, 0.f, 0.f, 0.f);
-    s.Colors[ImGuiCol_PopupBg] = AuroraSurfaceTone(0.97f);
+    s.Colors[ImGuiCol_PopupBg] = AuroraSurfaceTone(0.985f);
     s.Colors[ImGuiCol_TitleBg] = AuroraSurfaceTone(0.86f);
     s.Colors[ImGuiCol_TitleBgActive] = AuroraSurfaceTone(0.93f);
     s.Colors[ImGuiCol_TitleBgCollapsed] = AuroraSurfaceTone(0.86f);
-    s.Colors[ImGuiCol_ModalWindowDimBg] = ImVec4(0.f, 0.f, 0.f, 0.45f);
+    s.Colors[ImGuiCol_ModalWindowDimBg] = ImVec4(0.f, 0.f, 0.f, 0.42f);
     s.Colors[ImGuiCol_Border] = stroke_color;
     s.Colors[ImGuiCol_Separator] = stroke_color;
     s.Colors[ImGuiCol_FrameBg] = AuroraControlTone(0.34f);
@@ -5596,7 +5596,7 @@ int main(int, char**)
     style.WindowBorderSize = 0.f;
     style.WindowPadding = ImVec2(0.f, 0.f);
     style.ChildBorderSize = 0.f;
-    style.PopupRounding = 10.f;
+    style.PopupRounding = aurora_radius_card;
     style.PopupBorderSize = 1.f;
     style.ScrollbarSize = 4.f;
     style.ScrollbarRounding = 4.f;
