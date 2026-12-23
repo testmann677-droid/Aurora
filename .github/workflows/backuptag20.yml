@@ -1,0 +1,26 @@
+name: Create round 20 backup tag
+
+on:
+  push:
+    paths:
+      - '.github/workflows/backuptag20.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create and push backup tag
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag backup-2026-12-23-1605
+          git push origin refs/tags/backup-2026-12-23-1605
+          git ls-remote --tags origin backup-2026-12-23-1605
