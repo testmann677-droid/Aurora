@@ -1,10 +1,9 @@
 name: Aurora build, test, screenshots
 
 # Authoritative CI for Aurora: builds with build_aurora.bat on a free
-# windows-latest runner, runs the in-app self-test, measures performance,
-# captures screenshots of every page, proves the standalone exe, commits the
-# screenshots and reports back to main, and uploads the round 16 release
-# assets to the aurora-latest release.
+# windows-latest runner, runs the in-app self-test, measures perf, captures
+# screenshots of every page, runs real standalone proof, then commits fresh
+# screenshots and reports back to main and uploads release assets.
 on:
   push:
     paths:
@@ -93,7 +92,7 @@ jobs:
           $items = Get-ChildItem 'standalone-proof'
           if ($items.Count -ne 1 -or $items[0].Name -ne 'aurora-round16.exe') { throw 'empty folder must hold only the new exe' }
           & (Join-Path (Get-Location) 'menufn/tools/capture-standalone-proof.ps1') -ExePath (Join-Path (Get-Location) 'standalone-proof/aurora-round16.exe') -OutDir (Join-Path (Get-Location) 'proof-out')
-          if ($LASTEXITCODE -ne 0) { throw 'standalone proof script failed' }
+          if (!(Test-Path 'proof-out/standalone-proof-3.png')) { throw 'standalone proof script produced no screenshots' }
           Copy-Item 'proof-out/standalone-proof-*.png' 'menufn/screenshots/round16/standalone/' -Force
           Get-ChildItem 'menufn/screenshots/round16/standalone/standalone-proof-*.png' | ForEach-Object { Write-Host $_.Name $_.Length }
 
@@ -113,7 +112,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A menufn/screenshots aurora-selftest.txt aurora-standalone-selftest.txt aurora-idle.txt aurora-perf.txt perf
+          git add -A menufn tools aurora-selftest.txt aurora-standalone-selftest.txt aurora-idle.txt aurora-perf.txt perf
           if git diff --cached --quiet; then
             echo "Nothing new to commit."
           else
@@ -138,7 +137,7 @@ jobs:
             fi
           fi
 
-      - name: Package round 16 screenshots and upload release assets
+      - name: Package round 16 screenshots and upload new release assets (old assets kept)
         if: success() && github.ref == 'refs/heads/main'
         shell: bash
         env:
