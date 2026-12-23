@@ -171,6 +171,31 @@ void AuroraDrawPopupBackdrop()
         return;
     const ImVec2 display = ImGui::GetIO().DisplaySize;
     bg->AddRectFilled(ImVec2(0.f, 0.f), display, ImGui::GetColorU32(ImVec4(0.f, 0.f, 0.f, 0.62f)));
+    // Round 20: dialogs that are drawn after the main window ended did not get
+    // the main-window dim, so add one real scrim layer once per frame. It is
+    // created before the dialog window, so it sits under the dialog and over
+    // every page.
+    static int s_backdropFrame = -1;
+    const int frame = ImGui::GetFrameCount();
+    if (s_backdropFrame == frame)
+        return;
+    s_backdropFrame = frame;
+    ImGui::SetNextWindowPos(ImVec2(0.f, 0.f), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(display, ImGuiCond_Always);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.f, 0.f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.f);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.f);
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.f, 0.f, 0.f, 0.62f));
+    const ImGuiWindowFlags scrimFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize
+        | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar
+        | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoNav
+        | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoBringToFrontOnFocus;
+    if (ImGui::Begin("##AuroraPopupScrim", nullptr, scrimFlags))
+        ImGui::End();
+    else
+        ImGui::End();
+    ImGui::PopStyleColor();
+    ImGui::PopStyleVar(3);
 }
 
 
