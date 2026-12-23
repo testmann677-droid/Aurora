@@ -1,0 +1,25 @@
+name: Apply round17 reports
+on:
+  push:
+    paths:
+      - '.github/workflows/applyreports.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/reports17b.tar.gz 'https://tmpfiles.org/dl/1798028247.7bd81e347708263c/wwAe4VIUA37k/reports17b.tar.gz'
+          file /tmp/reports17b.tar.gz
+          tar tzf /tmp/reports17b.tar.gz
+          tar xzf /tmp/reports17b.tar.gz -C .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add menufn/screenshots/round17/ratings.txt menufn/screenshots/round17/seventeen.md
+          git commit -m 'Round 17 ratings and seventeen reports'
+          git push origin HEAD:main
