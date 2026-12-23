@@ -118,6 +118,8 @@ PASS phase2 sequence model saves every engine
 PASS phase10 sound controls exist for every macro tab
 PASS phase10 per-tab sound settings serialize for every feature
 PASS phase10 per-tab sound settings load from config
+PASS round21: per-feature On and Off sound choices serialize
+PASS round21: per-feature On and Off sound choices load
 PASS perf probe parses idle hidden state
 PASS perf probe parses idle menu open state
 PASS perf probe parses every armed macro state
