@@ -8664,7 +8664,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_caption,
             ImVec2(statusBox.Min.x + 26.f, dotY - 7.f), ImGui::GetColorU32(tone), fitted.c_str());
     }
-    y += (compactPrefire ? 36.f : 38.f) + (compactPrefire ? 8.f : 12.f);
+    y += (compactPrefire ? 36.f : 38.f) + 8.f;
 
     // Primary analyzer button and the Advanced Settings entry.
     {
@@ -8715,7 +8715,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
             AuroraToneU32(0.80f + advHover * 0.12f), fittedAdv.c_str());
         ImGui::PopID();
     }
-    y += 32.f + (compactPrefire ? 8.f : 12.f);
+    y += 32.f + 8.f;
 
     float tolerance = settings.tolerance / 2.55f;
     const float previousTolerance = tolerance;
@@ -8727,7 +8727,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         AuroraPrefireSetTolerance(static_cast<int>(std::lround(tolerance * 2.55f)));
         settings = AuroraPrefireGetSettings();
     }
-    y += 34.f + (compactPrefire ? 8.f : 12.f);
+    y += 34.f + 8.f;
 
     draw->AddText(AuroraFont(small_font), aurora_font_label, ImVec2(targetX, y + (compactPrefire ? 2.f : 5.f)),
         AuroraToneU32(0.90f), "Scan area");
@@ -8779,7 +8779,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         ImVec2(resetBox.GetCenter().x - resetTextWidth * 0.5f, resetBox.GetCenter().y - 7.f),
         AuroraToneU32(0.68f + resetBoxHover * 0.20f), "Reset box");
     ImGui::PopID();
-    y += scanRowH + (compactPrefire ? 8.f : 12.f);
+    y += scanRowH + 8.f;
 
     const int monitorCount = ImMax(1, AuroraPrefireMonitorCount());
     const int monitorIndex = AuroraPrefireMonitorIndex();
@@ -8822,7 +8822,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         ImGui::PopID();
         monitorX += 50.f;
     }
-    y += (compactPrefire ? 24.f : 26.f) + (compactPrefire ? 8.f : 12.f);
+    y += (compactPrefire ? 24.f : 26.f) + 8.f;
 
     const float fullFieldWidth = 90.f;
     const float fullFieldGap = 12.f;
@@ -8847,7 +8847,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
     float fieldsBottom = y;
     if (compactPrefire)
     {
-        const float secondRowY = y + 30.f;
+        const float secondRowY = y + 28.f;
         leftValue = AuroraPrefireInlineNumberField(draw, "##PrefireBoxX", "X", boxX, -10000, 10000,
             fieldsX, y, fieldWidth);
         topValue = AuroraPrefireInlineNumberField(draw, "##PrefireBoxY", "Y", boxY, -10000, 10000,
@@ -8856,7 +8856,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
             fieldsX, secondRowY, fieldWidth);
         heightValue = AuroraPrefireInlineNumberField(draw, "##PrefireBoxH", "H", boxH, 1, 10000,
             fieldsX + fieldWidth + fieldGap, secondRowY, fieldWidth);
-        fieldsBottom = y + 58.f;
+        fieldsBottom = y + 54.f;
     }
     else
     {
@@ -8886,11 +8886,17 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
             centeredLeft + widthValue, centeredTop + heightValue);
         settings = AuroraPrefireGetSettings();
     }
-    // One 44 px row per setting: label on the left, controls on the right.
-    const float rowTop = ImMax(y + mapHeight, fieldsBottom) + (compactPrefire ? 10.f : 14.f);
-    const float rowHeight = compactPrefire ? 36.f : 44.f;
+    // Round 21: the two rows share the free height between the fields and
+    // the bottom Cooldown / Scan rate grid with one even gap, so no row
+    // overlaps another at any window size.
+    const float rowTop = ImMax(y + mapHeight, fieldsBottom) + 8.f;
+    const float rowHeight = compactPrefire ? 32.f : 36.f;
     const float controlH = 28.f;
-    const float showY = rowTop;
+    const float bottomPad = compactPrefire ? 12.f : 16.f;
+    const float scanY = targetCard.Max.y - bottomPad - 36.f;
+    const float coolY = scanY - 6.f - 40.f;
+    const float rowGap = ImClamp((coolY - rowTop - rowHeight * 2.f) / 3.f, 3.5f, 16.f);
+    const float showY = rowTop + rowGap;
     const float showCenterY = showY + rowHeight * 0.5f;
     const float switchW = 36.f;
     const float switchH = 20.f;
@@ -8978,8 +8984,8 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
             AuroraToneU32(boxClearHovered ? 0.86f : 0.56f), 1.2f);
     }
 
-    const float overlayGap = compactPrefire ? 2.f : 8.f;
-    const float overlayRowTop = showY + rowHeight + overlayGap;
+    const float overlayGap = rowGap;
+    const float overlayRowTop = showY + rowHeight + rowGap;
     const bool compactOverlay = targetW < 360.f;
     const float lockWidth = compactOverlay ? 54.f : 72.f;
     const float overlayKeyWidth = compactOverlay ? 50.f : keyW;
@@ -9086,10 +9092,6 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
     // middle, minus / 72 px value / plus on the right. Scan rate keeps the
     // full 20 px bottom padding.
     {
-        const float bottomPad = compactPrefire ? 12.f : 20.f;
-        const float scanY = targetCard.Max.y - bottomPad - 36.f;
-        const float coolY = scanY - (compactPrefire ? 2.f : 2.f) - 40.f;
-
         float cooldown = static_cast<float>(settings.cooldownMs);
         const float previousCooldown = cooldown;
         AuroraCrosshairSliderRow(draw, "##PrefireCooldown", "Cooldown", &cooldown,
