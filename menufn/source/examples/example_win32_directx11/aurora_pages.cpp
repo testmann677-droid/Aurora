@@ -6104,10 +6104,10 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
 
     const float pad = 20.f;
     const float gap = 16.f;
-    const float top = content.Min.y + kAuroraStatusHeaderHeight + 10.f - g_aurora_drag_edit_scroll;
+    const float top = content.Min.y + kAuroraStatusHeaderHeight + 4.f - g_aurora_drag_edit_scroll;
     // Round 19: compact rows so the Sequence card is fully visible at 760, 720
     // and 680 px heights without scrolling.
-    const float modeCardH = pad + 28.f + 44.f + 8.f + 68.f + 10.f + 44.f + 14.f + 12.f + 40.f + 40.f + pad;
+    const float modeCardH = pad + 28.f + 44.f + 8.f + 68.f + 10.f + 40.f + 14.f + 12.f + 40.f + 40.f + pad;
     const float topCardH = modeCardH;
     float leftWidth = ImClamp(content.GetWidth() * 0.50f, 286.f, 520.f);
     leftWidth = ImMin(leftWidth, ImMax(286.f, content.GetWidth() - gap - 318.f));
@@ -6296,7 +6296,7 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
         }
         modeSteps.push_back(missingTriggerBind ? "Click to set key" : AuroraDragBindDisplay(AuroraDragMacroTriggerCode()));
         modeSteps.push_back(missingConfirmBind ? "Click to set key" : AuroraDragBindDisplay(AuroraDragMacroConfirmCode()));
-        const float stepH = 44.f;
+        const float stepH = 40.f;
         const float arrowGap = 56.f;
         const float chainTop = modeRect.Max.y + 8.f + 68.f + 10.f;
         const float chainMidY = chainTop + stepH * 0.5f;
@@ -6517,19 +6517,19 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
     sequence.push_back(missingTriggerBind ? "Click to set key" : triggerLabel);
     sequence.push_back(missingConfirmBind ? "Click to set key" : confirmLabel);
 
-    const float sequenceHeight = 40.f;
+    const float sequenceHeight = 36.f;
     const float arrowGap = 56.f;
     const float seqTitleH = AuroraFont(aurora_section_font)->CalcTextSizeA(aurora_font_label, FLT_MAX, 0.f, "Sequence").y;
-    const float sequenceCardMinH = 12.f + seqTitleH + 8.f + sequenceHeight + 12.f;
+    const float sequenceCardMinH = 10.f + seqTitleH + 6.f + sequenceHeight + 10.f;
     const ImRect sequenceCard(ImVec2(content.Min.x, top + topCardH + gap),
         ImVec2(content.Max.x, ImMax(top + topCardH + gap + sequenceCardMinH,
             content.Max.y - g_aurora_drag_edit_scroll)));
     AuroraCard(draw, sequenceCard);
     const float sx = sequenceCard.Min.x + pad;
-    draw->AddText(AuroraFont(aurora_section_font), aurora_font_label, ImVec2(sx, sequenceCard.Min.y + 12.f - 2.f),
+    draw->AddText(AuroraFont(aurora_section_font), aurora_font_label, ImVec2(sx, sequenceCard.Min.y + 10.f - 2.f),
         AuroraToneU32(0.88f), "Sequence");
-    const float seqBodyTop = sequenceCard.Min.y + 12.f + seqTitleH + 8.f;
-    const float seqBodyBottom = sequenceCard.Max.y - 12.f;
+    const float seqBodyTop = sequenceCard.Min.y + 10.f + seqTitleH + 6.f;
+    const float seqBodyBottom = sequenceCard.Max.y - 10.f;
     const float sequenceTop = seqBodyTop + ImMax(0.f, (seqBodyBottom - seqBodyTop - sequenceHeight) * 0.5f);
     const int seqCount = static_cast<int>(sequence.size());
     const float seqInnerW = sequenceCard.GetWidth() - pad * 2.f;
@@ -6630,9 +6630,8 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
 void AuroraDrawDragEditPage(ImDrawList* draw, const ImRect& content)
 {
     constexpr float kSoundBarSpace = 58.f;
-    const float topCardH = 20.f * 2.f + 24.f + static_cast<float>(kAuroraDragHotkeyCount) * 40.f
-        + static_cast<float>(kAuroraDragHotkeyCount - 1) * 5.f;
-    const float contentNeed = kAuroraStatusHeaderHeight + 10.f + topCardH + 16.f + 90.f;
+    const float topCardH = 20.f * 2.f + 28.f + 44.f + 8.f + 68.f + 10.f + 40.f + 14.f + 12.f + 40.f + 40.f;
+    const float contentNeed = kAuroraStatusHeaderHeight + 4.f + topCardH + 16.f + 80.f;
     const float viewH = content.GetHeight() - kSoundBarSpace;
     const float maxScroll = ImMax(0.f, contentNeed - viewH);
     ImRect view = content;
