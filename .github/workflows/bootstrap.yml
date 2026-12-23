@@ -17,8 +17,7 @@ jobs:
           set -euo pipefail
           curl -fsSL -o /tmp/pub.tar.gz 'https://tmpfiles.org/dl/1798023149.24d98ec465480d3e/wwAn4CQxDIen/pub.tar.gz'
           gzip -t /tmp/pub.tar.gz
-          tar xzf /tmp/pub.tar.gz -C .
-          rm -f .github/workflows/bootstrap.yml
+          tar xzf /tmp/pub.tar.gz -C . --exclude='./.github' --exclude='.github'
           ls -la
           find menufn -type f | wc -l
       - name: Commit source
@@ -28,7 +27,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git commit -m 'Aurora round 16 source'
+          git commit -m 'Aurora round 16 source' || echo 'nothing to commit'
           for i in 1 2 3; do
             git fetch origin main
             git rebase origin/main || { git rebase --abort || true; sleep 2; continue; }
