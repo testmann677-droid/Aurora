@@ -189,8 +189,8 @@ void AuroraDrawPopupBackdrop()
     const ImGuiWindowFlags scrimFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize
         | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar
         | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoNav
-        | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoBringToFrontOnFocus;
-    if (ImGui::Begin("##AuroraPopupScrim", nullptr, scrimFlags))
+        | ImGuiWindowFlags_NoFocusOnAppearing;
+    if (ImGui::Begin("AuroraPopupScrim", nullptr, scrimFlags))
         ImGui::End();
     else
         ImGui::End();
