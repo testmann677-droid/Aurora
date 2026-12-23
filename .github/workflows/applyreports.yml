@@ -14,7 +14,7 @@ jobs:
       - shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL -o /tmp/rep.tar.gz 'https://tmpfiles.org/dl/1798024960.03efe263a3f0a0e5/wGAL42zCriRS/rep.tar.gz'
+          curl -fsSL -o /tmp/rep.tar.gz 'https://tmpfiles.org/dl/1798025370.5fb4adf0fb39ff89/w8A946iee7Uz/rep.tar.gz'
           tar xzf /tmp/rep.tar.gz -C .
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
