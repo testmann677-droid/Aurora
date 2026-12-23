@@ -61,7 +61,7 @@ jobs:
         shell: bash
         run: |
           cd menufn
-          rm -rf screenshots/round16
+          rm -rf screenshots/round16/full screenshots/round16/mid screenshots/round16/narrow screenshots/round16/standalone
           mkdir -p screenshots/round16/full screenshots/round16/mid screenshots/round16/narrow screenshots/round16/standalone
           ./aurora.exe --capture screenshots/round16/full --width 1280 --height 760
           ./aurora.exe --capture screenshots/round16/mid --width 1024 --height 720
@@ -156,10 +156,9 @@ jobs:
                           z.write(os.path.join(d, name), arcname="round16/%s/%s" % (folder, name))
               for name in ("ratings.txt", "seventeen.md"):
                   p = os.path.join(root, name)
-                  if os.path.isfile(p):
-                      z.write(p, arcname="round16/" + name)
-                  else:
-                      print("WARNING missing report:", p)
+                  if not os.path.isfile(p):
+                      raise SystemExit("missing report: " + p)
+                  z.write(p, arcname="round16/" + name)
               for n in (1, 2, 3):
                   p = os.path.join("proof-out", "standalone-proof-%d.png" % n)
                   if not os.path.isfile(p):
@@ -171,8 +170,10 @@ jobs:
               for n in (1, 2, 3):
                   if "standalone-proof-%d.png" % n not in names:
                       raise SystemExit("proof missing from zip")
-              print("has ratings:", any(n.endswith("ratings.txt") for n in names))
-              print("has seventeen:", any(n.endswith("seventeen.md") for n in names))
+              if not any(n.endswith("ratings.txt") for n in names):
+                  raise SystemExit("ratings missing from zip")
+              if not any(n.endswith("seventeen.md") for n in names):
+                  raise SystemExit("seventeen missing from zip")
           print("zip size:", os.path.getsize(out))
           PY
           cp menufn/aurora.exe aurora-round16.exe
