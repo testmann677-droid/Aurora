@@ -163,7 +163,7 @@ void AuroraDrawPopupBackdrop()
     if (!bg)
         return;
     const ImVec2 display = ImGui::GetIO().DisplaySize;
-    bg->AddRectFilled(ImVec2(0.f, 0.f), display, ImGui::GetColorU32(ImVec4(0.f, 0.f, 0.f, 0.42f)));
+    bg->AddRectFilled(ImVec2(0.f, 0.f), display, ImGui::GetColorU32(ImVec4(0.f, 0.f, 0.f, 0.50f)));
 }
 
 
@@ -1305,10 +1305,13 @@ void AuroraDrawSoundPopup()
             if (hovered)
                 draw->AddRectFilled(rowMin, rowMin + ImVec2(rowWidth, rowHeight), AuroraToneU32(0.06f), 6.f);
             const bool selected = i == aurora_hover_sound_index;
-            draw->AddText(AuroraFont(small_font), aurora_font_body, rowMin + ImVec2(10.f, 7.f),
-                selected ? AuroraToneU32(0.95f) : AuroraToneU32(0.68f), items[static_cast<size_t>(i)].c_str());
             if (selected)
-                draw->AddCircleFilled(rowMin + ImVec2(rowWidth - 14.f, rowHeight * 0.5f), 2.2f, AuroraAccentColorU32(0.9f), 10);
+            {
+                draw->AddRectFilled(rowMin, rowMin + ImVec2(rowWidth, rowHeight), AuroraAccentColorU32(0.14f), 8.f);
+                draw->AddCircleFilled(rowMin + ImVec2(10.f, rowHeight * 0.5f), 2.2f, AuroraAccentColorU32(0.92f), 10);
+            }
+            draw->AddText(AuroraFont(small_font), aurora_font_body, rowMin + ImVec2(selected ? 20.f : 10.f, 7.f),
+                selected ? AuroraToneU32(0.96f) : AuroraToneU32(0.72f), items[static_cast<size_t>(i)].c_str());
             if (ImGui::IsItemClicked())
             {
                 aurora_hover_sound_index = i;
@@ -3421,7 +3424,7 @@ static void AuroraDrawHotkeyPicker(ImDrawList* draw)
     const ImVec2 size(448.f, 500.f);
     const ImVec2 scaled = size * scale;
     const ImVec2 pos(io.DisplaySize.x * 0.5f - scaled.x * 0.5f, io.DisplaySize.y * 0.5f - scaled.y * 0.5f);
-    draw->AddRectFilled(ImVec2(0.f, 0.f), io.DisplaySize, ImGui::GetColorU32(ImVec4(0.f, 0.f, 0.f, 0.42f * ease)));
+    draw->AddRectFilled(ImVec2(0.f, 0.f), io.DisplaySize, ImGui::GetColorU32(ImVec4(0.f, 0.f, 0.f, 0.50f * ease)));
 
     ImGui::SetNextWindowPos(pos, ImGuiCond_Always);
     ImGui::SetNextWindowSize(scaled, ImGuiCond_Always);
@@ -4515,8 +4518,8 @@ static void AuroraDrawCrosshairColorPopup()
             static_cast<int>(targetColor.x * 255.f + 0.5f),
             static_cast<int>(targetColor.y * 255.f + 0.5f),
             static_cast<int>(targetColor.z * 255.f + 0.5f));
-        draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_caption, swatchMin + ImVec2(24.f, 1.f),
-            AuroraToneU32(0.62f), hex);
+        draw->AddText(AuroraFont(small_font), 14.f, swatchMin + ImVec2(24.f, -1.f),
+            AuroraToneU32(0.82f), hex);
         ImGui::Dummy(ImVec2(0.f, 24.f));
     }
     ImGui::End();
@@ -5601,7 +5604,7 @@ static void AuroraDrawDragBindMenu(const ImRect& content)
 
             menuDraw->AddText(AuroraFont(small_font), aurora_font_body,
                 ImVec2(rowRect.Min.x + 21.f, rowRect.GetCenter().y - 8.f),
-                AuroraToneU32(code == 0 ? 0.34f : 0.78f), slot == 0 ? "Bind 1" : "Bind 2");
+                AuroraToneU32(code == 0 ? 0.58f : 0.88f), slot == 0 ? "Bind 1" : "Bind 2");
 
             const ImRect cap(ImVec2(rowRect.Max.x - 106.f, rowRect.Min.y + 4.f),
                 ImVec2(rowRect.Max.x - 8.f, rowRect.Max.y - 4.f));
@@ -5613,7 +5616,7 @@ static void AuroraDrawDragBindMenu(const ImRect& content)
             const float labelWidth = AuroraTextWidth(AuroraFont(aurora_tiny_font), aurora_font_caption, fitted.c_str());
             menuDraw->AddText(AuroraFont(aurora_tiny_font), aurora_font_caption,
                 ImVec2(cap.GetCenter().x - labelWidth * 0.5f, cap.GetCenter().y - 7.f),
-                AuroraToneU32(code == 0 ? 0.34f : 0.86f), fitted.c_str());
+                AuroraToneU32(code == 0 ? 0.60f : 0.92f), fitted.c_str());
             ImGui::PopID();
         }
 
@@ -5868,7 +5871,7 @@ static void AuroraDrawEditStylePageBody(ImDrawList* draw, const ImRect& content)
         draw->AddText(AuroraFont(aurora_tiny_font), 13.f, ImVec2(sx, seqCard.Min.y + pad),
             AuroraToneU32(0.72f), "Sequence");
         char stepCountLabel[24] = {};
-        std::snprintf(stepCountLabel, sizeof(stepCountLabel), "%d steps", static_cast<int>(steps.size()));
+        std::snprintf(stepCountLabel, sizeof(stepCountLabel), static_cast<int>(steps.size()) == 1 ? "1 step" : "%d steps", static_cast<int>(steps.size()));
         const float titleW = AuroraTextWidth(AuroraFont(aurora_tiny_font), 13.f, "Sequence");
         draw->AddText(AuroraFont(aurora_tiny_font), 12.f,
             ImVec2(sx + titleW + 8.f, seqCard.Min.y + pad + 1.f),
@@ -6657,7 +6660,7 @@ void AuroraDrawDragEditPage(ImDrawList* draw, const ImRect& content)
             const char* hint = "Scroll for Sequence";
             const float hintW = AuroraTextWidth(AuroraFont(aurora_tiny_font), 13.f, hint);
             const float hx = view.GetCenter().x - hintW * 0.5f;
-            const float hy = view.Max.y - 24.f;
+            const float hy = content.Min.y + 6.f;
             draw->AddRectFilled(ImVec2(hx - 12.f, hy - 4.f), ImVec2(hx + hintW + 12.f, hy + 20.f),
                 ImGui::GetColorU32(AuroraSurface(0.96f)), 8.f);
             draw->AddRect(ImVec2(hx - 12.f, hy - 4.f), ImVec2(hx + hintW + 12.f, hy + 20.f),
@@ -9407,7 +9410,7 @@ void AuroraDrawColorPopups()
                 static_cast<int>(color.Value.y * 255.f + 0.5f),
                 static_cast<int>(color.Value.z * 255.f + 0.5f));
             ImGui::Dummy(ImVec2(0.f, 6.f));
-            draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_caption, ImGui::GetCursorScreenPos(), AuroraToneU32(0.62f), hex);
+            draw->AddText(AuroraFont(small_font), 14.f, ImGui::GetCursorScreenPos(), AuroraToneU32(0.82f), hex);
             ImGui::Dummy(ImVec2(0.f, 16.f));
         }
         ImGui::End();
@@ -9441,7 +9444,7 @@ void AuroraDrawPopupScrim(ImDrawList* draw)
     if (!anyOpen)
         return;
     const ImVec2 display = ImGui::GetIO().DisplaySize;
-    draw->AddRectFilled(ImVec2(0.f, 0.f), display, ImGui::GetColorU32(ImVec4(0.f, 0.f, 0.f, 0.42f)));
+    draw->AddRectFilled(ImVec2(0.f, 0.f), display, ImGui::GetColorU32(ImVec4(0.f, 0.f, 0.f, 0.50f)));
 }
 
 void AuroraDrawTipOverlay()
@@ -9568,7 +9571,7 @@ void AuroraDrawWallAnalyzerWindow()
     AuroraDrawPopupBackdrop();
     ImGuiViewport* viewport = ImGui::GetMainViewport();
     const float width = 460.f;
-    const float height = view.scanning ? 214.f : 232.f;
+    const float height = view.scanning ? 180.f : 200.f;
     const ImVec2 pos(viewport->Pos.x + (viewport->Size.x - width) * 0.5f,
         viewport->Pos.y + (viewport->Size.y - height) * 0.5f - 18.f);
     ImGui::SetNextWindowPos(pos, ImGuiCond_Always);
