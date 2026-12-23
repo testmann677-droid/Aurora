@@ -1,0 +1,24 @@
+name: applyfix21d
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          set -euo pipefail
+          curl -sSL -o /tmp/f.tar.gz "https://tmpfiles.org/dl/1798049304.c15b3380c879320d/wdA84TqWNvhE/srcfix21d.tar.gz"
+          tar xzf /tmp/f.tar.gz -C .
+          git config user.name "Aurora CI"
+          git config user.email "aurora-ci@users.noreply.github.com"
+          git add -A menufn
+          git commit -m "Round 21 layout: even Prefire rows, no overlap at 1280x760"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort || true; sleep 2; continue; }
+            git push origin HEAD:main && break
+            sleep 2
+          done
