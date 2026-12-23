@@ -733,7 +733,7 @@ bool ImGui::ButtonEx(const char* label, const ImVec2& size_arg, ImGuiButtonFlags
     bool hovered, held;
     bool pressed = ButtonBehavior(bb, id, &hovered, &held, flags);
 
-    it_anim->second.text_color = ImLerp(it_anim->second.text_color, ImColor(AuroraAccentTone()), anim_speed);
+    it_anim->second.text_color = ImLerp(it_anim->second.text_color, ImColor(ImVec4(1.f, 1.f, 1.f, 1.f)), anim_speed);
     it_anim->second.frame_color = ImLerp(it_anim->second.frame_color, hovered ? AuroraMainBorderTone(0.94f) : second_color, anim_speed * 3);
 
     PushStyleVar(ImGuiStyleVar_WindowRounding, style.FrameRounding);
@@ -792,7 +792,7 @@ bool ImGui::ToggleButton(const char* label, const ImVec2& size_arg, ImGuiButtonF
     bool hovered, held;
     bool pressed = ButtonBehavior(bb, id, &hovered, &held, flags);
 
-    it_anim->second.text_color = ImLerp(it_anim->second.text_color, *toggled ? ImColor(AuroraAccentTone()) : text_color[1], anim_speed);
+    it_anim->second.text_color = ImLerp(it_anim->second.text_color, text_color[0], anim_speed);
     it_anim->second.frame_color = ImLerp(it_anim->second.frame_color, *toggled ? AuroraMainTone() : GetColorWithAlpha(AuroraMainTone(), 0.3f), anim_speed);
 
     PushStyleVar(ImGuiStyleVar_WindowRounding, style.FrameRounding);
@@ -1227,7 +1227,7 @@ bool ImGui::Keybind(const char* label, int* key)
     bool pressed = ButtonBehavior(button_bb, id, &hovered, &held);
 
     it_anim->second.text_color = ImLerp(it_anim->second.text_color, it_anim->second.mode ? text_color[0] : text_color[1], anim_speed);
-    it_anim->second.key_color = ImLerp(it_anim->second.key_color, it_anim->second.mode ? ImColor(AuroraAccentTone()) : text_color[1], anim_speed);
+    it_anim->second.key_color = ImLerp(it_anim->second.key_color, text_color[0], anim_speed);
 
     if (pressed)
         it_anim->second.mode = true;
@@ -1382,7 +1382,7 @@ bool ImGui::Checkbox(const char* label, bool* v)
     it_anim->second.circle_color = ImLerp(it_anim->second.circle_color, *v ? ImColor(ImVec4(1.f, 1.f, 1.f, 1.f)) : ImColor(ImVec4(1.f, 1.f, 1.f, 0.30f)), anim_speed);
     it_anim->second.shadow_color = ImLerp(it_anim->second.shadow_color, *v ? ImColor(AuroraAccentTone()) : GetColorWithAlpha(AuroraMainTone(), 0.f), anim_speed);
     it_anim->second.circle_offset = ImLerp(it_anim->second.circle_offset, *v ? 13 : 0.f, anim_speed);
-    it_anim->second.text_color = ImLerp(it_anim->second.text_color, *v ? text_color[0] : hovered ? text_color[1] : text_color[2], anim_speed);
+    it_anim->second.text_color = ImLerp(it_anim->second.text_color, text_color[0], anim_speed);
 
     PushStyleVar(ImGuiStyleVar_WindowRounding, style.FrameRounding);
     blur::add_blur(window->DrawList, total_bb.Min, total_bb.Max, 1.f);
@@ -1449,8 +1449,8 @@ bool ImGui::SubTab(const char* label, int* v, int number)
 
     RenderNavHighlight(total_bb, id);
 
-    it_anim->second.icon_color = ImLerp(it_anim->second.icon_color, *v == number ? ImColor(AuroraAccentTone()) : text_color[1], anim_speed);
-    it_anim->second.text_color = ImLerp(it_anim->second.text_color, *v == number ? text_color[0] : text_color[1], anim_speed);
+    it_anim->second.icon_color = ImLerp(it_anim->second.icon_color, *v == number ? ImColor(1.f, 1.f, 1.f, 1.f) : ImColor(1.f, 1.f, 1.f, 0.78f), anim_speed);
+    it_anim->second.text_color = ImLerp(it_anim->second.text_color, text_color[0], anim_speed);
     it_anim->second.rect_color = ImLerp(it_anim->second.rect_color, *v == number ? second_color : GetColorWithAlpha(second_color, 0.f), anim_speed);
 
     window->DrawList->AddRectFilled(total_bb.Min, total_bb.Max, GetColorU32(it_anim->second.rect_color), style.FrameRounding);
@@ -1514,8 +1514,10 @@ bool ImGui::Tab(const char* label, const char* icon, int* v, int number)
     const float tabAnim = aurora_reduced_motion ? 1.f : anim_speed;
     it_anim->second.hoverProgress = ImLerp(it_anim->second.hoverProgress, (hovered || held) ? 1.f : 0.f, aurora_reduced_motion ? 1.f : anim_speed * 3.f);
     const ImVec4 accentTone = AuroraAccentTone();
-    ImVec4 iconTarget = accentTone; iconTarget.w = selected ? 0.98f : (held ? 1.f : hovered ? 0.90f : 0.70f);
-    ImVec4 textTarget = accentTone; textTarget.w = selected ? 0.98f : (held ? 1.f : hovered ? 0.90f : 0.72f);
+    // Round 19: every tab label is white #FFFFFF. Icons are white too, a
+    // little softer when the tab is not selected, with one stroke weight.
+    ImVec4 iconTarget(1.f, 1.f, 1.f, selected ? 1.f : (held ? 0.96f : hovered ? 0.90f : 0.82f));
+    ImVec4 textTarget(1.f, 1.f, 1.f, 1.f);
     it_anim->second.icon_color = ImLerp(it_anim->second.icon_color, ImColor(iconTarget), tabAnim);
     it_anim->second.text_color = ImLerp(it_anim->second.text_color, ImColor(textTarget), tabAnim);
     // A quiet surface step marks the current station. The accent tick carries
@@ -2129,12 +2131,12 @@ bool ImGui::BeginCombo(const char* label, const char* preview_value, ImGuiComboF
 
     it_anim->second.combo_size = ImLerp(it_anim->second.combo_size, it_anim->second.opened_combo ? value * 30.f : 0.f, anim_speed * 3);
     it_anim->second.combo_rotate = ImLerp(it_anim->second.combo_rotate, it_anim->second.opened_combo ? IM_PI / 2 : IM_PI / 1.5f, anim_speed);
-    it_anim->second.text_color = ImLerp(it_anim->second.text_color, it_anim->second.opened_combo ? text_color[0] : hovered ? text_color[1] : text_color[2], anim_speed);
-    it_anim->second.preview_text_color = ImLerp(it_anim->second.preview_text_color, it_anim->second.opened_combo ? ImColor(AuroraAccentTone()) : text_color[0], anim_speed);
+    it_anim->second.text_color = ImLerp(it_anim->second.text_color, text_color[0], anim_speed);
+    it_anim->second.preview_text_color = ImLerp(it_anim->second.preview_text_color, text_color[0], anim_speed);
     it_anim->second.frame_color = ImLerp(it_anim->second.frame_color, it_anim->second.opened_combo ? GetColorWithAlpha(AuroraMainTone(), 0.3f) : second_color, anim_speed);
 
     it_anim->second.text_size = ImLerp(it_anim->second.text_size, CalcTextSize(preview_value).x, anim_speed);
-    it_anim->second.arrow_color = ImLerp(it_anim->second.arrow_color, it_anim->second.opened_combo ? ImColor(AuroraAccentTone()) : text_color[0], anim_speed);
+    it_anim->second.arrow_color = ImLerp(it_anim->second.arrow_color, text_color[0], anim_speed);
 
     PushStyleVar(ImGuiStyleVar_WindowRounding, style.FrameRounding);
     blur::add_blur(window->DrawList, total_bb.Min, total_bb.Max, 1.f);
@@ -3445,9 +3447,9 @@ bool ImGui::SliderScalar(const char* label, ImGuiDataType data_type, void* p_dat
     const ImRect input_bb(total_bb.Min + ImVec2(ImMax(0.f, total_bb.GetWidth() - 27.f - CalcTextSize(value_buf).x), 7), total_bb.Max - ImVec2(14, 28));
     PopFont();
 
-    it_anim->second.text_color = ImLerp(it_anim->second.text_color, hovered && ImGui::IsMouseDown(ImGuiMouseButton_Left) ? text_color[0] : hovered ? text_color[1] : text_color[2], anim_speed);
+    it_anim->second.text_color = ImLerp(it_anim->second.text_color, text_color[0], anim_speed);
     it_anim->second.hint_frame_color = ImLerp(it_anim->second.hint_frame_color, ImLerp(second_color.Value, AuroraAccentTone(), hovered ? 0.16f : 0.07f), anim_speed);
-    it_anim->second.hint_color = ImLerp(it_anim->second.hint_color, ImVec4(1.f, 1.f, 1.f, 0.92f), anim_speed);
+    it_anim->second.hint_color = ImLerp(it_anim->second.hint_color, ImVec4(1.f, 1.f, 1.f, 1.f), anim_speed);
 
     PushStyleVar(ImGuiStyleVar_WindowRounding, style.FrameRounding);
     blur::add_blur(window->DrawList, total_bb.Min, total_bb.Max, 1.f);
@@ -3486,7 +3488,7 @@ bool ImGui::SliderScalar(const char* label, ImGuiDataType data_type, void* p_dat
     window->DrawList->AddText(total_bb.Min + ImVec2(12, 10), GetColorU32(it_anim->second.text_color), label);
 
     PushFont(small_font);
-    window->DrawList->AddText(center_text(input_bb.Min, input_bb.Max, value_buf), ImGui::GetColorU32(ImVec4(1.f, 1.f, 1.f, 0.92f)), value_buf);
+    window->DrawList->AddText(center_text(input_bb.Min, input_bb.Max, value_buf), ImGui::GetColorU32(ImVec4(1.f, 1.f, 1.f, 1.f)), value_buf);
     PopFont();
 
     return value_changed;
@@ -5326,7 +5328,7 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
     }
 
     it_anim->second.stroke_color = ImLerp(it_anim->second.stroke_color, it_anim->second.active_input ? AuroraAccentTone() : stroke_color.Value, anim_speed);
-    it_anim->second.text_color = ImLerp(it_anim->second.text_color, hovered && !it_anim->second.active_input ? text_color[1] : it_anim->second.active_input ? ImColor(AuroraAccentTone()) : text_color[2], anim_speed);
+    it_anim->second.text_color = ImLerp(it_anim->second.text_color, text_color[0], anim_speed);
 
     if (!render_cursor)
         it_anim->second.active_input = false;

@@ -203,32 +203,43 @@ static bool LoadPngTexture(const wchar_t* fileName, ID3D11ShaderResourceView** o
     IWICBitmapFrameDecode* frame = nullptr;
     IWICFormatConverter* converter = nullptr;
     HRESULT hr = CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory));
-    if (SUCCEEDED(hr)) hr = factory->CreateDecoderFromFilename(imagePath.c_str(), nullptr, GENERIC_READ, WICDecodeMetadataCacheOnLoad, &decoder);
-    if (FAILED(hr)) {
-        // Standalone exe: decode the embedded icon sheet (RCDATA 101).
-        HRSRC resource = ::FindResourceW(nullptr, MAKEINTRESOURCEW(101), RT_RCDATA);
+    if (SUCCEEDED(hr))
+    {
+        // Round 19: the icon sheet is always decoded from the named embedded
+        // resource, so one exe works alone in any empty folder.
+        HRSRC resource = ::FindResourceW(nullptr, L"AURORA_ICON_ATLAS", RT_RCDATA);
         const DWORD size = resource ? ::SizeofResource(nullptr, resource) : 0;
         HGLOBAL handle = resource ? ::LoadResource(nullptr, resource) : nullptr;
         const void* data = handle ? ::LockResource(handle) : nullptr;
-        if (data && size > 0 && factory) {
+        if (data && size > 0)
+        {
             HGLOBAL memory = ::GlobalAlloc(GMEM_MOVEABLE, size);
-            if (memory) {
+            if (memory)
+            {
                 void* target = ::GlobalLock(memory);
-                if (target) {
+                if (target)
+                {
                     std::memcpy(target, data, size);
                     ::GlobalUnlock(memory);
                     IStream* stream = nullptr;
-                    if (SUCCEEDED(::CreateStreamOnHGlobal(memory, TRUE, &stream)) && stream) {
+                    if (SUCCEEDED(::CreateStreamOnHGlobal(memory, TRUE, &stream)) && stream)
+                    {
                         hr = factory->CreateDecoderFromStream(stream, nullptr, WICDecodeMetadataCacheOnLoad, &decoder);
                         stream->Release();
-                    } else {
+                    }
+                    else
+                    {
                         ::GlobalFree(memory);
                     }
-                } else {
+                }
+                else
+                {
                     ::GlobalFree(memory);
                 }
             }
         }
+        if (FAILED(hr))
+            hr = factory->CreateDecoderFromFilename(imagePath.c_str(), nullptr, GENERIC_READ, WICDecodeMetadataCacheOnLoad, &decoder);
     }
     if (SUCCEEDED(hr)) hr = decoder->GetFrame(0, &frame);
     if (SUCCEEDED(hr)) hr = factory->CreateFormatConverter(&converter);
@@ -363,7 +374,7 @@ static HICON AuroraLoadIconAsset(const wchar_t* filename, int size)
         nullptr, path.c_str(), IMAGE_ICON, size, size, LR_LOADFROMFILE));
     if (!icon)
         icon = reinterpret_cast<HICON>(::LoadImageW(
-            ::GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1), IMAGE_ICON, size, size, LR_DEFAULTCOLOR));
+            ::GetModuleHandleW(nullptr), L"AURORA_APP_ICON", IMAGE_ICON, size, size, LR_DEFAULTCOLOR));
     return icon;
 }
 
@@ -3280,7 +3291,7 @@ static void AuroraUpdateInterfaceSounds()
         g_lastHoveredItem = hovered;
         if (hasCue && now - g_lastHoverSoundTime > 0.090)
         {
-            AuroraAudioPlay(aurora_hover_sound_index, 0.30f, true);
+            AuroraAudioPlay(aurora_hover_sound_index, 0.30f, true, false);
             g_lastHoverSoundTime = now;
         }
     }
@@ -3289,7 +3300,7 @@ static void AuroraUpdateInterfaceSounds()
     {
         g_lastClickSoundTime = now;
         if (hasCue)
-            AuroraAudioPlay(aurora_hover_sound_index, 0.80f);
+            AuroraAudioPlay(aurora_hover_sound_index, 0.80f, false, false);
     }
 }
 
@@ -3301,7 +3312,7 @@ static void AuroraStyleRefresh()
 {
     AuroraApplyThemePalette();
     ImGuiStyle& s = ImGui::GetStyle();
-    s.Colors[ImGuiCol_Text] = text_color[1];
+    s.Colors[ImGuiCol_Text] = text_color[0];
     s.Colors[ImGuiCol_TextDisabled] = text_color[2];
     s.Colors[ImGuiCol_WindowBg] = winbg_color;
     s.Colors[ImGuiCol_ChildBg] = ImVec4(0.f, 0.f, 0.f, 0.f);
@@ -3451,7 +3462,7 @@ static void AuroraDrawHeader(ImDrawList* draw, const ImVec2& origin, float width
     (void)sectionFont;
     AuroraDrawLogoMark(draw, origin + ImVec2(18.f, 8.f), origin + ImVec2(56.f, 46.f), 1.f);
     const float wordWidth = AuroraWordmarkWidth("AURORA", 34.f, 5.6f);
-    AuroraDrawWordmark(draw, origin.x + 66.f + wordWidth * 0.5f, origin.y + 8.f, "AURORA", 34.f, 5.6f, 0.94f);
+    AuroraDrawWordmark(draw, origin.x + 66.f + wordWidth * 0.5f, origin.y + 8.f, "AURORA", 34.f, 5.6f, 1.f);
     draw->AddLine(origin + ImVec2(0.f, 52.5f), origin + ImVec2(width, 52.5f), AuroraAccentColorU32(0.11f), 1.f);
 }
 
@@ -3472,7 +3483,7 @@ static bool AuroraWindowButton(const char* id, const ImRect& rect, const char* i
     const float iconSize = 16.f;
     const ImVec2 iconMin = rect.GetCenter() - ImVec2(iconSize * 0.5f, iconSize * 0.5f);
     AuroraDrawIcon(draw, icon, iconMin, iconMin + ImVec2(iconSize, iconSize),
-        AuroraAccentColorU32(held ? 1.f : hovered ? 0.94f : 0.80f));
+        AuroraToneU32(held ? 1.f : hovered ? 0.94f : 0.86f));
     return clicked;
 }
 
@@ -3549,6 +3560,7 @@ static const AuroraCaptureScene kCaptureScenes[] = {
     { L"35-wall-analyzer-analyzing.png", AuroraTabPrefire, -1, 0, AuroraCapturePopupWallAnalyzerAnalyzing },
     { L"36-wall-analyzer-hit.png", AuroraTabPrefire, -1, 0, AuroraCapturePopupWallAnalyzerHit },
     { L"37-wall-analyzer-done.png", AuroraTabPrefire, -1, 0, AuroraCapturePopupWallAnalyzerDone },
+    { L"38-sound-playing.png", AuroraTabPrefire, -1, 0, AuroraCapturePopupSoundPlaying },
 };
 static constexpr int kCaptureSceneCount = IM_ARRAYSIZE(kCaptureScenes);
 
@@ -3697,6 +3709,16 @@ static bool AuroraCaptureDesktopPng(const std::wstring& path)
         factory->Release();
     }
     return ok;
+}
+
+static std::wstring AuroraWideFromAscii(const char* text)
+{
+    std::wstring wide;
+    if (!text)
+        return wide;
+    while (*text)
+        wide.push_back(static_cast<wchar_t>(static_cast<unsigned char>(*text++)));
+    return wide;
 }
 
 static int g_selfTestFailures = 0;
@@ -4621,6 +4643,39 @@ static int AuroraRunSelfTests()
             "audio samples are clean (no DC, no clipping)",
             "samples " + std::to_string(audit.samples) + " peak " + std::to_string(audit.peak)
                 + " dc " + std::to_string(audit.dc) + " clipped " + std::to_string(audit.clipped));
+        // Round 19: the icon atlas and every sound live inside the exe itself.
+        {
+            HRSRC atlas = ::FindResourceW(nullptr, L"AURORA_ICON_ATLAS", RT_RCDATA);
+            const DWORD atlasSize = atlas ? ::SizeofResource(nullptr, atlas) : 0;
+            SelfCheck(atlas != nullptr && atlasSize > 1000, "embedded icon atlas resource present",
+                "bytes " + std::to_string(atlasSize));
+            if (atlas)
+            {
+                HGLOBAL atlasHandle = ::LoadResource(nullptr, atlas);
+                const unsigned char* atlasBytes = atlasHandle
+                    ? static_cast<const unsigned char*>(::LockResource(atlasHandle)) : nullptr;
+                SelfCheck(atlasBytes && atlasBytes[0] == 0x89 && atlasBytes[1] == 'P'
+                    && atlasBytes[2] == 'N' && atlasBytes[3] == 'G' && atlasBytes[12] == 'I'
+                    && atlasBytes[13] == 'H' && atlasBytes[14] == 'D' && atlasBytes[15] == 'R',
+                    "embedded icon atlas is a PNG");
+            }
+            HRSRC appIcon = ::FindResourceW(nullptr, L"AURORA_APP_ICON", RT_GROUP_ICON);
+            SelfCheck(appIcon != nullptr, "embedded application icon present");
+            int embeddedSoundResources = 0;
+            for (int i = 0; i < AuroraAudioEmbeddedResourceCount(); ++i)
+            {
+                const std::string resName = AuroraAudioEmbeddedResourceName(i);
+                const std::wstring wideName = AuroraWideFromAscii(resName.c_str());
+                HRSRC res = ::FindResourceW(nullptr, wideName.c_str(), RT_RCDATA);
+                const DWORD resSize = res ? ::SizeofResource(nullptr, res) : 0;
+                if (res && resSize > 100)
+                    ++embeddedSoundResources;
+                SelfCheck(res != nullptr && resSize > 100, ("embedded sound resource " + resName).c_str(),
+                    "bytes " + std::to_string(resSize));
+            }
+            SelfCheck(embeddedSoundResources == 14 && AuroraAudioEmbeddedResourceCount() == 14,
+                "all 14 embedded sound resources present", "count " + std::to_string(embeddedSoundResources));
+        }
         // Per-feature toggle sounds: defaults, persistence line and roundtrip.
         {
             const AuroraFeatureSoundSettings defaults = AuroraAudioGetFeatureSound(AuroraSoundFeaturePickup);
@@ -5377,6 +5432,7 @@ int main(int, char**)
     int wargc = 0;
     LPWSTR* wargv = ::CommandLineToArgvW(::GetCommandLineW(), &wargc);
     bool selfTest = false;
+    bool listResources = false;
     std::wstring captureDir;
     double idleProbeSeconds = 6.0;
     std::wstring idleProbePath;
@@ -5391,6 +5447,8 @@ int main(int, char**)
         const std::wstring arg = wargv[i];
         if (arg == L"--self-test")
             selfTest = true;
+        else if (arg == L"--list-resources")
+            listResources = true;
         else if (arg == L"--capture" && i + 1 < wargc)
             captureDir = wargv[++i];
         else if (arg == L"--width" && i + 1 < wargc)
@@ -5416,6 +5474,25 @@ int main(int, char**)
     }
     if (wargv)
         ::LocalFree(wargv);
+    if (listResources)
+    {
+        std::printf("Aurora embedded resources\n");
+        HRSRC atlas = ::FindResourceW(nullptr, L"AURORA_ICON_ATLAS", RT_RCDATA);
+        std::printf("icon AURORA_ICON_ATLAS RCDATA bytes=%lu\n",
+            atlas ? static_cast<unsigned long>(::SizeofResource(nullptr, atlas)) : 0UL);
+        HRSRC appIcon = ::FindResourceW(nullptr, L"AURORA_APP_ICON", RT_GROUP_ICON);
+        std::printf("icon AURORA_APP_ICON RT_GROUP_ICON %s\n", appIcon ? "present" : "missing");
+        for (int i = 0; i < AuroraAudioEmbeddedResourceCount(); ++i)
+        {
+            const char* resName = AuroraAudioEmbeddedResourceName(i);
+            const std::wstring wideName = AuroraWideFromAscii(resName);
+            HRSRC res = ::FindResourceW(nullptr, wideName.c_str(), RT_RCDATA);
+            std::printf("sound %s RCDATA bytes=%lu\n", resName,
+                res ? static_cast<unsigned long>(::SizeofResource(nullptr, res)) : 0UL);
+        }
+        std::fflush(stdout);
+        return 0;
+    }
     if (selfTest)
         return AuroraRunSelfTests();
     AuroraPerfState perfState = AuroraPerfState::None;
@@ -5853,7 +5930,7 @@ int main(int, char**)
                     const ImVec2 labelPos = ImGui::GetCursorScreenPos();
                     draw->AddText(aurora_tiny_font ? aurora_tiny_font : ImGui::GetFont(), aurora_font_caption,
                         ImVec2(labelPos.x + 12.f, labelPos.y),
-                        AuroraAccentColorU32(0.76f), label);
+                        AuroraToneU32(0.90f), label);
                     ImGui::Dummy(ImVec2(0.f, 8.f + aurora_font_caption));
                 };
 
@@ -5865,8 +5942,8 @@ int main(int, char**)
                 ImGui::PushStyleColor(ImGuiCol_FrameBg, AuroraSurfaceTone(0.18f).Value);
                 ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, AuroraSurfaceTone(0.23f).Value);
                 ImGui::PushStyleColor(ImGuiCol_FrameBgActive, AuroraSurfaceTone(0.27f).Value);
-                ImGui::PushStyleColor(ImGuiCol_Text, AuroraAccentText(0.92f));
-                ImGui::PushStyleColor(ImGuiCol_TextDisabled, AuroraAccentText(0.52f));
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.f, 1.f, 1.f, 1.f));
+                ImGui::PushStyleColor(ImGuiCol_TextDisabled, ImVec4(0.72f, 0.72f, 0.75f, 1.f));
                 ImGui::SetNextItemWidth(aurora_nav_width);
                 ImGui::InputTextWithHint("##AuroraTabSearch", "Search tabs", g_navSearch, IM_ARRAYSIZE(g_navSearch));
                 const ImVec2 searchMin = ImGui::GetItemRectMin();
@@ -5880,7 +5957,7 @@ int main(int, char**)
                 AuroraDrawIcon(draw, "search",
                     ImVec2(searchMin.x + 11.f, searchIconY),
                     ImVec2(searchMin.x + 11.f + searchIconSize, searchIconY + searchIconSize),
-                    AuroraAccentColorU32(g_navSearch[0] ? 0.88f : 0.50f));
+                    AuroraToneU32(g_navSearch[0] ? 0.92f : 0.64f));
                 ImGui::PopStyleColor(5);
                 ImGui::PopStyleVar(2);
 
@@ -5942,7 +6019,7 @@ int main(int, char**)
                 if (!featureShown && !miscShown && !settingsShown)
                 {
                     ImGui::PushFont(small_font);
-                    ImGui::TextColored(AuroraAccentText(0.42f), "No matching tabs");
+                    ImGui::TextColored(AuroraTone(0.68f), "No matching tabs");
                     ImGui::PopFont();
                 }
                 ImGui::EndGroup();
@@ -6106,6 +6183,38 @@ int main(int, char**)
         AuroraDrawUndoToast();
         AuroraDrawToast();
         AuroraUpdateInterfaceSounds();
+        // Round 19: popup open and close use the embedded sound set.
+        if (!g_captureMode)
+        {
+            static bool s_popupOpenPrev = false;
+            const bool popupOpenNow = AuroraAnyPopupOpen();
+            if (popupOpenNow != s_popupOpenPrev)
+            {
+                s_popupOpenPrev = popupOpenNow;
+                const int cue = AuroraAudioSoundIndex(popupOpenNow ? "Popup Open 1" : "Popup Close 1");
+                if (cue >= 0)
+                    AuroraAudioPlay(cue, 0.8f);
+            }
+        }
+        // Show which embedded cue just played. Hover ticks stay silent here.
+        {
+            static unsigned long long s_lastCueSerial = 0;
+            const unsigned long long cueSerial = AuroraAudioCueSerial();
+            if (cueSerial != s_lastCueSerial)
+            {
+                s_lastCueSerial = cueSerial;
+                if (!AuroraAudioLastCueHover())
+                {
+                    const char* cueName = AuroraAudioLastCueName();
+                    if (cueName && *cueName)
+                    {
+                        char cueText[128] = {};
+                        std::snprintf(cueText, sizeof(cueText), "Playing %s (embedded WAV)", cueName);
+                        AuroraShowToast(cueText, 1.4);
+                    }
+                }
+            }
+        }
         if (!g_captureMode && !g_perfProbe && (g_configDirty || ImGui::GetTime() - g_lastSaveTime > 0.5))
         {
             AuroraAutoSaveConfig();

@@ -26,7 +26,11 @@ namespace
 
     ImVec4 SeqTextColor(float alpha)
     {
-        return AuroraReadableTextTone(alpha);
+        // Primary labels (alpha 0.80 and up) are pure white #FFFFFF; only
+        // hints and inactive labels keep a softer alpha.
+        if (alpha >= 0.80f)
+            return ImVec4(1.f, 1.f, 1.f, 1.f);
+        return ImVec4(1.f, 1.f, 1.f, alpha);
     }
 
     ImU32 SeqTextU32(float alpha)
@@ -192,7 +196,7 @@ void DrawBranchBadge(ImDrawList* draw, int feature, int transition, const ImRect
         conditional ? SeqAccentU32(0.34f) : SeqTextU32(0.09f), 5.f, 0, 1.f);
     const std::string fitted = FitText(SeqFont(small_font), 12.f, text, rect.GetWidth() - 2.f);
     CenterText(draw, SeqFont(small_font), 12.f, rect,
-        conditional ? SeqAccentU32(0.96f) : SeqTextU32(0.68f), fitted.c_str());
+        SeqTextU32(conditional ? 1.f : 0.68f), fitted.c_str());
 }
 
 void DrawTransitionPopup(int feature, int transition)
@@ -253,7 +257,7 @@ void AuroraDrawFeatureSoundBar(ImDrawList* draw, const ImRect& rect, int feature
         : labelFont->CalcTextSizeA(aurora_font_caption, FLT_MAX, 0.f, title);
     if (!narrowBar)
         draw->AddText(labelFont, aurora_font_caption,
-            ImVec2(rect.Min.x + inset, rowCenter - titleExtent.y * 0.5f), SeqTextU32(0.62f), title);
+            ImVec2(rect.Min.x + inset, rowCenter - titleExtent.y * 0.5f), SeqTextU32(0.88f), title);
 
     // Three groups: sound switches, pitch stepper, previews. Groups are
     // separated by 20 px gaps with a 1 px divider so nothing runs together.
@@ -314,7 +318,7 @@ void AuroraDrawFeatureSoundBar(ImDrawList* draw, const ImRect& rect, int feature
     divider();
 
     draw->AddText(labelFont, aurora_font_caption,
-        ImVec2(x, rowCenter - titleExtent.y * 0.5f), SeqTextU32(0.66f), pitchLabel);
+        ImVec2(x, rowCenter - titleExtent.y * 0.5f), SeqTextU32(0.86f), pitchLabel);
     x += pitchLabelW + gap;
     const ImRect minusBox(ImVec2(x, top), ImVec2(x + baseW[3] * compact, top + height));
     if (DrawPillButton(draw, "##pitchDown", minusBox, "-", false))
@@ -415,7 +419,7 @@ void AuroraDrawSequenceEditorCard(ImDrawList* draw, const ImRect& rect, int feat
     const float innerX = rect.Min.x + pad;
     const float innerW = rect.GetWidth() - pad * 2.f;
     draw->AddText(SeqFont(small_font), aurora_font_caption,
-        ImVec2(innerX, rect.Min.y + 17.f), SeqTextU32(0.72f), "Sequence");
+        ImVec2(innerX, rect.Min.y + 17.f), SeqTextU32(0.90f), "Sequence");
 
     const float chipTop = rect.Min.y + 42.f;
     const float chipH = 36.f;
@@ -540,7 +544,7 @@ void AuroraDrawSequenceEditorCard(ImDrawList* draw, const ImRect& rect, int feat
     draw->AddRect(branchRect.Min, branchRect.Max,
         condition != AuroraSeqAlways ? SeqAccentU32(0.40f) : SeqTextU32(0.10f), aurora_radius_control, 0, 1.f);
     CenterText(draw, SeqFont(aurora_tiny_font), 11.f, branchRect,
-        condition != AuroraSeqAlways ? SeqTextU32(0.94f) : SeqTextU32(0.76f), branchLabel.c_str());
+        SeqTextU32(condition != AuroraSeqAlways ? 0.94f : 0.86f), branchLabel.c_str());
     if (branchClicked)
     {
         AuroraSequenceNextCondition(feature, transition);

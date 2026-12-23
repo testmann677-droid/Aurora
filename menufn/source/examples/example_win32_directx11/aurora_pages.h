@@ -119,6 +119,7 @@ void AuroraDrawPlaceholderPage(ImDrawList* draw, const ImRect& content, const ch
 void AuroraDrawColorPopups();
 void AuroraDrawPopupBackdrop();
 void AuroraDrawPopupScrim(ImDrawList* draw);
+bool AuroraAnyPopupOpen();
 void AuroraDrawSoundPopup();
 void AuroraResetTips();
 void AuroraShowToast(const char* text, double seconds = 1.6);
@@ -196,6 +197,7 @@ enum AuroraCapturePopup : int
     AuroraCapturePopupWallAnalyzerAnalyzing,
     AuroraCapturePopupWallAnalyzerHit,
     AuroraCapturePopupWallAnalyzerDone,
+    AuroraCapturePopupSoundPlaying,
 };
 void AuroraCaptureResetOverlays();
 bool AuroraCaptureOpenPopup(int popup);

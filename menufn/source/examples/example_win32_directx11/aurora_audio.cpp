@@ -68,6 +68,36 @@ unsigned long long g_serial = 0;
 float g_mix[kBlockFrames * kChannels] = {};
 AuroraFeatureSoundSettings g_featureSounds[AuroraSoundFeatureCount];
 
+struct EmbeddedSoundResource
+{
+    const wchar_t* resource;
+    const char* name;
+};
+
+// Named RCDATA resources compiled into the exe (see aurora.rc). The standalone
+// exe always has these cues, with no files beside it.
+const EmbeddedSoundResource kEmbeddedSounds[] = {
+    { L"AURORA_SOUND_CANCEL_1", "Cancel 1" },
+    { L"AURORA_SOUND_CANCEL_2", "Cancel 2" },
+    { L"AURORA_SOUND_CURSOR_1", "Cursor 1" },
+    { L"AURORA_SOUND_CURSOR_2", "Cursor 2" },
+    { L"AURORA_SOUND_CURSOR_3", "Cursor 3" },
+    { L"AURORA_SOUND_CURSOR_4", "Cursor 4" },
+    { L"AURORA_SOUND_CURSOR_5", "Cursor 5" },
+    { L"AURORA_SOUND_ERROR_1", "Error 1" },
+    { L"AURORA_SOUND_POPUP_CLOSE_1", "Popup Close 1" },
+    { L"AURORA_SOUND_POPUP_OPEN_1", "Popup Open 1" },
+    { L"AURORA_SOUND_SELECT_1", "Select 1" },
+    { L"AURORA_SOUND_SELECT_2", "Select 2" },
+    { L"AURORA_SOUND_SWIPE_1", "Swipe 1" },
+    { L"AURORA_SOUND_SWIPE_2", "Swipe 2" }
+};
+constexpr int kEmbeddedSoundCount = static_cast<int>(sizeof(kEmbeddedSounds) / sizeof(kEmbeddedSounds[0]));
+
+std::atomic<unsigned long long> g_cueSerial{ 0 };
+std::atomic<int> g_lastCueSound{ -1 };
+std::atomic<bool> g_lastCueHover{ false };
+
 std::atomic<float> g_volume{ 0.65f };
 std::atomic<bool> g_muted{ true };
 std::atomic<bool> g_deviceReady{ false };
@@ -521,15 +551,15 @@ void AddSoundFile(const std::filesystem::path& path)
     AddDecodedSound(PrettifySoundName(path.stem().string()), std::move(samples));
 }
 
-// Embedded sound resources (RCDATA 201..214). They are only decoded when the
-// matching file was not found next to the exe, so the standalone exe still has
-// the full UI sound set with no files beside it.
-void AddEmbeddedSound(int resourceId, const char* displayName)
+// Embedded sound resources (named RCDATA entries, see aurora.rc). They are
+// decoded from the exe itself first, so the single exe always has the full UI
+// sound set with no files beside it.
+void AddEmbeddedSound(const wchar_t* resourceName, const char* displayName)
 {
     for (const Sound& existing : g_sounds)
         if (_stricmp(existing.display.c_str(), displayName) == 0)
             return;
-    HRSRC resource = ::FindResourceW(nullptr, MAKEINTRESOURCEW(resourceId), RT_RCDATA);
+    HRSRC resource = resourceName ? ::FindResourceW(nullptr, resourceName, RT_RCDATA) : nullptr;
     if (!resource)
         return;
     const DWORD size = ::SizeofResource(nullptr, resource);
@@ -569,11 +599,18 @@ bool AuroraAudioInit()
     if (g_running.load())
         return g_deviceReady.load();
 
+    // 1) Embedded resource pack first. Every UI cue lives inside the exe as a
+    //    named RCDATA resource, so the single exe works alone in any folder.
+    for (const EmbeddedSoundResource& item : kEmbeddedSounds)
+        AddEmbeddedSound(item.resource, item.name);
+
+    // 2) Optional extra cues next to the exe. They only add names that are not
+    //    already embedded, so a stray folder never breaks the standalone set.
     const std::filesystem::path folder = AuroraExecutableFolder() / L"sounds";
     std::error_code error;
     if (std::filesystem::is_directory(folder, error))
     {
-        // 1) Legacy one-shot cues that sit directly in sounds/.
+        // Legacy one-shot cues that sit directly in sounds/.
         for (const auto& entry : std::filesystem::directory_iterator(folder, error))
         {
             if (error) { error.clear(); continue; }
@@ -587,7 +624,7 @@ bool AuroraAudioInit()
                 AddSoundFile(entry.path());
         }
 
-        // 2) JDSherbert pack: Mono/wav (SD) has every sound once, with small
+        // JDSherbert pack: Mono/wav (SD) has every sound once, with small
         //    files. The HD, Stereo, ogg, mp3 and m4a copies are the same cues
         //    and are deliberately skipped: loading them too only duplicated
         //    every entry in the picker and tripled memory and startup time.
@@ -609,19 +646,6 @@ bool AuroraAudioInit()
             }
         }
     }
-
-    // 3) Embedded fallback copies. Files beside the exe win; any missing cue
-    //    is decoded from the resource pack inside the executable.
-    static const struct { int id; const char* name; } kEmbedded[] = {
-        { 201, "Cancel 1" }, { 202, "Cancel 2" },
-        { 203, "Cursor 1" }, { 204, "Cursor 2" }, { 205, "Cursor 3" },
-        { 206, "Cursor 4" }, { 207, "Cursor 5" },
-        { 208, "Error 1" }, { 209, "Popup Close 1" }, { 210, "Popup Open 1" },
-        { 211, "Select 1" }, { 212, "Select 2" },
-        { 213, "Swipe 1" }, { 214, "Swipe 2" }
-    };
-    for (const auto& item : kEmbedded)
-        AddEmbeddedSound(item.id, item.name);
 
     std::sort(g_sounds.begin(), g_sounds.end(), [](const Sound& a, const Sound& b)
     {
@@ -667,10 +691,69 @@ const std::vector<std::string>& AuroraSoundNames()
     return g_names;
 }
 
-void AuroraAudioPlayPitched(int index, float gain, float pitchRatio, bool hover)
+int AuroraAudioEmbeddedResourceCount()
+{
+    return kEmbeddedSoundCount;
+}
+
+const char* AuroraAudioEmbeddedResourceName(int index)
+{
+    if (index < 0 || index >= kEmbeddedSoundCount)
+        return "";
+    static std::string names[kEmbeddedSoundCount];
+    static bool ready = false;
+    if (!ready)
+    {
+        for (int i = 0; i < kEmbeddedSoundCount; ++i)
+        {
+            const std::wstring wide(kEmbeddedSounds[i].resource);
+            names[i].assign(wide.begin(), wide.end());
+        }
+        ready = true;
+    }
+    return names[index].c_str();
+}
+
+int AuroraAudioSoundIndex(const char* displayName)
+{
+    if (!displayName)
+        return -1;
+    for (int i = 0; i < static_cast<int>(g_names.size()); ++i)
+        if (_stricmp(g_names[i].c_str(), displayName) == 0)
+            return i;
+    return -1;
+}
+
+const char* AuroraAudioLastCueName()
+{
+    const int index = g_lastCueSound.load(std::memory_order_relaxed);
+    if (index < 0 || index >= static_cast<int>(g_names.size()))
+        return "";
+    return g_names[index].c_str();
+}
+
+unsigned long long AuroraAudioCueSerial()
+{
+    return g_cueSerial.load(std::memory_order_acquire);
+}
+
+bool AuroraAudioLastCueHover()
+{
+    return g_lastCueHover.load(std::memory_order_relaxed);
+}
+
+void AuroraAudioPlayPitched(int index, float gain, float pitchRatio, bool hover, bool announce)
 {
     if (index < 0 || index >= static_cast<int>(g_sounds.size()))
         return;
+    if (announce)
+    {
+        // Record the requested embedded cue so the UI can show which sound was
+        // just played, even when the audio device is busy or absent.
+        g_lastCueSound.store(index, std::memory_order_relaxed);
+        g_lastCueHover.store(hover, std::memory_order_relaxed);
+        g_cueSerial.fetch_add(1, std::memory_order_release);
+    }
     if (!g_deviceReady.load() || g_muted.load())
         return;
     if (pitchRatio < 0.25f) pitchRatio = 0.25f;
@@ -702,9 +785,9 @@ void AuroraAudioPlayPitched(int index, float gain, float pitchRatio, bool hover)
     slot->serial = serial;
 }
 
-void AuroraAudioPlay(int index, float gain, bool hover)
+void AuroraAudioPlay(int index, float gain, bool hover, bool announce)
 {
-    AuroraAudioPlayPitched(index, gain, 1.f, hover);
+    AuroraAudioPlayPitched(index, gain, 1.f, hover, announce);
 }
 
 void AuroraAudioPlayTone(float frequencyHz, int milliseconds, float gain)

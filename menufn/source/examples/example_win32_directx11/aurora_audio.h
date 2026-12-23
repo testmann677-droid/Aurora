@@ -33,8 +33,15 @@ bool AuroraAudioInit();
 void AuroraAudioShutdown();
 
 const std::vector<std::string>& AuroraSoundNames();
-void AuroraAudioPlay(int index, float gain = 1.0f, bool hover = false);
-void AuroraAudioPlayPitched(int index, float gain, float pitchRatio, bool hover = false);
+// Round 19: embedded sound resources and cue tracking.
+int AuroraAudioEmbeddedResourceCount();
+const char* AuroraAudioEmbeddedResourceName(int index);
+int AuroraAudioSoundIndex(const char* displayName);
+const char* AuroraAudioLastCueName();
+unsigned long long AuroraAudioCueSerial();
+bool AuroraAudioLastCueHover();
+void AuroraAudioPlay(int index, float gain = 1.0f, bool hover = false, bool announce = true);
+void AuroraAudioPlayPitched(int index, float gain, float pitchRatio, bool hover = false, bool announce = true);
 void AuroraAudioPlayBeep(bool on);
 void AuroraAudioPlayTone(float frequencyHz, int milliseconds, float gain);
 void AuroraAudioSetVolume(float volume01);

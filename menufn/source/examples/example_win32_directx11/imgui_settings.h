@@ -168,28 +168,9 @@ inline ImVec4 AuroraAccentText(float alpha = 1.f)
 // #FFFFFF look like a purple theme.
 inline ImVec4 AuroraReadableTextTone(float alpha = 1.f)
 {
-    const ImVec4 accent = AuroraAccentTone();
-    // Dark theme: text is the lightest tone of the ramp. A white accent gives
-    // pure #FFFFFF; any other accent is lifted toward white so text stays
-    // readable and clearly lighter than the buttons and the accent itself.
-    const float accentLum = AuroraColorLuminance(accent);
-    ImVec4 c;
-    if (accentLum >= 0.985f)
-    {
-        c = ImVec4(1.f, 1.f, 1.f, 1.f);
-    }
-    else
-    {
-        c = ImLerp(accent, ImVec4(1.f, 1.f, 1.f, 1.f), 0.45f);
-        const float lum = AuroraColorLuminance(c);
-        if (lum < 0.86f)
-        {
-            const float lift = (0.86f - lum) / ImMax(0.0001f, 1.f - lum);
-            c = ImLerp(c, ImVec4(1.f, 1.f, 1.f, 1.f), ImClamp(lift, 0.f, 1.f));
-        }
-    }
-    c.w = alpha;
-    return c;
+    // Round 19: normal text is pure white #FFFFFF. The alpha value is kept
+    // for muted or hint text only; the accent colour never tints text.
+    return ImVec4(1.f, 1.f, 1.f, alpha);
 }
 
 inline ImU32 AuroraAccentColorU32(float alpha = 1.f)
@@ -254,9 +235,11 @@ inline void AuroraApplyThemePalette()
     foreground_color = AuroraMainBorderTone(0.78f);
     stroke_color = AuroraMainBorderTone(0.42f);
 
-    text_color[0] = ImColor(AuroraReadableTextTone(1.f));
-    text_color[1] = ImColor(AuroraReadableTextTone(0.82f));
-    text_color[2] = ImColor(AuroraReadableTextTone(0.55f));
+    // Primary labels and values are #FFFFFF. The disabled tone is a light
+    // gray that is only used for inactive controls and hint text.
+    text_color[0] = ImColor(255, 255, 255, 255);
+    text_color[1] = ImColor(255, 255, 255, 255);
+    text_color[2] = ImColor(186, 186, 192, 255);
 }
 
 // One-click accent presets shared by the Edit Style palette and the tests.
@@ -551,7 +534,7 @@ inline void AuroraDrawIcon(ImDrawList* draw, const char* name, ImVec2 min, ImVec
         const ImVec2 center((min.x + max.x) * 0.5f, (min.y + max.y) * 0.5f);
         const float radius = ImMin(max.x - min.x, max.y - min.y) * 0.40f;
         const float inner = radius * 0.56f;
-        const float thickness = 1.45f;
+        const float thickness = 1.55f;
         draw->AddCircle(center, radius, tint, 28, thickness);
         draw->AddLine(ImVec2(center.x - radius, center.y), ImVec2(center.x - inner, center.y), tint, thickness);
         draw->AddLine(ImVec2(center.x + inner, center.y), ImVec2(center.x + radius, center.y), tint, thickness);
