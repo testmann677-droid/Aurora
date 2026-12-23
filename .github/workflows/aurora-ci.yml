@@ -1,5 +1,5 @@
 name: Aurora build, test, screenshots
-# Round 19 run 9: embedded icons and sounds, white text, tab icons.
+# Round 19 run 10: embedded icons and sounds, white text, tab icons.
 
 # Builds, self-tests, measures perf, captures all pages, runs standalone proof,
 # commits screenshots and reports, and uploads release assets.
