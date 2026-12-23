@@ -3939,7 +3939,7 @@ void AuroraDrawKeybindsPage(ImDrawList* draw, const ImRect& content)
                 const float textWidth = AuroraTextWidth(font, fontSize, label.c_str());
                 const ImU32 textColor = capturing ? AuroraAccentColorU32(0.96f)
                     : bound ? AuroraToneU32(0.94f)
-                    : AuroraToneU32(0.38f + hover * 0.36f);
+                    : AuroraToneU32(0.84f + hover * 0.10f);
                 listDraw->AddText(font, fontSize,
                     ImVec2(rect.GetCenter().x - textWidth * 0.5f, rect.GetCenter().y - fontSize * 0.55f),
                     textColor, label.c_str());
@@ -6633,7 +6633,7 @@ void AuroraDrawDragEditPage(ImDrawList* draw, const ImRect& content)
     constexpr float kSoundBarSpace = 58.f;
     const float topCardH = 20.f * 2.f + 24.f + static_cast<float>(kAuroraDragHotkeyCount) * 40.f
         + static_cast<float>(kAuroraDragHotkeyCount - 1) * 5.f;
-    const float contentNeed = kAuroraStatusHeaderHeight + 16.f + topCardH + 16.f + 114.f + 10.f;
+    const float contentNeed = kAuroraStatusHeaderHeight + 16.f + topCardH + 16.f + 114.f - 6.f;
     const float viewH = content.GetHeight() - kSoundBarSpace;
     const float maxScroll = ImMax(0.f, contentNeed - viewH);
     ImRect view = content;
