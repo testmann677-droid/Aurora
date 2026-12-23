@@ -5252,6 +5252,11 @@ static int AuroraRunSelfTests()
         pickup.pitchSemitones = 5;
         pickup.pitchVariation = true;
         AuroraAudioSetFeatureSound(AuroraSoundFeaturePickup, pickup);
+        const AuroraFeatureSoundSettings savedPrefireSound = AuroraAudioGetFeatureSound(AuroraSoundFeaturePrefire);
+        AuroraFeatureSoundSettings prefireEdited;
+        prefireEdited.onSoundIndex = 5;
+        prefireEdited.offSoundIndex = 8;
+        AuroraAudioSetFeatureSound(AuroraSoundFeaturePrefire, prefireEdited);
         const std::string soundConfig = AuroraSerializeConfig();
         bool allLines = true;
         for (int feature = 0; feature < AuroraSoundFeatureCount; ++feature)
@@ -5276,7 +5281,7 @@ static int AuroraRunSelfTests()
         const AuroraFeatureSoundSettings prefireSounds = AuroraAudioGetFeatureSound(AuroraSoundFeaturePrefire);
         SelfCheck(prefireSounds.onSoundIndex == 5 && prefireSounds.offSoundIndex == 8,
             "round21: per-feature On and Off sound choices load");
-        AuroraAudioSetFeatureSound(AuroraSoundFeaturePrefire, AuroraFeatureSoundSettings());
+        AuroraAudioSetFeatureSound(AuroraSoundFeaturePrefire, savedPrefireSound);
         AuroraAudioSetFeatureSound(AuroraSoundFeaturePickup, savedPickup);
     }
 
