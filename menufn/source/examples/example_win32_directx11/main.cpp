@@ -4530,9 +4530,11 @@ static int AuroraRunSelfTests()
         AuroraApplyThemePalette();
         const ImVec4 tinted = AuroraReadableTextTone(1.f);
         const float tintedLum = AuroraColorLuminance(tinted);
-        SelfCheck(std::fabs(tinted.z - tinted.x) > 0.02f && tinted.z > tinted.x && tintedLum >= 0.85f
+        // Round 19: normal text is pure white #FFFFFF under every accent. This
+        // check used to expect accent-tinted text; it now locks text to white.
+        SelfCheck(tinted.x >= 0.995f && tinted.y >= 0.995f && tinted.z >= 0.995f && tintedLum >= 0.99f
                 && tintedLum > AuroraColorLuminance(second_color.Value),
-            "accent control still changes the text tone",
+            "accent control keeps normal text white",
             "text " + std::to_string(tinted.x) + " " + std::to_string(tinted.y) + " " + std::to_string(tinted.z));
         main_color = ImColor(savedMain.x, savedMain.y, savedMain.z, savedMain.w);
         aurora_accent_color = ImColor(savedAccent.x, savedAccent.y, savedAccent.z, savedAccent.w);
@@ -4583,8 +4585,11 @@ static int AuroraRunSelfTests()
         const unsigned long long stampRed = AuroraCrosshairStamp(stampPreset);
         const int redCrosshair = static_cast<int>((AuroraResolveCrosshairColor(stampPreset.color).x) * 255.f + 0.5f);
         const bool toneChanged = std::fabs(red.x - ice.x) > 0.05f || std::fabs(red.z - ice.z) > 0.05f;
-        const bool textChanged = std::fabs(textRed.x - textIce.x) > 0.01f || std::fabs(textRed.z - textIce.z) > 0.01f;
-        SelfCheck(toneChanged && textChanged && stampRed != stampIce && redCrosshair > 200,
+        // Round 19: the accent repaints controls and the crosshair stamp, while
+        // normal text stays white #FFFFFF under both accents.
+        const bool textWhite = textIce.x >= 0.995f && textIce.y >= 0.995f && textIce.z >= 0.995f
+            && textRed.x >= 0.995f && textRed.y >= 0.995f && textRed.z >= 0.995f;
+        SelfCheck(toneChanged && textWhite && stampRed != stampIce && redCrosshair > 200,
             "every accent change repaints without a restart",
             "stamp " + std::to_string(stampIce != stampRed));
 
