@@ -1,0 +1,48 @@
+Aurora round 19 ratings
+Panel: 3 independent agents per size, 1-10 (looks, cleanliness, polish).
+Each agent scored all 37 screenshots per size. 25-window-hidden.png is the
+console proof of the hidden state (not app UI) and is excluded from the UI
+average, shown separately as all-shot average.
+
+1280x760 (full)
+  agent 1: UI-only 8.63, all-shot 8.45
+  agent 2: UI-only 8.58, all-shot 8.41
+  agent 3: UI-only 8.61, all-shot 8.43
+  average: UI-only 8.61, all-shot 8.43
+
+1024x720 (mid)
+  agent 1: UI-only 8.59, all-shot 8.41
+  agent 2: UI-only 8.60, all-shot 8.42
+  agent 3: UI-only 8.59, all-shot 8.41
+  average: UI-only 8.59, all-shot 8.41
+
+900x680 (narrow)
+  agent 1: UI-only 8.56, all-shot 8.39
+  agent 2: UI-only 8.58, all-shot 8.41
+  agent 3: UI-only 8.57, all-shot 8.39
+  average: UI-only 8.57, all-shot 8.40
+
+Overall UI-only average: 8.59 (target 8.70; not reached yet)
+Overall all-shot average: 8.41
+
+Latest capture (run 11, r19/out8):
+  full 8.61 (8.63, 8.58, 8.61)
+  mid  8.59 (8.59, 8.60, 8.59)
+  narrow 8.57 (8.56, 8.58, 8.57)
+
+Rating loops done this round: 5 (45 agent ratings per loop set, 9 per loop
+on final iterations). Flaws fixed across loops: clipped Drag Edit page and
+scroll hint at 720/680, toast overlapping Scan rate, translucent popups,
+tall config tiles and muted profile buttons, raw "VK 19" key label,
+plain-text dialog action buttons.
+
+Remaining flaws reported by the final panel (kept, not blockers):
+  - color picker popups 24/31/33 overlap neighbouring controls by anchor
+    position and their hex readout is small
+  - 28 crosshair code wraps mid-token
+  - 03/04/06 and 11/13/14 have sparse or empty lower areas
+  - 19 presets Import is a plain text action
+  - 20/21/32 bind popups float over page tiles
+  - 27 sound list bottom row sits close to the popup edge
+  - 34-37 analyzer body has some dead middle space
+  - 25-window-hidden.png is a console log proof, not app UI
