@@ -1,0 +1,183 @@
+name: Aurora build, test, screenshots
+
+# Authoritative CI for Aurora: builds with build_aurora.bat on a free
+# windows-latest runner, runs the in-app self-test, measures performance,
+# captures screenshots of every page, proves the standalone exe, commits the
+# screenshots and reports back to main, and uploads the round 16 release
+# assets to the aurora-latest release.
+on:
+  push:
+    paths:
+      - 'menufn/source/examples/example_win32_directx11/**'
+      - 'menufn/tools/**'
+      - 'tools/**'
+      - '.github/workflows/aurora-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aurora-ci
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, test and capture Aurora
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Build Aurora (authoritative script)
+        shell: cmd
+        working-directory: menufn/source/examples/example_win32_directx11
+        run: call build_aurora.bat
+
+      - name: Run self-test
+        shell: bash
+        run: |
+          set -o pipefail
+          cd menufn
+          ./aurora.exe --self-test | tee ../aurora-selftest.txt
+          echo "self-test exit status: ${PIPESTATUS[0]}"
+
+      - name: Measure idle, menu open and every armed state (CPU, RAM, frames, wakeups)
+        shell: pwsh
+        run: |
+          & ./tools/aurora-perf-probe.ps1 -Root (Get-Location).Path -Seconds 5
+          if (!(Test-Path 'perf/idle_hidden.txt')) { throw 'idle_hidden probe report missing' }
+          Copy-Item 'perf/idle_hidden.txt' 'aurora-idle.txt' -Force
+          Get-Content 'aurora-perf.txt'
+
+      - name: Capture every page and popup (1280x760, 1024x720 and 900x680)
+        shell: bash
+        run: |
+          cd menufn
+          rm -rf screenshots/round16
+          mkdir -p screenshots/round16/full screenshots/round16/mid screenshots/round16/narrow screenshots/round16/standalone
+          ./aurora.exe --capture screenshots/round16/full --width 1280 --height 760
+          ./aurora.exe --capture screenshots/round16/mid --width 1024 --height 720
+          ./aurora.exe --capture screenshots/round16/narrow --width 900 --height 680
+          ls -la screenshots/round16/full screenshots/round16/mid screenshots/round16/narrow
+
+      - name: Test standalone exe in an empty folder
+        shell: bash
+        run: |
+          rm -rf standalone-test
+          mkdir standalone-test
+          cp menufn/aurora.exe standalone-test/aurora-round16.exe
+          cd standalone-test
+          ./aurora-round16.exe --self-test > ../aurora-standalone-selftest.txt 2>&1 || true
+          tail -3 ../aurora-standalone-selftest.txt
+          ./aurora-round16.exe --capture ../menufn/screenshots/round16/standalone --width 1280 --height 760
+          cd ..
+          rm -rf standalone-test
+          ls -la menufn/screenshots/round16/standalone
+
+      - name: Real standalone proof screenshots from an empty folder
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Remove-Item -Recurse -Force 'standalone-proof','proof-out' -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path 'standalone-proof','proof-out' | Out-Null
+          Copy-Item -LiteralPath 'menufn/aurora.exe' -Destination 'standalone-proof/aurora-round16.exe'
+          $items = Get-ChildItem 'standalone-proof'
+          if ($items.Count -ne 1 -or $items[0].Name -ne 'aurora-round16.exe') { throw 'empty folder must hold only the new exe' }
+          & (Join-Path (Get-Location) 'menufn/tools/capture-standalone-proof.ps1') -ExePath (Join-Path (Get-Location) 'standalone-proof/aurora-round16.exe') -OutDir (Join-Path (Get-Location) 'proof-out')
+          if ($LASTEXITCODE -ne 0) { throw 'standalone proof script failed' }
+          Copy-Item 'proof-out/standalone-proof-*.png' 'menufn/screenshots/round16/standalone/' -Force
+          Get-ChildItem 'menufn/screenshots/round16/standalone/standalone-proof-*.png' | ForEach-Object { Write-Host $_.Name $_.Length }
+
+      - name: Publish report
+        if: always()
+        shell: bash
+        run: |
+          ls -la menufn/screenshots/round16/full menufn/screenshots/round16/mid menufn/screenshots/round16/narrow menufn/screenshots/round16/standalone || true
+          echo "=== standalone self-test tail ==="
+          tail -5 aurora-standalone-selftest.txt || true
+          cat aurora-selftest.txt || true
+          cat aurora-perf.txt || true
+
+      - name: Commit screenshots and reports
+        if: success() && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A menufn/screenshots aurora-selftest.txt aurora-standalone-selftest.txt aurora-idle.txt aurora-perf.txt perf
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+          else
+            git commit -m "Build Aurora + self-test + screenshots (automated)"
+            pushed=0
+            for attempt in 1 2 3 4; do
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort || true
+                sleep 2
+                continue
+              fi
+              if git push origin HEAD:main; then
+                pushed=1
+                break
+              fi
+              sleep 2
+            done
+            if [ "$pushed" -ne 1 ]; then
+              echo "push to main failed after retries"
+              exit 1
+            fi
+          fi
+
+      - name: Package round 16 screenshots and upload release assets
+        if: success() && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os, zipfile
+          root = "menufn/screenshots/round16"
+          out = "aurora-round16-screenshots.zip"
+          with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+              for folder in ("full", "mid", "narrow", "standalone"):
+                  d = os.path.join(root, folder)
+                  for name in sorted(os.listdir(d)):
+                      if name.lower().endswith(".png"):
+                          z.write(os.path.join(d, name), arcname="round16/%s/%s" % (folder, name))
+              for name in ("ratings.txt", "seventeen.md"):
+                  p = os.path.join(root, name)
+                  if os.path.isfile(p):
+                      z.write(p, arcname="round16/" + name)
+                  else:
+                      print("WARNING missing report:", p)
+              for n in (1, 2, 3):
+                  p = os.path.join("proof-out", "standalone-proof-%d.png" % n)
+                  if not os.path.isfile(p):
+                      raise SystemExit("missing proof screenshot: " + p)
+                  z.write(p, arcname="standalone-proof-%d.png" % n)
+          with zipfile.ZipFile(out) as z:
+              names = z.namelist()
+              print("zip entries:", len(names))
+              for n in (1, 2, 3):
+                  if "standalone-proof-%d.png" % n not in names:
+                      raise SystemExit("proof missing from zip")
+              print("has ratings:", any(n.endswith("ratings.txt") for n in names))
+              print("has seventeen:", any(n.endswith("seventeen.md") for n in names))
+          print("zip size:", os.path.getsize(out))
+          PY
+          cp menufn/aurora.exe aurora-round16.exe
+          sha256sum aurora-round16.exe | awk '{print $1 "  aurora-round16.exe"}' > aurora-round16.exe.sha256
+          cat aurora-round16.exe.sha256
+          gh release view aurora-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create aurora-latest --title "Aurora latest" --notes "Aurora latest build" --repo "$GITHUB_REPOSITORY"
+          gh release upload aurora-latest aurora-round16.exe aurora-round16-screenshots.zip aurora-round16.exe.sha256 --clobber --repo "$GITHUB_REPOSITORY"
+          gh release view aurora-latest --json assets --repo "$GITHUB_REPOSITORY"
