@@ -1,0 +1,116 @@
+Aurora Round 17 rating report
+
+Method
+- Fresh captures after the responsive fixes: 36 shots at 1280x760, 36 at 1024x720, 36 at 900x680.
+- Every shot was scored 1-10 on looks, cleanliness and polish by 3 independent agents per screen size (9 rating agents total: 3 full, 3 mid, 3 narrow).
+- Before average (Round 16 report): 8.24.
+
+After average
+- All 108 shots including the hidden-window proof: 8.35 / 10.
+- UI shots only (107, excluding 25-window-hidden proof): 8.48 / 10.
+- By size (UI shots only): full 8.46, mid 8.58, narrow 8.34.
+- Target 8.70 was not reached. Remaining gaps are mostly popup styling and small transition caption spacing, listed below.
+
+Per-size overall averages from each independent rater (all shots)
+- Full: 8.26, 8.44, 8.57
+- Mid: 8.53, 8.64, 8.12
+- Narrow: 8.09, 8.24, 8.26
+
+Target tabs, scores from 3 agents (looks / cleanliness / polish)
+1280x760
+02-drag-edit: A 8/8/8, B 8.3/8.6/8.2, C 8/8/8
+05-pickup: A 9/9/9, B 8.7/8.9/8.7, C 9/9/9
+06-auto-build: A 9/9/9, B 8.5/8.8/8.4, C 9/9/9
+07-wall-retake: A 9/9/9, B 8.3/8.7/8.2, C 9/9/9
+08-prefire: A 9/9/9, B 8.9/9.1/8.8, C 8/8/8
+09-crosshairs: A 9/9/9, B 9/9/8.9, C 9/9/9
+
+1024x720
+02-drag-edit: A 7/6/7, B 8.5/9/8.5, C 8/8/8
+05-pickup: A 9/9/9, B 8.5/9/8.5, C 8/8/8
+06-auto-build: A 9/9/9, B 9/9/9, C 8/9/9
+07-wall-retake: A 9/8/8, B 8.5/8.5/8.5, C 8/9/8
+08-prefire: A 9/9/9, B 8.5/8.5/8.5, C 9/8/8
+09-crosshairs: A 9/9/9, B 9/9/9, C 9/8/8
+
+900x680
+02-drag-edit: A 8/8/8, B 8/8/8, C 8/8/8
+05-pickup: A 8/8/8, B 8.5/8.5/8.5, C 8/8/8
+06-auto-build: A 8/9/8, B 8.5/9/8.5, C 8/8/8
+07-wall-retake: A 8/8/8, B 8/8.5/8, C 7/7/7
+08-prefire: A 8/9/8, B 8.5/9/8.5, C 8/8/8
+09-crosshairs: A 9/9/9, B 8.5/9/8.5, C 9/9/9
+
+Flaws and 3 improvement ideas per scored shot below 9.0 (summary by size)
+
+1280x760
+- 02-drag-edit: Sequence card sits below fold and is clipped cleanly by scroll area; arrow captions tight. Ideas: 1) add a "Scroll for Sequence" cue above the sound bar, 2) make scrollbar thumb wider/brighter, 3) tighten card gaps so Sequence title peeks at rest.
+- 03-rapid-edit: large empty lower card. Ideas: 1) center sequence row vertically, 2) trim card height for one row, 3) add compact timing strip.
+- 04-edit-style: empty lower areas and subtle active swatch. Ideas: 1) cap card heights to content, 2) raise active ring contrast, 3) align swatches on the 4 px grid.
+- 05-pickup: timing row sits low with empty gap; transition labels tight. Ideas: 1) reduce timing card height, 2) widen arrow gap slightly, 3) tighten tile padding.
+- 06-auto-build: empty lower half. Ideas: 1) trim Sequence card to content, 2) tighten card grid, 3) center cards vertically.
+- 07-wall-retake: empty lower area and cramped transition labels. Ideas: 1) enlarge arrow gaps, 2) reduce Sequence card height, 3) move cards closer.
+- 08-prefire: dense left card near bottom. Ideas: 1) add bottom padding, 2) align stepper widths, 3) add gap above Cooldown.
+- 09-crosshairs: style grid scrollbar tight to border. Ideas: 1) inset grid, 2) add bottom fade cue, 3) align scrollbar with padding.
+- 10-keybinds: dense rows. Ideas: 1) add row spacing, 2) enlarge clear hit area, 3) lighten dividers.
+- 11-keybinds-hotkeys: empty lower half, faint selected keys. Ideas: 1) compact selected-key summary, 2) brighten active fill, 3) trim card height.
+- 12-settings-general: search box right edge dark and dense rows. Ideas: 1) fix search border, 2) add bottom padding, 3) raise caption contrast.
+- 13-settings-window and 22/23 animation: raw "VK 19". Ideas: 1) show key name, 2) trim panel height, 3) align toggles to one margin.
+- 14-settings-configs: sparse "No saved profiles" area and oversized stat cards. Ideas: 1) center empty-state text, 2) reduce stat card height, 3) add Create profile action.
+- 15-popup-hotkey-picker: search icon touches placeholder; key column tight. Ideas: 1) add 6 px icon gap, 2) fixed right key column, 3) round popup corners.
+- 16-popup-profile-delete: small high modal, plain buttons. Ideas: 1) tinted danger button, 2) center vertically, 3) add action gap.
+- 17-popup-import-by-code and 18-popup-profile-export: code box cramped, small text. Ideas: 1) add inner padding, 2) raise code line height, 3) add copy icon.
+- 19-popup-crosshair-presets: weak row separation. Ideas: 1) add row dividers, 2) brighten selected row, 3) widen scrollbar hit area.
+- 20-popup-drag-bind: popup covers tile; inactive row dim. Ideas: 1) add light backdrop dim, 2) raise inactive contrast, 3) round popup corners.
+- 21-popup-wall-bind and 32-wall-slot: ghosting through popup, inactive row dim. Ideas: 1) opaque popup background, 2) raise inactive contrast, 3) align Unbound widths.
+- 24-popup-color-picker: picker covers swatch row, tiny hex. Ideas: 1) shift picker clear of swatches, 2) box the hex value, 3) add close icon.
+- 25-window-hidden: desktop proof captured the CI console log, not a clean desktop. Ideas: 1) capture on a clean desktop session, 2) exclude runner console, 3) label as non-UI proof outside UI set.
+- 26-popup-apply-import: plain buttons close to text. Ideas: 1) add 12 px action gap, 2) accent Apply only, 3) align button widths.
+- 27-popup-sound-picker: dense rows and last row tight. Ideas: 1) add list bottom padding, 2) full-row selected highlight, 3) round popup.
+- 28-popup-crosshair-code: faint code text and square dialog. Ideas: 1) raise code contrast, 2) add 8 px action gap, 3) round popup.
+- 29-popup-save-crosshair: plain field/buttons, uneven action gap. Ideas: 1) consistent 12 px gap, 2) accent Save, 3) add field label.
+- 31-popup-prefire-color-picker and 33-popup-crosshair-color: picker covers labels/grid, tiny hex. Ideas: 1) anchor picker beside swatch, 2) box hex row, 3) add close icon.
+- 34-37 wall-analyzer dialogs: large empty middle and quiet buttons. Ideas: 1) trim modal height, 2) center prompt, 3) add success/status accent.
+
+1024x720
+- 02-drag-edit and 20-popup-drag-bind: header was clipped in the first pass; fixed, header now visible. Sequence below fold; scrollbar thin. Ideas: 1) add scroll cue, 2) strengthen scrollbar, 3) tighten gaps.
+- 05-pickup and 07-wall-retake: arrow captions "2 ms"/"Always" touch tile edges. Ideas: 1) widen transition slot, 2) fit caption text to slot, 3) raise caption contrast.
+- 06-auto-build, 03/04: empty lower card area. Ideas: 1) center card block, 2) trim card heights, 3) tighten top gap.
+- 08-prefire: dense lower sliders and right-side empty gap. Ideas: 1) add bottom padding, 2) distribute trigger rows, 3) align field widths.
+- 09-crosshairs: grid scrollbar close to border. Ideas: 1) inset grid, 2) add bottom gap, 3) align grid and preview bottom.
+- 10-keybinds and 11-keybinds-hotkeys: dense rows near bottom. Ideas: 1) add bottom padding, 2) row height to slider control, 3) even header gap.
+- 12-settings-general and 24-color picker: swatch row near fold/picker covers it. Ideas: 1) add bottom padding, 2) keep picker inside margin, 3) space swatch row.
+- 13/22/23: raw "VK 19". Ideas: 1) key name, 2) trim panel, 3) row spacing.
+- 14-settings-configs: sparse empty state. Ideas: 1) centered label, 2) align stat grid, 3) enlarge empty text.
+- 15/16/17/18/19/21/26/27/28/29/31/32/33 popups: tight padding, square corners, ghosting, low contrast. Ideas: 1) round popup corners and raise opacity, 2) match card padding, 3) dim background evenly.
+- 25-window-hidden: CI console proof. Ideas: 1) clean desktop capture, 2) hide console, 3) keep log in text report.
+- 34-37 analyzer dialogs: large empty middle. Ideas: 1) reduce height 20 px, 2) move buttons nearer text, 3) equal Scan/Close widths.
+
+900x680
+- 02-drag-edit: Sequence below fold, scrollbar thin. Ideas: 1) add scroll cue, 2) brighten thumb, 3) tighten Mode gaps.
+- 05-pickup: transition labels tight. Ideas: 1) widen arrow gap, 2) fit caption, 3) raise contrast.
+- 06-auto-build: empty lower half and tight transition labels. Ideas: 1) center cards, 2) raise label contrast, 3) trim bottom space.
+- 07-wall-retake: "Always" touches tile edge; large empty lower card. Ideas: 1) arrow gap 32 px, 2) pill caption above arrow, 3) reduce card height/row gap.
+- 08-prefire: dense left card bottom and right stepper widths. Ideas: 1) add 4 px bottom padding, 2) space map and fields, 3) align stepper widths.
+- 09-crosshairs: grid scrollbar tight. Ideas: 1) inset grid, 2) bottom fade, 3) align scrollbar padding.
+- 10-keybinds: dense rows, tight clear controls. Ideas: 1) bottom padding, 2) larger hit area, 3) row spacing.
+- 11-keybinds-hotkeys: empty lower area. Ideas: 1) trim card, 2) center keyboard, 3) brighten selected key.
+- 12-settings-general: search notch and dense rows. Ideas: 1) fix search border, 2) group spacing, 3) caption contrast.
+- 13/22/23: raw "VK 19". Ideas: 1) key name, 2) trim panel, 3) align toggles.
+- 14-settings-configs: sparse cards. Ideas: 1) reduce heights, 2) center empty text, 3) tighten gaps.
+- 15/20/21/24/27/32/33 popups: square corners, ghosting, low contrast, picker overlap. Ideas: 1) round and opaque popup, 2) raise inactive row contrast, 3) anchor picker beside swatch.
+- 16/17/18/19/26/28/29 popups: plain buttons, tiny code text, tight actions. Ideas: 1) add action gap, 2) accent primary button, 3) raise code contrast/padding.
+- 25-window-hidden: CI console proof. Ideas: 1) clean desktop capture, 2) hide console, 3) label non-UI proof.
+- 31-popup-prefire-color-picker: picker covers trigger controls/buttons. Ideas: 1) anchor beside swatch, 2) reduce picker height, 3) add close button.
+- 34-37 wall-analyzer dialogs: large empty middle, small prompt. Ideas: 1) trim height, 2) center prompt, 3) add status accent.
+
+Fixes applied after first rating pass
+- Restored the Drag Edit header inside the scroll view (was clipped by the first scroll clip).
+- Prefire narrow uses one compact overlay row, fitted label, tight bottom rows; no scroll child.
+- Hidden-window capture now hides the console before desktop capture (CI runner still shows its foreground terminal in the proof shot).
+
+Still tight or clipped
+- Drag Edit Sequence card is below the fold at all sizes by design; it scrolls via the visible right-side scrollbar. No horizontal cut, no cut text.
+- Transition captions on Pickup, Auto Build and Wall Retake are tight but fit inside their slots.
+- Popup/dialog corners and backdrop opacity are the main remaining polish gaps.
+- 25-window-hidden is a desktop proof, not a UI layout shot; on the CI runner it still shows runner log text.
