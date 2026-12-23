@@ -1,5 +1,5 @@
 name: Aurora build, test, screenshots
-# Round 20 run 3: polish only, embedded icons and sounds kept.
+# Round 20 run 4: polish only, embedded icons and sounds kept.
 
 # Builds, self-tests, measures perf, captures all pages, runs standalone proof,
 # commits screenshots and reports, and uploads release assets.
