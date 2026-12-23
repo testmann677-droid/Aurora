@@ -6128,10 +6128,15 @@ int main(int, char**)
                 {
                     // Hidden-window proof: hide the menu, then capture the real
                     // desktop so the shot shows no Aurora window and no tray.
+                    HWND consoleHwnd = ::GetConsoleWindow();
+                    if (consoleHwnd)
+                        ::ShowWindow(consoleHwnd, SW_HIDE);
                     ::ShowWindow(hwnd, SW_HIDE);
-                    ::Sleep(180);
+                    ::Sleep(220);
                     AuroraCaptureDesktopPng(g_captureDir + L"\\" + scene.file);
                     ::ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+                    if (consoleHwnd)
+                        ::ShowWindow(consoleHwnd, SW_SHOW);
                 }
                 else
                 {
