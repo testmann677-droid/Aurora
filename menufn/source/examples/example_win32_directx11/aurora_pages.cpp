@@ -1294,7 +1294,7 @@ void AuroraDrawSoundPopup()
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, aurora_radius_card);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.f);
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.f, 0.f));
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(0.985f)));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(1.f)));
     ImGui::PushStyleColor(ImGuiCol_Border, ImGui::GetColorU32(AuroraMainBorderTone(0.34f).Value));
     const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove
         | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing
@@ -1796,17 +1796,17 @@ static bool AuroraProfileButton(const char* label, float width = 0.f, bool accen
         const ImVec2 min = ImGui::GetCursorScreenPos();
         ImGui::InvisibleButton(label, size);
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        draw->AddRectFilled(min, min + size, ImGui::GetColorU32(AuroraControlSurface(0.24f)), 8.f);
-        draw->AddRect(min, min + size, AuroraToneU32(0.10f), 8.f, 0, 1.f);
+        draw->AddRectFilled(min, min + size, ImGui::GetColorU32(AuroraControlSurface(0.32f)), 8.f);
+        draw->AddRect(min, min + size, AuroraToneU32(0.14f), 8.f, 0, 1.f);
         draw->AddText(ImVec2(min.x + (size.x - textSize.x) * 0.5f, min.y + (size.y - textSize.y) * 0.5f),
-            AuroraToneU32(0.66f), label);
+            AuroraToneU32(0.74f), label);
         return false;
     }
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.f);
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.f, 6.f));
-    ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetColorU32(AuroraControlSurface(accent ? 0.42f : 0.28f)));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::GetColorU32(AuroraControlSurface(0.52f)));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImGui::GetColorU32(AuroraControlSurface(0.62f)));
+    ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetColorU32(AuroraControlSurface(accent ? 0.52f : 0.38f)));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::GetColorU32(AuroraControlSurface(0.58f)));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImGui::GetColorU32(AuroraControlSurface(0.66f)));
     ImGui::PushStyleColor(ImGuiCol_Text, AuroraTone(0.90f));
     const bool pressed = ImGui::Button(label, width > 0.f ? ImVec2(width, 0.f) : ImVec2(0.f, 0.f));
     ImGui::PopStyleColor(4);
@@ -1943,7 +1943,7 @@ static void AuroraPushDialogStyle()
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8.f, 8.f));
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.f, 7.f));
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.f);
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(0.985f)));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(1.f)));
     ImGui::PushStyleColor(ImGuiCol_Border, AuroraAccentColorU32(0.20f));
     ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetColorU32(AuroraControlSurface(0.34f)));
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::GetColorU32(AuroraControlSurface(0.44f)));
@@ -2348,7 +2348,7 @@ static void AuroraDrawConfigsSection(ImDrawList* draw, const ImRect& content)
         const float summaryTop = ImGui::GetCursorScreenPos().y + 8.f;
         const float summaryLimit = ImGui::GetWindowPos().y + ImGui::GetWindowSize().y - 16.f;
         const float baseSummaryH = 44.f + 3.f * 78.f + 2.f * 8.f + 16.f;
-        const float summaryH = ImMax(baseSummaryH, summaryLimit - summaryTop);
+        const float summaryH = baseSummaryH;
         const ImRect summaryRect(ImVec2(origin.x, summaryTop), ImVec2(origin.x + width, summaryTop + summaryH));
         ImGui::Dummy(ImVec2(width, summaryH + 8.f));
         draw->AddRectFilled(summaryRect.Min, summaryRect.Max, ImGui::GetColorU32(AuroraSurface(0.26f)), 12.f);
@@ -3439,7 +3439,7 @@ static void AuroraDrawHotkeyPicker(ImDrawList* draw)
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.f);
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8.f, 8.f));
     ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ease);
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(0.985f)));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(1.f)));
     ImGui::PushStyleColor(ImGuiCol_Border, AuroraAccentColorU32(0.20f));
     const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove
         | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoFocusOnAppearing;
@@ -4452,7 +4452,7 @@ static void AuroraDrawCrosshairColorPopup()
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.f, 10.f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, aurora_radius_card);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.f);
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(0.985f)));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(1.f)));
     ImGui::PushStyleColor(ImGuiCol_Border, ImGui::GetColorU32(AuroraMainBorderTone(0.34f).Value));
     const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize
         | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar
@@ -4551,7 +4551,7 @@ static void AuroraDrawCrosshairPopups()
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8.f, 8.f));
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.f, 7.f));
         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.f);
-        ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(0.985f)));
+        ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(1.f)));
         ImGui::PushStyleColor(ImGuiCol_Border, AuroraAccentColorU32(0.20f));
         ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetColorU32(AuroraControlSurface(0.34f)));
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::GetColorU32(AuroraControlSurface(0.44f)));
@@ -5562,7 +5562,7 @@ static void AuroraDrawDragBindMenu(const ImRect& content)
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.f, 0.f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, aurora_radius_card);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.f);
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(0.985f)));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(1.f)));
     ImGui::PushStyleColor(ImGuiCol_Border, AuroraAccentColorU32(0.20f + 0.12f * t));
     const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize
         | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar
@@ -6104,13 +6104,11 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
 
     const float pad = 20.f;
     const float gap = 16.f;
-    const float top = content.Min.y + kAuroraStatusHeaderHeight + 16.f - g_aurora_drag_edit_scroll;
-    // Keep room for every 40 px hotkey row plus the 20 px card padding.
-    const float topCardH = pad * 2.f + 24.f + static_cast<float>(kAuroraDragHotkeyCount) * 40.f
-        + static_cast<float>(kAuroraDragHotkeyCount - 1) * 5.f;
-    // Mode card hugs its rows: title, mode switch, cycle picker, step chain,
-    // divider and two per-arrow delay sliders.
-    const float modeCardH = pad + 28.f + 44.f + 12.f + 72.f + 16.f + 52.f + 18.f + 12.f + 44.f + 12.f + 44.f + pad;
+    const float top = content.Min.y + kAuroraStatusHeaderHeight + 10.f - g_aurora_drag_edit_scroll;
+    // Round 19: compact rows so the Sequence card is fully visible at 760, 720
+    // and 680 px heights without scrolling.
+    const float modeCardH = pad + 28.f + 44.f + 8.f + 68.f + 10.f + 44.f + 14.f + 12.f + 40.f + 40.f + pad;
+    const float topCardH = modeCardH;
     float leftWidth = ImClamp(content.GetWidth() * 0.50f, 286.f, 520.f);
     leftWidth = ImMin(leftWidth, ImMax(286.f, content.GetWidth() - gap - 318.f));
     const ImRect leftCard(ImVec2(content.Min.x, top), ImVec2(content.Min.x + leftWidth, top + modeCardH));
@@ -6171,7 +6169,7 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
     // Cycle picker: 2 or 3 ordered styles. Each click on the cycle key steps
     // forward and wraps; the mode switch above always shows the active style.
     {
-        const float cy = modeRect.Max.y + 12.f;
+        const float cy = modeRect.Max.y + 8.f;
         const bool cycleOn = AuroraDragMacroCycleEnabled();
         const int cycleCount = AuroraDragMacroCycleCount();
         const char* cycleModes[4] = { "Normal", "Pickaxe", "Shotgun", "Sprint" };
@@ -6225,8 +6223,8 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
         for (int ci = 0; ci < 3; ++ci)
         {
             const bool inCycle = ci < cycleCount;
-            const ImRect chip(ImVec2(x + ci * (chipW + chipGap), cy + 38.f),
-                ImVec2(x + ci * (chipW + chipGap) + chipW, cy + 70.f));
+            const ImRect chip(ImVec2(x + ci * (chipW + chipGap), cy + 36.f),
+                ImVec2(x + ci * (chipW + chipGap) + chipW, cy + 68.f));
             ImGui::PushID(780 + ci);
             ImGui::SetCursorScreenPos(chip.Min);
             ImGui::InvisibleButton("##cycleChip", chip.GetSize());
@@ -6298,11 +6296,11 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
         }
         modeSteps.push_back(missingTriggerBind ? "Click to set key" : AuroraDragBindDisplay(AuroraDragMacroTriggerCode()));
         modeSteps.push_back(missingConfirmBind ? "Click to set key" : AuroraDragBindDisplay(AuroraDragMacroConfirmCode()));
-        const float stepH = 52.f;
+        const float stepH = 44.f;
         const float arrowGap = 56.f;
-        const float chainTop = modeRect.Max.y + 12.f + 72.f + 16.f;
+        const float chainTop = modeRect.Max.y + 8.f + 68.f + 10.f;
         const float chainMidY = chainTop + stepH * 0.5f;
-        const float dividerY = chainTop + stepH + 18.f;
+        const float dividerY = chainTop + stepH + 14.f;
         const float stepTop = chainTop;
         const int stepCount = static_cast<int>(modeSteps.size());
         std::vector<float> stepWidths(stepCount);
@@ -6352,7 +6350,7 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
 
     float prefixDelay = static_cast<float>(AuroraDragMacroPrefixDelayMs());
     const float previousPrefixDelay = prefixDelay;
-    const float prefixSliderY = leftCard.Max.y - pad - 88.f;
+    const float prefixSliderY = leftCard.Max.y - pad - 80.f;
     draw->AddLine(ImVec2(x, prefixSliderY - 12.f), ImVec2(x + w, prefixSliderY - 12.f), AuroraToneU32(0.10f), 1.f);
     AuroraCrosshairSliderRow(draw, "##DragPrefixDelay", "Prefix -> Building Edit", &prefixDelay,
         0.f, 250.f, "%.0f ms", x, prefixSliderY, w,
@@ -6364,7 +6362,7 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
     }
     float delay = static_cast<float>(AuroraDragMacroDelayMs());
     const float previousDelay = delay;
-    const float sliderY = leftCard.Max.y - pad - 44.f;
+    const float sliderY = leftCard.Max.y - pad - 40.f;
     AuroraCrosshairSliderRow(draw, "##DragDelay", "Building Edit -> Select", &delay,
         0.f, 250.f, "%.0f ms", x, sliderY, w,
         "How long Building Edit is held before Select is pressed. Keep it low.");
@@ -6385,13 +6383,13 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
     static const char* hotkeyNames[kAuroraDragHotkeyCount] = { "Toggle", "Normal", "Pickaxe", "Shotgun", "Edit Style", "Sprint", "Cycle" };
     for (int index = 0; index < kAuroraDragHotkeyCount; ++index)
     {
-        const ImRect row(ImVec2(hx, hy), ImVec2(hx + hw, hy + 40.f));
-        const float clearSize = 36.f;
-        const ImRect clearHotkey(ImVec2(row.Max.x - clearSize, row.Min.y + 4.f),
-            ImVec2(row.Max.x, row.Min.y + 4.f + clearSize));
+        const ImRect row(ImVec2(hx, hy), ImVec2(hx + hw, hy + 34.f));
+        const float clearSize = 28.f;
+        const ImRect clearHotkey(ImVec2(row.Max.x - clearSize, row.Min.y + 3.f),
+            ImVec2(row.Max.x, row.Min.y + 3.f + clearSize));
         const float capWidth = 160.f;
-        const ImRect cap(ImVec2(clearHotkey.Min.x - 8.f - capWidth, row.Min.y + 4.f),
-            ImVec2(clearHotkey.Min.x - 8.f, row.Min.y + 4.f + clearSize));
+        const ImRect cap(ImVec2(clearHotkey.Min.x - 8.f - capWidth, row.Min.y + 3.f),
+            ImVec2(clearHotkey.Min.x - 8.f, row.Min.y + 3.f + clearSize));
         const bool recording = aurora_drag_hotkey_recording == index;
         const bool warning = aurora_drag_hotkey_warning_index == index
             && ImGui::GetTime() < aurora_drag_hotkey_warning_until;
@@ -6449,7 +6447,7 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
         {
             text = AuroraDragKeyLabel(boundKey);
             if (boundKey <= 0)
-                textColor = AuroraToneU32(0.52f);
+                textColor = AuroraToneU32(0.84f);
         }
         const std::string fitted = AuroraCrosshairFitText(AuroraFont(small_font), aurora_font_body,
             text, cap.GetWidth() - 16.f);
@@ -6485,7 +6483,8 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
                 AuroraToneU32(0.56f + clearHover * 0.32f), 1.2f);
         }
         ImGui::PopID();
-        hy += 40.f + 5.f;
+        hy += 34.f + ImMax(4.f, (hotkeyCard.GetHeight() - pad * 2.f - 24.f - static_cast<float>(kAuroraDragHotkeyCount) * 34.f)
+            / ImMax(1.f, static_cast<float>(kAuroraDragHotkeyCount - 1)));
     }
 
     const bool triggerHeld = AuroraDragMacroTriggerHeld();
@@ -6518,19 +6517,19 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
     sequence.push_back(missingTriggerBind ? "Click to set key" : triggerLabel);
     sequence.push_back(missingConfirmBind ? "Click to set key" : confirmLabel);
 
-    const float sequenceHeight = 44.f;
+    const float sequenceHeight = 40.f;
     const float arrowGap = 56.f;
     const float seqTitleH = AuroraFont(aurora_section_font)->CalcTextSizeA(aurora_font_label, FLT_MAX, 0.f, "Sequence").y;
-    const float sequenceCardMinH = pad + seqTitleH + 12.f + sequenceHeight + pad;
+    const float sequenceCardMinH = 12.f + seqTitleH + 8.f + sequenceHeight + 12.f;
     const ImRect sequenceCard(ImVec2(content.Min.x, top + topCardH + gap),
         ImVec2(content.Max.x, ImMax(top + topCardH + gap + sequenceCardMinH,
             content.Max.y - g_aurora_drag_edit_scroll)));
     AuroraCard(draw, sequenceCard);
     const float sx = sequenceCard.Min.x + pad;
-    draw->AddText(AuroraFont(aurora_section_font), aurora_font_label, ImVec2(sx, sequenceCard.Min.y + pad - 2.f),
+    draw->AddText(AuroraFont(aurora_section_font), aurora_font_label, ImVec2(sx, sequenceCard.Min.y + 12.f - 2.f),
         AuroraToneU32(0.88f), "Sequence");
-    const float seqBodyTop = sequenceCard.Min.y + pad + seqTitleH + 12.f;
-    const float seqBodyBottom = sequenceCard.Max.y - pad;
+    const float seqBodyTop = sequenceCard.Min.y + 12.f + seqTitleH + 8.f;
+    const float seqBodyBottom = sequenceCard.Max.y - 12.f;
     const float sequenceTop = seqBodyTop + ImMax(0.f, (seqBodyBottom - seqBodyTop - sequenceHeight) * 0.5f);
     const int seqCount = static_cast<int>(sequence.size());
     const float seqInnerW = sequenceCard.GetWidth() - pad * 2.f;
@@ -6633,7 +6632,7 @@ void AuroraDrawDragEditPage(ImDrawList* draw, const ImRect& content)
     constexpr float kSoundBarSpace = 58.f;
     const float topCardH = 20.f * 2.f + 24.f + static_cast<float>(kAuroraDragHotkeyCount) * 40.f
         + static_cast<float>(kAuroraDragHotkeyCount - 1) * 5.f;
-    const float contentNeed = kAuroraStatusHeaderHeight + 16.f + topCardH + 16.f + 114.f - 6.f;
+    const float contentNeed = kAuroraStatusHeaderHeight + 10.f + topCardH + 16.f + 90.f;
     const float viewH = content.GetHeight() - kSoundBarSpace;
     const float maxScroll = ImMax(0.f, contentNeed - viewH);
     ImRect view = content;
@@ -7712,7 +7711,7 @@ static void AuroraDrawWallBindMenu(const ImRect& content)
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.f, 0.f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, aurora_radius_card);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.f);
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(0.985f)));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(1.f)));
     ImGui::PushStyleColor(ImGuiCol_Border, AuroraAccentColorU32(0.20f + 0.12f * t));
     const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize
         | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar
@@ -9342,7 +9341,7 @@ void AuroraDrawColorPopups()
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.f, 10.f));
         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, aurora_radius_card);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.f);
-        ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(0.985f)));
+        ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(1.f)));
         ImGui::PushStyleColor(ImGuiCol_Border, ImGui::GetColorU32(AuroraMainBorderTone(0.34f).Value));
         const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove
             | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_AlwaysAutoResize
@@ -9527,7 +9526,7 @@ void AuroraDrawToast()
     const float fontSize = 16.f;
     const float textWidth = AuroraTextWidth(AuroraFont(aurora_semibold_font), fontSize, g_auroraToastText);
     const ImVec2 center(viewport->Pos.x + viewport->Size.x * 0.5f,
-        viewport->Pos.y + viewport->Size.y - 114.f);
+        viewport->Pos.y + 84.f);
     const ImRect box(ImVec2(center.x - textWidth * 0.5f - 18.f, center.y - 17.f),
         ImVec2(center.x + textWidth * 0.5f + 18.f, center.y + 17.f));
     fg->AddRectFilled(box.Min, box.Max, ImGui::GetColorU32(AuroraSurface(0.88f * fade)), 10.f);
@@ -9604,7 +9603,7 @@ void AuroraDrawWallAnalyzerWindow()
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const ImVec2 p = ImGui::GetWindowPos();
         const ImVec2 size = ImGui::GetWindowSize();
-        draw->AddRectFilled(p, p + size, ImGui::GetColorU32(AuroraSurface(0.985f)), 16.f);
+        draw->AddRectFilled(p, p + size, ImGui::GetColorU32(AuroraSurface(1.f)), 16.f);
         draw->AddRect(p + ImVec2(0.5f, 0.5f), p + size - ImVec2(0.5f, 0.5f), AuroraAccentColorU32(0.26f), 16.f, 0, 1.f);
         draw->AddRectFilled(p + ImVec2(20.f, 22.f), p + ImVec2(24.f, 42.f), AuroraAccentColorU32(0.84f), 2.f);
         draw->AddText(AuroraFont(aurora_semibold_font), 20.f, p + ImVec2(34.f, 21.f),
@@ -9701,7 +9700,7 @@ void AuroraDrawWallAdvancedWindow()
         ImDrawList* draw = ImGui::GetWindowDrawList();
         const ImVec2 p = ImGui::GetWindowPos();
         const ImVec2 size = ImGui::GetWindowSize();
-        draw->AddRectFilled(p, p + size, ImGui::GetColorU32(AuroraSurface(0.985f)), 16.f);
+        draw->AddRectFilled(p, p + size, ImGui::GetColorU32(AuroraSurface(1.f)), 16.f);
         draw->AddRect(p + ImVec2(0.5f, 0.5f), p + size - ImVec2(0.5f, 0.5f), AuroraToneU32(0.16f), 16.f, 0, 1.f);
         draw->AddText(AuroraFont(aurora_semibold_font), 19.f, p + ImVec2(24.f, 20.f),
             AuroraToneU32(0.96f), "Advanced Settings");
