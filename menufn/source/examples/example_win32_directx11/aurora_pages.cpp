@@ -104,6 +104,8 @@ int aurora_crosshair_offset_y = 0;
 constexpr float kCardRounding = aurora_radius_card;
 constexpr float kControlRounding = aurora_radius_control;
 
+ImVec4 AuroraTone(float alpha);
+
 ImU32 AuroraToneU32(float alpha)
 {
     return ImGui::GetColorU32(AuroraTone(alpha));

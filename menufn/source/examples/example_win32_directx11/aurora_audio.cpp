@@ -706,8 +706,10 @@ const char* AuroraAudioEmbeddedResourceName(int index)
     {
         for (int i = 0; i < kEmbeddedSoundCount; ++i)
         {
-            const std::wstring wide(kEmbeddedSounds[i].resource);
-            names[i].assign(wide.begin(), wide.end());
+            const wchar_t* resource = kEmbeddedSounds[i].resource;
+            for (; resource && *resource; ++resource)
+                if (*resource > 0 && *resource < 128)
+                    names[i].push_back(static_cast<char>(*resource));
         }
         ready = true;
     }

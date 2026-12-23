@@ -41,6 +41,8 @@ constexpr int kAuroraWeaponSlotCount = 5;
 // never inside them, so rebinding a slot cannot change its semantic type.
 extern int aurora_weapon_types[kAuroraWeaponSlotCount];
 extern int aurora_weapon_named[kAuroraWeaponSlotCount];
+ImVec4 AuroraTone(float alpha);
+ImU32 AuroraToneU32(float alpha);
 const char* AuroraWeaponTypeName(int type);
 // Keybinds row (14..18) whose slot is marked as `type`, else 14.
 int AuroraWeaponRowForType(int type);
