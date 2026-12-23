@@ -170,7 +170,7 @@ void AuroraDrawPopupBackdrop()
     if (!bg)
         return;
     const ImVec2 display = ImGui::GetIO().DisplaySize;
-    bg->AddRectFilled(ImVec2(0.f, 0.f), display, ImGui::GetColorU32(ImVec4(0.f, 0.f, 0.f, 0.50f)));
+    bg->AddRectFilled(ImVec2(0.f, 0.f), display, ImGui::GetColorU32(ImVec4(0.f, 0.f, 0.f, 0.62f)));
 }
 
 
@@ -2009,7 +2009,7 @@ static void AuroraDrawProfilePopups()
     if (g_profileImportCodeOpen)
     {
         AuroraPushDialogStyle();
-        ImGui::SetNextWindowSize(ImVec2(460.f, 0.f), ImGuiCond_Appearing);
+        ImGui::SetNextWindowSize(ImVec2(720.f, 0.f), ImGuiCond_Appearing);
         ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
         if (ImGui::Begin("Import by code##AuroraProfileCode", &g_profileImportCodeOpen,
                 ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize))
@@ -2018,7 +2018,7 @@ static void AuroraDrawProfilePopups()
             ImGui::InputTextMultiline("##importCode", g_profileImportCode, sizeof(g_profileImportCode),
                 ImVec2(-1.f, 160.f));
             if (!ImGui::IsItemActive())
-                AuroraWrapCodeBuffer(g_profileImportCode, sizeof(g_profileImportCode), 40);
+                AuroraWrapCodeBuffer(g_profileImportCode, sizeof(g_profileImportCode), 72);
             ImGui::Dummy(ImVec2(0.f, 4.f));
             if (AuroraProfileButton("Check code", 180.f, true))
             {
@@ -2086,12 +2086,12 @@ static void AuroraDrawProfilePopups()
     if (g_profileExportOpen)
     {
         AuroraPushDialogStyle();
-        ImGui::SetNextWindowSize(ImVec2(460.f, 0.f), ImGuiCond_Appearing);
+        ImGui::SetNextWindowSize(ImVec2(720.f, 0.f), ImGuiCond_Appearing);
         ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
         if (ImGui::Begin("Export profile##AuroraProfileExport", &g_profileExportOpen,
                 ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize))
         {
-            AuroraWrapCodeBuffer(g_profileExportCode, sizeof(g_profileExportCode), 40);
+            AuroraWrapCodeBuffer(g_profileExportCode, sizeof(g_profileExportCode), 72);
             ImGui::SetNextItemWidth(-1.f);
             ImGui::InputTextMultiline("##exportCode", g_profileExportCode, sizeof(g_profileExportCode),
                 ImVec2(-1.f, 160.f), ImGuiInputTextFlags_ReadOnly);
@@ -2369,15 +2369,17 @@ static void AuroraDrawConfigsSection(ImDrawList* draw, const ImRect& content)
         std::snprintf(values[5], sizeof(values[5]), "%d%%", static_cast<int>(std::lround(aurora_sound_volume * 100.f)));
         const float tileGap = 10.f;
         const float tileW = (summaryRect.GetWidth() - 32.f - tileGap) * 0.5f;
-        const float tileH = ImMax(78.f, (summaryH - 44.f - 16.f - 2.f * 8.f) / 3.f);
+        const float tileArea = ImMax(250.f, summaryH - 44.f - 16.f);
+        const float tileH = ImClamp((tileArea - 16.f) / 3.f, 78.f, 96.f);
+        const float tileRowGap = 8.f + ImMax(0.f, tileArea - (3.f * tileH + 16.f)) * 0.5f;
         for (int tile = 0; tile < 6; ++tile)
         {
             const int col = tile % 2;
             const int row = tile / 2;
             const ImRect tr(ImVec2(summaryRect.Min.x + 16.f + col * (tileW + tileGap),
-                summaryRect.Min.y + 44.f + row * (tileH + 8.f)),
+                summaryRect.Min.y + 44.f + row * (tileH + tileRowGap)),
                 ImVec2(summaryRect.Min.x + 16.f + col * (tileW + tileGap) + tileW,
-                summaryRect.Min.y + 44.f + row * (tileH + 8.f) + tileH));
+                summaryRect.Min.y + 44.f + row * (tileH + tileRowGap) + tileH));
             draw->AddRectFilled(tr.Min, tr.Max, ImGui::GetColorU32(AuroraSurface(0.22f)), 8.f);
             draw->AddRect(tr.Min, tr.Max, AuroraToneU32(0.06f), 8.f, 0, 1.f);
             draw->AddText(AuroraFont(aurora_semibold_font), 13.f, ImVec2(tr.Min.x + 12.f, tr.Min.y + 11.f),
@@ -4564,7 +4566,7 @@ static void AuroraDrawCrosshairPopups()
         ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImGui::GetColorU32(AuroraControlSurface(0.44f)));
         ImGui::PushStyleColor(ImGuiCol_Text, AuroraTone(0.92f));
         ImGui::PushStyleColor(ImGuiCol_TextDisabled, AuroraTone(0.54f));
-        ImGui::SetNextWindowSize(ImVec2(460.f, aurora_crosshair_saved_count == 0 ? 252.f : 470.f), ImGuiCond_Appearing);
+        ImGui::SetNextWindowSize(ImVec2(460.f, aurora_crosshair_saved_count == 0 ? 212.f : 470.f), ImGuiCond_Appearing);
         ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
         if (ImGui::Begin("Saved crosshairs##AuroraPresets", &g_crosshairPresetsOpen,
                 ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings))
@@ -5982,9 +5984,9 @@ static void AuroraDrawEditStylePageBody(ImDrawList* draw, const ImRect& content)
         const float lx = leftCard.Min.x + pad;
         const float lw = leftCard.GetWidth() - pad * 2.f;
         const float extraH = ImMax(0.f, leftCard.GetHeight() - leftH);
-        float y = leftCard.Min.y + pad + extraH * 0.22f;
+        float y = leftCard.Min.y + pad + extraH * 0.34f;
         drawBuildingBlock(lx, y, lw);
-        y += blockAHeight + blockGap + extraH * 0.56f;
+        y += blockAHeight + blockGap + extraH * 0.33f;
         drawStyleBlock(lx, y, lw);
         drawSequenceCard(rightCard);
     }
@@ -9471,7 +9473,7 @@ void AuroraDrawPopupScrim(ImDrawList* draw)
     if (!AuroraAnyPopupOpen())
         return;
     const ImVec2 display = ImGui::GetIO().DisplaySize;
-    draw->AddRectFilled(ImVec2(0.f, 0.f), display, ImGui::GetColorU32(ImVec4(0.f, 0.f, 0.f, 0.50f)));
+    draw->AddRectFilled(ImVec2(0.f, 0.f), display, ImGui::GetColorU32(ImVec4(0.f, 0.f, 0.f, 0.62f)));
 }
 
 void AuroraDrawTipOverlay()
@@ -9598,7 +9600,7 @@ void AuroraDrawWallAnalyzerWindow()
     AuroraDrawPopupBackdrop();
     ImGuiViewport* viewport = ImGui::GetMainViewport();
     const float width = 460.f;
-    const float height = view.scanning ? 170.f : 158.f;
+    const float height = view.scanning ? 184.f : 158.f;
     const ImVec2 pos(viewport->Pos.x + (viewport->Size.x - width) * 0.5f,
         viewport->Pos.y + (viewport->Size.y - height) * 0.5f - 18.f);
     ImGui::SetNextWindowPos(pos, ImGuiCond_Always);
