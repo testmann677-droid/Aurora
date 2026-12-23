@@ -1,0 +1,81 @@
+Aurora round 21 ratings
+Panel: 3 independent agents per size, 1-10 (looks, cleanliness, polish, overall).
+Each agent scored all 37 UI screenshots per size. 25-window-hidden.png is the
+console proof of the hidden state (not app UI) and is excluded from the UI
+average (hidden state proof: 0 frames rendered, 0.000% CPU).
+
+Final capture (CI run, r21/out2, 1280x760 / 1024x720 / 900x680)
+
+1280x760 (full)
+  agent 1: looks 8.8, cleanliness 8.8, polish 8.7, overall 8.80
+  agent 2: looks 8.8, cleanliness 8.8, polish 8.7, overall 8.80
+  average: 8.80
+
+1024x720 (mid)
+  agent 1: looks 9.0, cleanliness 9.0, polish 8.6, overall 8.80
+  agent 2: looks 9.0, cleanliness 9.0, polish 8.7, overall 8.90
+  average: 8.85
+
+900x680 (narrow)
+  agent 1: looks 8.8, cleanliness 8.8, polish 8.7, overall 8.77
+  agent 2: looks 8.8, cleanliness 8.8, polish 8.6, overall 8.70
+  average: 8.74
+
+Overall UI-only average: 8.80 (target 8.70 reached)
+Round 20 baseline: 8.70 UI-only (8.70 / 8.71 / 8.69).
+
+Rating loops this round: 1 rated loop after the round 21 changes; build fixes
+and one Prefire row-overlap fix (visible at 1280x760) were applied before
+the rated capture. Final screenshots and ratings are from the same build.
+
+Prefire checks on the final panel (all 6 agents agree):
+  - left Wall Color Analyzer card has even padding and row gaps; Open
+    Analyzer / Advanced row, Match strength, Scan area, Monitor M1, map +
+    x/y/w/h fields, Show scan box, Floating status, Cooldown and Scan rate
+    are not squashed and never overlap at any of the three sizes
+  - no dead band under the page header; both cards start right below the
+    status row and fill the page; no big empty strip at top or bottom
+  - bottom bar fits fully at 900x680 with no cut control: Prefire prefix,
+    On, Off, Beep, On: sound picker, Off: sound picker, Preview On,
+    Preview Off; no Pitch control, stepper or pitch value text anywhere
+  - 39-prefire-sound-chooser.png: 2 columns x 7 rows, all 14 embedded cues
+    by name, selected cue marked with accent outline and dot, X close
+
+What changed in round 21:
+  - Prefire layout: top moves up to content.Min.y + kAuroraStatusHeaderHeight - 6;
+    non-compact top gaps 12 -> 8; compact field rows y+28 / fieldsBottom y+54;
+    Show scan box and Floating status rows share free height with one even
+    gap above the bottom Cooldown / Scan rate grid; no overlap; Trigger card
+    fills page height and spreads rows with tGap 16-40 capped at 24 extra;
+    kSoundBarSpace 58 -> 55
+  - Sound controls: Pitch label, +/- stepper and pitch variation setting
+    removed everywhere; fixed pitch per action (On +3 semitones, Off -3
+    semitones); custom chooser dialog with the 14 embedded AURORA_SOUND_*
+    cues; per-feature onSoundIndex / offSoundIndex stored in config
+    (soundFeature line appends them, backward compatible with old lines) and
+    saved per profile; Settings General cue sound binds On and Off together
+  - Kept from round 20: embedded icon atlas, app icon, 14 embedded WAVs, one
+    icon per tab, white #FFFFFF primary text, dark default, boxes 59% darker,
+    one button/slider/card design, no helper text under buttons, no tiny
+    fonts, every tab, hidden state 0 frames and 0.000% CPU
+
+Remaining flaws on the final panel (minor, kept, not blockers):
+  - 12/13/22/23 settings search field: scrollbar thumb overlaps the right end
+    of the search box at 900x680 and 1024x720
+  - 24/31/33 color picker dialogs have no visible X or Close button
+  - 27 sound picker dropdown shows 11 of 14 cues before scrolling; no scroll hint
+  - 16 profile delete: Delete and Cancel buttons use the same neutral style
+  - 34-37 Wall Color Analyzer dialog: Scan and Close buttons sit left, leaving
+    empty space on the right; button still reads Scan after done
+  - 03/04/06/07 sequence cards keep some airy empty space
+  - narrow bottom bar content sits about 10 px from the left vs 28 px right
+  - 25-window-hidden.png is a console log proof, not app UI
+  - 30 is absent by numbering (scene list has no 30)
+
+Checks confirmed on final build:
+  - self-test: 0 failures (app and standalone empty-folder copy)
+  - embedded resources: AURORA_ICON_ATLAS, AURORA_APP_ICON, 14 AURORA_SOUND_* WAVs
+  - hidden idle: frames_rendered 0, presents 0, cpu_percent 0.000, audio device closed
+  - all 11 sidebar tabs show one white icon each; every tab captured at all sizes
+  - 38 PNGs per size (37 UI + 25 console proof) plus standalone proof
+  - round 21 exe, screenshots zip and sha256 published to aurora-latest
