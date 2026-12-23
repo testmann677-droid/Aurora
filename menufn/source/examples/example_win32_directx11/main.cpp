@@ -5962,7 +5962,7 @@ int main(int, char**)
                 AuroraDrawIcon(draw, "search",
                     ImVec2(searchMin.x + 11.f, searchIconY),
                     ImVec2(searchMin.x + 11.f + searchIconSize, searchIconY + searchIconSize),
-                    AuroraToneU32(g_navSearch[0] ? 0.92f : 0.64f));
+                    AuroraToneU32(g_navSearch[0] ? 0.92f : 0.84f));
                 ImGui::PopStyleColor(5);
                 ImGui::PopStyleVar(2);
 
@@ -6024,7 +6024,7 @@ int main(int, char**)
                 if (!featureShown && !miscShown && !settingsShown)
                 {
                     ImGui::PushFont(small_font);
-                    ImGui::TextColored(AuroraTone(0.68f), "No matching tabs");
+                    ImGui::TextColored(AuroraTone(0.82f), "No matching tabs");
                     ImGui::PopFont();
                 }
                 ImGui::EndGroup();
