@@ -1,0 +1,18 @@
+Aurora perf probe
+state idle_hidden
+mode hidden
+armed 0
+seconds 5.03
+cpu_ms 0.00
+cpu_percent 0.000
+ram_mb 40.18
+working_set_mb 40.18
+private_mb 23.76
+frames_rendered 0
+presents 0
+presents_while_hidden 0
+loop_wakeups 11
+hidden_loop_wakeups 11
+audio_device_open 0
+prefire_scan_hz 0.00
+gpu_engine_percent 0

@@ -1,0 +1,148 @@
+Aurora self-test
+PASS base64url roundtrip 256 bytes
+PASS base64url rejects truncated input
+PASS lzss roundtrip compresses
+PASS lzss rejects truncated data
+PASS checksum deterministic and length sensitive
+PASS crosshair builds shape for every style
+PASS crosshair code roundtrip
+PASS crosshair code rejects corrupt data
+PASS crosshair code rejects malformed data
+PASS config share code roundtrip
+PASS config code rejects corrupt data
+PASS config code rejects foreign text
+PASS config keeps drag sprint mode 4
+PASS config loads dragDelay
+PASS profile import applies
+PASS profile import keeps keybinds
+PASS profile import keeps menu hotkey
+PASS profile import applies settings
+PASS prefire trigger can be unbound
+PASS config loads prefireCooldown
+PASS prefire cooldown clamps to 2000 ms
+PASS prefire cooldown restores
+PASS prefire box saves normalized monitor coordinates
+PASS prefire scan rate slider converts ms and Hz
+PASS config loads prefireScanRate
+PASS config saves prefireScanRate
+PASS prefire scan rate clamps to 1..50 ms
+PASS prefire pump out after kill enables and clamps delay
+PASS prefire faster capture loop polls immediately and uses scan rate
+PASS prefire colour match uses tolerance bounds
+PASS prefire colour match scans every target color
+PASS turning rapid reset on clears rapid edit
+PASS turning rapid edit on clears rapid reset
+PASS input activity event exists
+PASS input activity event wakes waiters immediately
+PASS SendInput helper reports rejected batches
+PASS window animation defaults on
+PASS config parses windowAnim off
+PASS window animation saves in config v13
+PASS config saves windowAnim off
+PASS config parses windowAnim on
+PASS dark theme text defaults to white
+PASS dark theme keeps the colour order
+PASS accent control still changes the text tone
+PASS edit style accent swatches set the live accent
+PASS every screen uses the accent variable
+PASS every accent change repaints without a restart
+PASS design defaults sit on the 4 px grid
+PASS home readouts use the larger design sizes
+PASS key name F8
+PASS left shift is bindable
+PASS audio init
+PASS audio loads sounds
+PASS audio includes JDSherbert Select 1
+PASS audio has no duplicate entries
+PASS audio starts muted until the menu is visible
+PASS audio output stays closed while muted
+PASS muted mixer renders digital silence
+PASS audio samples are clean (no DC, no clipping)
+PASS feature sounds default to on/off cues with the default sample
+PASS feature sound settings roundtrip through the setter
+PASS config serializes as version 13
+PASS config saves per-feature sound settings
+PASS config parses per-feature sound settings
+PASS suppressed cues are skipped
+PASS function: drag edit arms and disarms
+PASS function: rapid edit and rapid reset are exclusive
+PASS function: pickup arms with trigger and delay
+PASS function: pickup disarms
+PASS function: auto build arms with trigger and slot
+PASS function: auto build disarms
+PASS function: wall retake arms with activation, shoot and slots
+PASS function: wall retake disarms
+PASS function: hotkey set and read back
+PASS function: hotkey unbind clears slot
+PASS function: hotkey conflict clears every other holder
+PASS function: prefire arms and disarms
+PASS function: prefire cooldown, pump-after-shot and scan box apply
+PASS function: keybind set
+PASS function: keybind unbind
+PASS function: crosshair save and apply
+PASS function: crosshair saves to config
+PASS autosave: theme and accent survive close and reopen
+PASS autosave: animations survive close and reopen
+PASS autosave: sound toggles survive close and reopen
+PASS autosave: hotkeys survive close and reopen
+PASS autosave: prefire settings survive close and reopen
+PASS autosave: keybinds survive close and reopen
+PASS autosave: crosshair preset survives close and reopen
+PASS autosave: profile file saves and loads
+PASS function: config export and import share code
+PASS function: config export and import profile
+PASS phase2 shared typed sequence model covers every engine
+PASS phase2 per-transition delay edits and pushes to engine
+PASS phase2 conditional branches evaluate every condition
+PASS phase2 sequence delay and branch save parse roundtrip
+PASS phase2 sequence transition delay reaches pickup engine
+PASS phase2 sequence model saves every engine
+PASS phase10 sound controls exist for every macro tab
+PASS phase10 per-tab sound settings serialize for every feature
+PASS phase10 per-tab sound settings load from config
+PASS perf probe parses idle hidden state
+PASS perf probe parses idle menu open state
+PASS perf probe parses every armed macro state
+PASS perf probe rejects unknown state
+PASS perf probe report has state, RAM, frames and wakeups fields
+PASS perf probe menu open report counts frames and presents
+PASS wall_analyzer detects full bar sample
+PASS wall_analyzer detects damaged bar sample
+PASS wall_analyzer reports not found on blank frame
+PASS wall_analyzer first prompt text
+PASS wall_analyzer shows analyzing
+PASS wall_analyzer first done prompt
+PASS wall_analyzer second prompt text
+PASS wall_analyzer done prompt and wall stored
+PASS wall_analyzer Esc keeps detected wall
+PASS wall_analyzer F1 default
+PASS wall_analyzer hotkey rebind
+PASS wall_analyzer F1 free of other defaults
+PASS suspend test holds auto build before suspend
+PASS suspend releases held auto build
+PASS suspend stops triggers while suspended
+PASS suspend toggle resumes and latches clear
+PASS suspend blocks prefire arming until resume
+PASS bind slot selector lists Bind 1, Bind 2, Unbound when empty
+PASS bind slot selector shows the real key
+PASS bind Esc twice unbinds within 500 ms
+hidden_fire Drag Edit PASS (4 actions)
+hidden_fire Rapid Edit PASS (4 actions)
+hidden_fire Rapid Reset PASS (2 actions)
+hidden_fire Pickup PASS (2 actions)
+hidden_fire Auto Build PASS (2 actions)
+hidden_fire Wall Retake PASS (4 actions)
+hidden_fire Prefire PASS (6 actions)
+hidden_fire Crosshair PASS (1 actions)
+editkey_output Drag Edit PASS (3 actions)
+editkey_output Edit Style PASS (2 actions)
+editkey_output Rapid Edit PASS (3 actions)
+editkey_output Rapid Reset PASS (4 actions)
+editkey_output Pickup PASS (3 actions)
+editkey_output Auto Build PASS (1 actions)
+editkey_output Wall Retake PASS (0 actions)
+editkey_output Prefire PASS (3 actions)
+editkey_output Crosshair PASS (1 actions)
+hidden_fire_cycle Drag Edit PASS (12 actions)
+hidden_focus Drag Edit PASS (4 actions)
+selftest done: 0 failure(s)
