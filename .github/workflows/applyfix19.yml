@@ -27,7 +27,8 @@ jobs:
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A menufn .github
+          rm -rf .github
+          git add -A menufn
           git diff --cached --stat | tail -20
           git commit -m "Round 19: embedded icon atlas and sounds, white text, tab icons"
           pushed=0
