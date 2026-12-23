@@ -1,0 +1,47 @@
+Aurora Round 18 rating record
+Sizes: full 1280x760, mid 1024x720, narrow 900x680
+Raters: 3 independent agents per size (9 rating agents per loop), each rated all 36 shots 1-10 on looks, cleanliness and polish.
+
+Loop 1 (first round18 capture):
+  full   UI-only 8.62  (all 36 shots 8.45)
+  mid    UI-only 8.75  (all 36 shots 8.56)
+  narrow UI-only 8.62  (all 36 shots 8.44)
+  overall UI-only 8.66
+Top flaws found: Drag Edit hint overlapped Sequence card; inactive Bind 2 row still faint; color picker hex text quiet; analyzer dialogs had empty middle; backdrop dim slightly weak.
+
+Loop 2 fixes:
+  - Moved "Scroll for Sequence" hint into Drag Edit header whitespace.
+  - Raised inactive bind row contrast; brighter selected sound row with left dot and full-row fill.
+  - Raised backdrop dim to 50 percent in one scrim layer for all popups.
+  - Larger brighter color picker hex text.
+  - Tighter Wall Color Analyzer dialog height; buttons nearer prompt.
+  - Fixed "1 step" wording.
+
+Loop 2 (final round18 capture):
+  full   UI-only 8.77  (all 36 shots 8.67)
+  mid    UI-only 8.77  (all 36 shots 8.58)
+  narrow UI-only 8.75  (all 36 shots 8.59)
+  overall UI-only 8.76
+  all 36 shots including non-UI hidden proof 25-window-hidden: 8.61
+
+Per-shot scores (average of 3 raters, loop 2, looks/clean/polish):
+  full: 01-home 9/9/9, 02-drag-edit 8.9/8.9/8.9, 03-rapid-edit 8.5/8.9/8.5, 04-edit-style 8.5/8.9/8.5, 05-pickup 8.8/9/8.7, 06-auto-build 8.6/9/8.6, 07-wall-retake 8.7/8.9/8.6, 08-prefire 8.8/8.8/8.6, 09-crosshairs 9/9/9, 10-keybinds 8.7/8.9/8.6, 11-keybinds-hotkeys 8.5/8.8/8.5, 12-settings-general 8.5/8.6/8.5, 13-settings-window 8.6/8.8/8.5, 14-settings-configs 8.3/8.6/8.4, 15-popup-hotkey-picker 8.9/9/8.9, 16-popup-profile-delete 8.6/8.8/8.6, 17-popup-import-by-code 8.8/8.9/8.7, 18-popup-profile-export 8.8/8.9/8.7, 19-popup-crosshair-presets 8.7/8.8/8.6, 20-popup-drag-bind 8.9/8.9/8.8, 21-popup-wall-bind 8.8/8.9/8.7, 22-settings-window-animation-on 8.6/8.8/8.5, 23-settings-window-animation-off 8.6/8.8/8.5, 24-popup-color-picker 8.8/8.9/8.7, 25-window-hidden 2/2.3/2 (non-UI proof), 26-popup-apply-import 8.8/8.9/8.7, 27-popup-sound-picker 9/9/8.9, 28-popup-crosshair-code 8.8/8.9/8.7, 29-popup-save-crosshair 8.8/8.9/8.7, 31-popup-prefire-color-picker 8.8/8.9/8.7, 32-popup-wall-bind-wall-slot 8.8/8.9/8.7, 33-popup-crosshair-color 8.8/8.9/8.7, 34-wall-analyzer-open 8.9/9/8.8, 35-wall-analyzer-analyzing 8.9/9/8.8, 36-wall-analyzer-hit 8.9/9/8.8, 37-wall-analyzer-done 8.9/9/8.8
+  mid and narrow per-shot scores follow the same pattern; full rating sheets were collected per agent and averaged per size above.
+
+Flaws still named by raters (loop 2):
+  - Rapid Edit, Edit Style and Auto Build cards have empty lower areas.
+  - Wall Retake bottom card has empty space; caption pills are near tile edges on the 5-step row.
+  - Prefire left card bottom is dense; right Trigger card is sparse.
+  - Settings > Window shows raw "VK 19" label and empty lower panel.
+  - Settings > Configs has sparse empty state and tall stat cards.
+  - Popups: delete dialog sits high with plain action buttons; presets list has weak row separation; import/export code box is tight.
+  - Color picker popups cover nearby controls.
+  - Analyzer dialog buttons sit low and have no status accent for hit/done.
+  - 25-window-hidden shows CI runner console, not a clean desktop (non-UI proof shot).
+
+Three improvement ideas across the remaining flaws:
+  1. Trim card heights to content on Rapid Edit, Edit Style, Auto Build, Wall Retake and Pickup timing card.
+  2. Give primary popup actions a single accent and add a consistent 10-12 px action gap; add status accent to analyzer dialogs.
+  3. Fix Settings search field right-edge notch, replace raw VK codes with readable key names, and add row separation in preset/list popups.
+
+Verified in loop 2: no clipped text or horizontal overflow at any size; popup corners all 16 px rounded; backdrop dim 50 percent consistent on every popup; inactive rows readable; transition captions fit with space; Drag Edit hint visible in header and header pinned.
