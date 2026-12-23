@@ -1,0 +1,24 @@
+name: applyfix20loop3
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          set -euo pipefail
+          curl -sSL -o /tmp/f.tar.gz "https://tmpfiles.org/dl/1798044309.3fe0b3f769144760/wyAu4akly2TG/srcfix20c.tar.gz"
+          tar xzf /tmp/f.tar.gz -C .
+          git config user.name "Aurora CI"
+          git config user.email "aurora-ci@users.noreply.github.com"
+          git add -A
+          git commit -m "Round 20 loop 3: spread window settings rows, center bind dialogs, analyzer gap"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort || true; sleep 2; continue; }
+            git push origin HEAD:main && break
+            sleep 2
+          done
