@@ -42,7 +42,7 @@ PASS config saves windowAnim off
 PASS config parses windowAnim on
 PASS dark theme text defaults to white
 PASS dark theme keeps the colour order
-PASS accent control still changes the text tone
+PASS accent control keeps normal text white
 PASS edit style accent swatches set the live accent
 PASS every screen uses the accent variable
 PASS every accent change repaints without a restart
@@ -58,6 +58,24 @@ PASS audio starts muted until the menu is visible
 PASS audio output stays closed while muted
 PASS muted mixer renders digital silence
 PASS audio samples are clean (no DC, no clipping)
+PASS embedded icon atlas resource present
+PASS embedded icon atlas is a PNG
+PASS embedded application icon present
+PASS embedded sound resource AURORA_SOUND_CANCEL_1
+PASS embedded sound resource AURORA_SOUND_CANCEL_2
+PASS embedded sound resource AURORA_SOUND_CURSOR_1
+PASS embedded sound resource AURORA_SOUND_CURSOR_2
+PASS embedded sound resource AURORA_SOUND_CURSOR_3
+PASS embedded sound resource AURORA_SOUND_CURSOR_4
+PASS embedded sound resource AURORA_SOUND_CURSOR_5
+PASS embedded sound resource AURORA_SOUND_ERROR_1
+PASS embedded sound resource AURORA_SOUND_POPUP_CLOSE_1
+PASS embedded sound resource AURORA_SOUND_POPUP_OPEN_1
+PASS embedded sound resource AURORA_SOUND_SELECT_1
+PASS embedded sound resource AURORA_SOUND_SELECT_2
+PASS embedded sound resource AURORA_SOUND_SWIPE_1
+PASS embedded sound resource AURORA_SOUND_SWIPE_2
+PASS all 14 embedded sound resources present
 PASS feature sounds default to on/off cues with the default sample
 PASS feature sound settings roundtrip through the setter
 PASS config serializes as version 13
@@ -127,7 +145,7 @@ PASS bind slot selector lists Bind 1, Bind 2, Unbound when empty
 PASS bind slot selector shows the real key
 PASS bind Esc twice unbinds within 500 ms
 hidden_fire Drag Edit PASS (4 actions)
-hidden_fire Rapid Edit PASS (4 actions)
+hidden_fire Rapid Edit PASS (2 actions)
 hidden_fire Rapid Reset PASS (2 actions)
 hidden_fire Pickup PASS (2 actions)
 hidden_fire Auto Build PASS (2 actions)
