@@ -15,6 +15,10 @@
 // Compact sound strip placed inside each macro tab. Shows On, Off, Beep,
 // pitch step controls and Preview On / Preview Off for one feature.
 void AuroraDrawFeatureSoundBar(ImDrawList* draw, const ImRect& rect, int feature);
+// Round 21: picker for the On sound (slot 0) and the Off sound (slot 1).
+void AuroraOpenFeatureSoundChooser(int feature, int slot);
+void AuroraCloseFeatureSoundChooser();
+bool AuroraFeatureSoundChooserIsOpen();
 
 // Small editable transition badge pair drawn on an existing sequence strip:
 // the delay sits above the arrow and the branch condition sits below it.

@@ -11,10 +11,12 @@ struct AuroraFeatureSoundSettings
 {
     bool onEnabled = true;
     bool offEnabled = true;
-    int soundIndex = -1;       // -1 = default ("Select 1", else the first sound)
-    bool pitchVariation = true;
-    int pitchSemitones = 2;    // On plays higher, Off plays lower
+    int soundIndex = -1;       // legacy single cue index (-1 = default "Select 1")
+    bool pitchVariation = false; // kept for old config files, ignored: pitch is fixed per action
+    int pitchSemitones = 3;      // kept for old config files, ignored
     bool useBeep = false;      // classic high/low beep instead of a sample
+    int onSoundIndex = -1;     // Round 21: sound for the On cue (-1 = "Select 1")
+    int offSoundIndex = -1;    // Round 21: sound for the Off cue (-1 = "Select 1")
 };
 
 enum AuroraSoundFeature : int
@@ -73,3 +75,6 @@ void AuroraAudioFeatureState(int feature, bool on);
 // Cues fired by engine state changes stay silent while configs/profiles load.
 void AuroraAudioSetCuesSuppressed(bool suppressed);
 void AuroraAudioCue(int feature, bool on);
+// Round 21: fixed pitch per action. On always plays higher than Off.
+constexpr int kAuroraOnSemitones = 3;
+constexpr int kAuroraOffSemitones = -3;

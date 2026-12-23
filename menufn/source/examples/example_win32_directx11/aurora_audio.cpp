@@ -870,7 +870,11 @@ void AuroraAudioSetFeatureSound(int feature, const AuroraFeatureSoundSettings& s
     if (feature < 0 || feature >= AuroraSoundFeatureCount)
         return;
     AuroraFeatureSoundSettings clean = settings;
-    clean.pitchSemitones = std::clamp(clean.pitchSemitones, 1, 12);
+    clean.pitchSemitones = std::clamp(clean.pitchSemitones, 0, 12);
+    const int maxSound = kEmbeddedSoundCount - 1;
+    clean.soundIndex = (clean.soundIndex < 0) ? -1 : std::min(clean.soundIndex, maxSound);
+    clean.onSoundIndex = (clean.onSoundIndex < 0) ? -1 : std::min(clean.onSoundIndex, maxSound);
+    clean.offSoundIndex = (clean.offSoundIndex < 0) ? -1 : std::min(clean.offSoundIndex, maxSound);
     g_featureSounds[feature] = clean;
 }
 
@@ -886,7 +890,11 @@ void AuroraAudioFeatureState(int feature, bool on)
         AuroraAudioPlayBeep(on);
         return;
     }
-    int index = settings.soundIndex;
+    // Round 21: a separate sound can be picked for On and for Off. Each action
+    // uses a fixed pitch, and On always plays higher than Off.
+    int index = on ? settings.onSoundIndex : settings.offSoundIndex;
+    if (index < 0 && settings.onSoundIndex < 0 && settings.offSoundIndex < 0)
+        index = settings.soundIndex; // old configs kept one shared cue
     if (index < 0 || index >= static_cast<int>(g_names.size()))
     {
         // Default cue: "Select 1" when present, else the first sound.
@@ -898,12 +906,7 @@ void AuroraAudioFeatureState(int feature, bool on)
                 break;
             }
     }
-    float ratio = 1.f;
-    if (settings.pitchVariation)
-    {
-        const int semitones = std::clamp(settings.pitchSemitones, 1, 12);
-        ratio = std::pow(2.f, static_cast<float>(on ? semitones : -semitones) / 12.f);
-    }
+    const float ratio = std::pow(2.f, static_cast<float>(on ? kAuroraOnSemitones : kAuroraOffSemitones) / 12.f);
     AuroraAudioPlayPitched(index, 0.8f, ratio, false);
 }
 

@@ -2699,7 +2699,7 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
                 const ImRect prevRect(field.Min, ImVec2(field.Min.x + 32.f, field.Max.y));
                 const ImRect nextRect(ImVec2(field.Max.x - 32.f, field.Min.y), field.Max);
                 const ImRect nameRect(ImVec2(prevRect.Max.x, field.Min.y), ImVec2(nextRect.Min.x, field.Max.y));
-                const int current = ImClamp(fs.soundIndex, -1, static_cast<int>(sounds.size()) - 1);
+                const int current = ImClamp(fs.onSoundIndex, -1, static_cast<int>(sounds.size()) - 1);
                 const std::string label = current >= 0 ? sounds[static_cast<size_t>(current)] : std::string("Default sample");
                 ImGui::PushID("##FeatureCueSound");
                 ImGui::SetCursorScreenPos(nameRect.Min);
@@ -2732,8 +2732,10 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
                         ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
                     if (ImGui::IsItemClicked())
                     {
-                        int index = fs.soundIndex + 1;
+                        int index = fs.onSoundIndex + 1;
                         index = (index + delta + count) % count;
+                        fs.onSoundIndex = index - 1;
+                        fs.offSoundIndex = index - 1;
                         fs.soundIndex = index - 1;
                         AuroraAudioSetFeatureSound(soundFeature, fs);
                         AuroraRequestConfigSave();
@@ -2754,27 +2756,14 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
             bool onEnabled = fs.onEnabled;
             bool offEnabled = fs.offEnabled;
             bool useBeep = fs.useBeep;
-            bool pitchVariation = fs.pitchVariation;
             AuroraSettingsToggleRow(draw, "##FSOnSound", "On sound", &onEnabled, "Play a cue when this macro switches on.");
             AuroraSettingsToggleRow(draw, "##FSOffSound", "Off sound", &offEnabled, "Play a cue when this macro switches off.");
             AuroraSettingsToggleRow(draw, "##FSBeep", "Classic beep", &useBeep, "Use a high beep for On and a low beep for Off.");
-            AuroraSettingsToggleRow(draw, "##FSPitchVariation", "Pitch variation", &pitchVariation, "Play the On cue higher and the Off cue lower.");
-            if (onEnabled != fs.onEnabled || offEnabled != fs.offEnabled || useBeep != fs.useBeep || pitchVariation != fs.pitchVariation)
+            if (onEnabled != fs.onEnabled || offEnabled != fs.offEnabled || useBeep != fs.useBeep)
             {
                 fs.onEnabled = onEnabled;
                 fs.offEnabled = offEnabled;
                 fs.useBeep = useBeep;
-                fs.pitchVariation = pitchVariation;
-                AuroraAudioSetFeatureSound(soundFeature, fs);
-                AuroraRequestConfigSave();
-            }
-            float semitones = static_cast<float>(fs.pitchSemitones);
-            AuroraSettingsSliderRow(draw, "##FSPitchSteps", "Pitch steps", &semitones, 1.f, 12.f, "%.0f st",
-                "Semitones the On and Off cues shift away from the chosen sound.", 1.f);
-            const int newSemitones = ImClamp(static_cast<int>(semitones + 0.5f), 1, 12);
-            if (newSemitones != fs.pitchSemitones)
-            {
-                fs.pitchSemitones = newSemitones;
                 AuroraAudioSetFeatureSound(soundFeature, fs);
                 AuroraRequestConfigSave();
             }
@@ -8524,10 +8513,12 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         AuroraRequestConfigSave();
     }
 
-    const float gap = 16.f;
+    const float gap = 14.f;
     const bool compactPrefire = content.GetWidth() < 860.f;
-    const float pad = compactPrefire ? 12.f : 20.f;
-    const float top = content.Min.y + kAuroraStatusHeaderHeight + 16.f;
+    const float pad = compactPrefire ? 14.f : 20.f;
+    // Round 21: drop the dead band under the page header so the cards start
+    // right below the status row and fill the page.
+    const float top = content.Min.y + kAuroraStatusHeaderHeight - 6.f;
     const float leftWidth = compactPrefire ? ImFloor(content.GetWidth() * 0.46f)
         : ImClamp(content.GetWidth() * 0.45f, 330.f, 520.f);
     const ImRect targetCard(ImVec2(content.Min.x, top), ImVec2(content.Min.x + leftWidth, content.Max.y));
@@ -8579,8 +8570,15 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
     trimTriggerRow(modeRowH, 26.f);
     trimTriggerRow(pumpRowH, 26.f);
     trimTriggerRow(missToggleH, 26.f);
+    // Round 21: the Trigger card fills the page height and its rows spread
+    // evenly, so there is no empty strip at the bottom of the page.
+    const float triggerNaturalH = triggerCardH;
+    triggerCardH = triggerAvailableH;
+    const float triggerExtra = ImMax(0.f, triggerCardH - triggerNaturalH);
+    const float triggerSpread = ImMin(triggerExtra / static_cast<float>(visibleTriggerRows + 1), 24.f);
+    const float tGap = 16.f + triggerSpread;
     const ImRect triggerCard(ImVec2(targetCard.Max.x + gap, top),
-        ImVec2(content.Max.x, top + ImMin(triggerAvailableH, triggerCardH)));
+        ImVec2(content.Max.x, top + triggerCardH));
     AuroraCard(draw, targetCard);
     AuroraCard(draw, triggerCard);
 
@@ -8646,11 +8644,12 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
             AuroraToneU32(0.88f), fittedKey.c_str());
         ImGui::PopID();
     }
-    y += compactPrefire ? 24.f : 26.f;
+    y += compactPrefire ? 26.f : 28.f;
 
     // Status / prompt line. No colour names, values or swatches here.
     {
-        const ImRect statusBox(ImVec2(targetX, y), ImVec2(targetX + targetW, y + 38.f));
+        const float statusH = compactPrefire ? 36.f : 38.f;
+        const ImRect statusBox(ImVec2(targetX, y), ImVec2(targetX + targetW, y + statusH));
         draw->AddRectFilled(statusBox.Min, statusBox.Max, ImGui::GetColorU32(AuroraSurface(0.24f)), 8.f);
         draw->AddRect(statusBox.Min, statusBox.Max, AuroraToneU32(0.07f), 8.f, 0, 1.f);
         const char* text = wallView.open ? wallView.prompt.c_str()
@@ -8665,7 +8664,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_caption,
             ImVec2(statusBox.Min.x + 26.f, dotY - 7.f), ImGui::GetColorU32(tone), fitted.c_str());
     }
-    y += 44.f;
+    y += (compactPrefire ? 36.f : 38.f) + (compactPrefire ? 8.f : 12.f);
 
     // Primary analyzer button and the Advanced Settings entry.
     {
@@ -8716,7 +8715,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
             AuroraToneU32(0.80f + advHover * 0.12f), fittedAdv.c_str());
         ImGui::PopID();
     }
-    y += 38.f;
+    y += 32.f + (compactPrefire ? 8.f : 12.f);
 
     float tolerance = settings.tolerance / 2.55f;
     const float previousTolerance = tolerance;
@@ -8728,7 +8727,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         AuroraPrefireSetTolerance(static_cast<int>(std::lround(tolerance * 2.55f)));
         settings = AuroraPrefireGetSettings();
     }
-    y += 38.f;
+    y += 34.f + (compactPrefire ? 8.f : 12.f);
 
     draw->AddText(AuroraFont(small_font), aurora_font_label, ImVec2(targetX, y + (compactPrefire ? 2.f : 5.f)),
         AuroraToneU32(0.90f), "Scan area");
@@ -8780,7 +8779,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         ImVec2(resetBox.GetCenter().x - resetTextWidth * 0.5f, resetBox.GetCenter().y - 7.f),
         AuroraToneU32(0.68f + resetBoxHover * 0.20f), "Reset box");
     ImGui::PopID();
-    y += compactPrefire ? 20.f : 26.f;
+    y += scanRowH + (compactPrefire ? 8.f : 12.f);
 
     const int monitorCount = ImMax(1, AuroraPrefireMonitorCount());
     const int monitorIndex = AuroraPrefireMonitorIndex();
@@ -8823,7 +8822,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         ImGui::PopID();
         monitorX += 50.f;
     }
-    y += compactPrefire ? 22.f : 30.f;
+    y += (compactPrefire ? 24.f : 26.f) + (compactPrefire ? 8.f : 12.f);
 
     const float fullFieldWidth = 90.f;
     const float fullFieldGap = 12.f;
@@ -8848,7 +8847,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
     float fieldsBottom = y;
     if (compactPrefire)
     {
-        const float secondRowY = y + 24.f;
+        const float secondRowY = y + 30.f;
         leftValue = AuroraPrefireInlineNumberField(draw, "##PrefireBoxX", "X", boxX, -10000, 10000,
             fieldsX, y, fieldWidth);
         topValue = AuroraPrefireInlineNumberField(draw, "##PrefireBoxY", "Y", boxY, -10000, 10000,
@@ -8857,7 +8856,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
             fieldsX, secondRowY, fieldWidth);
         heightValue = AuroraPrefireInlineNumberField(draw, "##PrefireBoxH", "H", boxH, 1, 10000,
             fieldsX + fieldWidth + fieldGap, secondRowY, fieldWidth);
-        fieldsBottom = y + 48.f;
+        fieldsBottom = y + 58.f;
     }
     else
     {
@@ -8888,7 +8887,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         settings = AuroraPrefireGetSettings();
     }
     // One 44 px row per setting: label on the left, controls on the right.
-    const float rowTop = ImMax(y + mapHeight, fieldsBottom) + (compactPrefire ? 10.f : 12.f);
+    const float rowTop = ImMax(y + mapHeight, fieldsBottom) + (compactPrefire ? 10.f : 14.f);
     const float rowHeight = compactPrefire ? 36.f : 44.f;
     const float controlH = 28.f;
     const float showY = rowTop;
@@ -9087,7 +9086,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
     // middle, minus / 72 px value / plus on the right. Scan rate keeps the
     // full 20 px bottom padding.
     {
-        const float bottomPad = compactPrefire ? 8.f : 20.f;
+        const float bottomPad = compactPrefire ? 12.f : 20.f;
         const float scanY = targetCard.Max.y - bottomPad - 36.f;
         const float coolY = scanY - (compactPrefire ? 2.f : 2.f) - 40.f;
 
@@ -9130,7 +9129,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
             ImVec2(triggerCard.Max.x - pad - warningWidth, triggerY + 4.f),
             ImGui::GetColorU32(ImVec4(0.95f, 0.70f, 0.32f, 0.88f)), warning);
     }
-    triggerY += triggerTitleH + 16.f;
+    triggerY += triggerTitleH + tGap;
 
     // 1. Toggle mode.
     const float modeTop = triggerY;
@@ -9152,17 +9151,17 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         AuroraRequestConfigSave();
         settings = AuroraPrefireGetSettings();
     }
-    triggerY += modeRowH + 16.f;
+    triggerY += modeRowH + tGap;
 
     // 2-3. Shoot and Shoot + Wall rows.
     const bool recording = AuroraPrefireKeyRecording();
     const int recordingSlot = AuroraPrefireRecordingSlot();
     AuroraPrefireTriggerRow(draw, "Shoot", settings.clickKey, status.clickHeld,
         recording && recordingSlot == 0, 0, triggerX, triggerY, triggerW, stackedTriggers, shootRowH);
-    triggerY += shootRowH + 16.f;
+    triggerY += shootRowH + tGap;
     AuroraPrefireTriggerRow(draw, "Shoot + Wall", settings.comboKey, status.comboHeld,
         recording && recordingSlot == 1, 1, triggerX, triggerY, triggerW, stackedTriggers, comboRowH);
-    triggerY += comboRowH + 16.f;
+    triggerY += comboRowH + tGap;
 
     // Shoot + Wall: delay between the shot and the Wall tap (0 to 100 ms).
     {
@@ -9177,7 +9176,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
             AuroraRequestConfigSave();
             settings = AuroraPrefireGetSettings();
         }
-        triggerY += wallDelayRowH + 16.f;
+        triggerY += wallDelayRowH + tGap;
     }
 
     // 4. Pump out after kill.
@@ -9203,7 +9202,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
             ImGui::GetColorU32(ImVec4(0.95f, 0.58f, 0.44f, 0.92f)),
             "Set the Shotgun slot in Keybinds.");
     }
-    triggerY += pumpRowH + 16.f;
+    triggerY += pumpRowH + tGap;
 
     // 5. Pump delay row: 16 px above and 16 px below.
     if (settings.pressPumpAtEnd)
@@ -9219,7 +9218,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
             AuroraRequestConfigSave();
             settings = AuroraPrefireGetSettings();
         }
-        triggerY += pumpDelayRowH + 16.f;
+        triggerY += pumpDelayRowH + tGap;
     }
 
     // 6. Require miss threshold.
@@ -9236,7 +9235,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         AuroraRequestConfigSave();
         settings = AuroraPrefireGetSettings();
     }
-    triggerY += missToggleH + 16.f;
+    triggerY += missToggleH + tGap;
 
     // 7. Miss frames.
     float missFrames = static_cast<float>(settings.missFrames);
@@ -9252,7 +9251,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         AuroraRequestConfigSave();
         settings = AuroraPrefireGetSettings();
     }
-    triggerY += missFramesH + 16.f;
+    triggerY += missFramesH + tGap;
 
     // 8. Toggle behavior (single inline row).
     if (showToggleBehavior)
@@ -9309,7 +9308,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
                 ImGui::PopID();
             }
         }
-        triggerY += toggleBehaviorH + 16.f;
+        triggerY += toggleBehaviorH + tGap;
     }
 
     // 9. Trigger delay (last row, 20 px above the card bottom).
@@ -9334,7 +9333,7 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
 
 void AuroraDrawPrefirePage(ImDrawList* draw, const ImRect& content)
 {
-    constexpr float kSoundBarSpace = 58.f;
+    constexpr float kSoundBarSpace = 55.f;
     ImRect body = content;
     body.Max.y = ImMax(body.Min.y + 140.f, body.Max.y - kSoundBarSpace);
     AuroraDrawPrefirePageBody(draw, body);
@@ -9862,6 +9861,7 @@ void AuroraCaptureResetOverlays()
     g_dragBindMenu = -1;
     g_wallBindMenu = -1;
     g_soundPopupOpen = false;
+    AuroraCloseFeatureSoundChooser();
     for (PickerState& picker : g_pickers)
         picker.open = false;
 }
@@ -9958,6 +9958,9 @@ bool AuroraCaptureOpenPopup(int popup)
         g_crosshairColorSlot = ImClamp(aurora_crosshair_active_slot, 0, kAuroraCrosshairSlotCount - 1);
         g_crosshairColorTarget = 0;
         g_crosshairColorAnchor = ImVec2(ImMax(16.f, ImGui::GetIO().DisplaySize.x - 260.f), 300.f);
+        return true;
+    case AuroraCapturePopupPrefireSoundChooser:
+        AuroraOpenFeatureSoundChooser(AuroraSoundFeaturePrefire, 0);
         return true;
     case AuroraCapturePopupWallAnalyzerOpen:
         AuroraPrefireWallCaptureState(1);

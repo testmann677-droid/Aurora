@@ -111,27 +111,46 @@ namespace
     }
 
     void PreviewFeatureSound(int feature, bool on)
+{
+    const AuroraFeatureSoundSettings settings = AuroraAudioGetFeatureSound(feature);
+    if (settings.useBeep)
     {
-        const AuroraFeatureSoundSettings settings = AuroraAudioGetFeatureSound(feature);
-        if (settings.useBeep)
-        {
-            AuroraAudioPlayBeep(on);
-            return;
-        }
-        const int soundCount = static_cast<int>(AuroraSoundNames().size());
-        int index = settings.soundIndex;
-        if (index < 0 || index >= soundCount)
-            index = soundCount > 0 ? 0 : -1;
-        const float semitones = settings.pitchVariation
-            ? static_cast<float>(on ? settings.pitchSemitones : -settings.pitchSemitones) : 0.f;
-        const float pitch = std::pow(2.f, semitones / 12.f);
-        if (index >= 0)
-            AuroraAudioPlayPitched(index, std::max(0.05f, aurora_sound_volume), pitch);
-        else
-            AuroraAudioPlayBeep(on);
+        AuroraAudioPlayBeep(on);
+        return;
     }
+    const std::vector<std::string>& names = AuroraSoundNames();
+    int index = on ? settings.onSoundIndex : settings.offSoundIndex;
+    if (index < 0 && settings.onSoundIndex < 0 && settings.offSoundIndex < 0)
+        index = settings.soundIndex; // old configs kept one shared cue
+    if (index < 0 || index >= static_cast<int>(names.size()))
+    {
+        index = AuroraAudioSoundIndex("Select 1");
+        if (index < 0 && !names.empty())
+            index = 0;
+    }
+    const float semitones = static_cast<float>(on ? kAuroraOnSemitones : kAuroraOffSemitones);
+    const float pitch = std::pow(2.f, semitones / 12.f);
+    if (index >= 0)
+        AuroraAudioPlayPitched(index, std::max(0.05f, aurora_sound_volume), pitch);
+    else
+        AuroraAudioPlayBeep(on);
+}
 
-    struct TransitionBadgeLayout
+int g_featureSoundChooserFeature = -1;
+int g_featureSoundChooserSlot = 0;
+
+std::string FeatureSoundName(int index)
+{
+    const std::vector<std::string>& names = AuroraSoundNames();
+    if (index >= 0 && index < static_cast<int>(names.size()))
+        return names[static_cast<size_t>(index)];
+    const int fallback = AuroraAudioSoundIndex("Select 1");
+    if (fallback >= 0 && fallback < static_cast<int>(names.size()))
+        return names[static_cast<size_t>(fallback)];
+    return names.empty() ? std::string("Select 1") : names[0];
+}
+
+struct TransitionBadgeLayout
 {
     ImRect delay;
     ImRect branch;
@@ -235,6 +254,22 @@ void DrawTransitionPopup(int feature, int transition)
     }
 }
 
+void AuroraOpenFeatureSoundChooser(int feature, int slot)
+{
+    g_featureSoundChooserFeature = std::clamp(feature, 0, static_cast<int>(AuroraSoundFeatureCount) - 1);
+    g_featureSoundChooserSlot = slot == 1 ? 1 : 0;
+}
+
+void AuroraCloseFeatureSoundChooser()
+{
+    g_featureSoundChooserFeature = -1;
+}
+
+bool AuroraFeatureSoundChooserIsOpen()
+{
+    return g_featureSoundChooserFeature >= 0;
+}
+
 void AuroraDrawFeatureSoundBar(ImDrawList* draw, const ImRect& rect, int feature)
 {
     if (rect.GetWidth() < 220.f || rect.GetHeight() < 28.f)
@@ -245,38 +280,39 @@ void AuroraDrawFeatureSoundBar(ImDrawList* draw, const ImRect& rect, int feature
     draw->AddRect(rect.Min, rect.Max, SeqTextU32(0.08f), aurora_radius_card, 0, 1.f);
 
     AuroraFeatureSoundSettings settings = AuroraAudioGetFeatureSound(feature);
+    const bool isPrefire = feature == AuroraSoundFeaturePrefire;
     const float rowCenter = rect.GetCenter().y;
     const float height = std::min(36.f, rect.GetHeight() - 8.f);
     const float top = rowCenter - height * 0.5f;
-    const float inset = 16.f;
+    const float inset = 14.f;
 
+    // Round 21: the tab name stays as a prefix label on every size.
     const char* title = AuroraSequenceFeatureName(feature);
     ImFont* labelFont = SeqFont(small_font);
-    const bool narrowBar = rect.GetWidth() < 700.f;
-    const ImVec2 titleExtent = narrowBar ? ImVec2(0.f, 0.f)
-        : labelFont->CalcTextSizeA(aurora_font_caption, FLT_MAX, 0.f, title);
-    if (!narrowBar)
-        draw->AddText(labelFont, aurora_font_caption,
-            ImVec2(rect.Min.x + inset, rowCenter - titleExtent.y * 0.5f), SeqTextU32(0.88f), title);
+    const ImVec2 titleExtent = labelFont->CalcTextSizeA(aurora_font_caption, FLT_MAX, 0.f, title);
 
-    // Three groups: sound switches, pitch stepper, previews. Groups are
-    // separated by 20 px gaps with a 1 px divider so nothing runs together.
-    const float baseW[] = { 54.f, 54.f, 62.f, 30.f, 56.f, 30.f, 94.f, 94.f };
-    const char* pitchLabel = "Pitch";
-    const float pitchLabelW = SeqTextWidth(labelFont, aurora_font_caption, pitchLabel);
+    // Groups: [On Off Beep] | [On sound picker, Off sound picker] | [Preview On, Preview Off].
+    // Pitch is fixed per action now, so there is no pitch control.
+    const float onW = 46.f, offW = 46.f, beepW = 56.f;
+    const float pickerW = 128.f, previewW = 90.f;
     const float innerGap = 8.f;
-    const float groupGap = 20.f;
+    const float groupGap = 14.f;
     const float dividerW = 1.f;
-    const float group1 = baseW[0] + baseW[1] + baseW[2] + innerGap * 2.f;
-    const float group2 = pitchLabelW + innerGap + baseW[3] + baseW[4] + baseW[5] + innerGap * 3.f;
-    const float group3 = baseW[6] + baseW[7] + innerGap;
-    const float baseTotal = group1 + group2 + group3 + (groupGap * 2.f + dividerW) * 2.f;
-    const float available = rect.GetWidth() - inset * 2.f - titleExtent.x - 16.f;
-    const float compact = std::min(1.f, std::max(0.55f, available / baseTotal));
+    const float titledW = titleExtent.x + 10.f;
+    const float group1 = onW + offW + beepW + innerGap * 2.f;
+    const float groupPickers = pickerW + pickerW + innerGap;
+    const float groupPreviews = previewW + previewW + innerGap;
+    const float sep = groupGap * 2.f + dividerW;
+    const float baseTotal = isPrefire
+        ? titledW + group1 + sep + groupPickers + sep + groupPreviews
+        : titledW + group1 + sep + groupPreviews;
+    const float compact = std::min(1.f, std::max(0.62f, (rect.GetWidth() - inset * 2.f) / baseTotal));
     const float total = baseTotal * compact;
-    float x = rect.GetCenter().x - total * 0.5f;
-    x = std::max(x, rect.Min.x + inset + titleExtent.x + 16.f);
-    x = std::min(x, rect.Max.x - inset - total);
+    float x = rect.Min.x + ImMax(inset, (rect.GetWidth() - total) * 0.5f);
+
+    draw->AddText(labelFont, aurora_font_caption,
+        ImVec2(x, rowCenter - titleExtent.y * 0.5f), SeqTextU32(0.88f), title);
+    x += titledW * compact;
 
     const float gap = innerGap * compact;
     const float gGap = groupGap * compact;
@@ -287,27 +323,65 @@ void AuroraDrawFeatureSoundBar(ImDrawList* draw, const ImRect& rect, int feature
         draw->AddRectFilled(ImVec2(x, rowCenter - 11.f), ImVec2(x + divW, rowCenter + 11.f), SeqTextU32(0.14f));
         x += divW + gGap;
     };
-    auto button = [&](const char* label, float baseWidth, bool active) -> bool
+    auto pill = [&](const char* label, float baseWidth, bool active) -> bool
     {
         const ImRect box(ImVec2(x, top), ImVec2(x + baseWidth * compact, top + height));
         const bool clicked = DrawPillButton(draw, label, box, label, active);
         x = box.Max.x + gap;
         return clicked;
     };
+    auto chooserButton = [&](const char* id, const char* prefix, const std::string& soundName, bool active, int slot) -> bool
+    {
+        const float w = pickerW * compact;
+        const ImRect box(ImVec2(x, top), ImVec2(x + w, top + height));
+        ImGui::PushID(id);
+        ImGui::SetCursorScreenPos(box.Min);
+        const bool clicked = ImGui::InvisibleButton("##chooser", box.GetSize());
+        const bool hovered = ImGui::IsItemHovered();
+        if (hovered)
+            ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+        ImGui::PopID();
+        ImVec4 fill = AuroraControlTone(active ? 0.54f : 0.40f).Value;
+        if (hovered)
+            fill = ImLerp(fill, ImVec4(1.f, 1.f, 1.f, fill.w), 0.06f);
+        if (active)
+            fill = ImLerp(fill, AuroraAccentTone(), 0.16f);
+        draw->AddRectFilled(box.Min, box.Max, ImGui::GetColorU32(fill), aurora_radius_control);
+        draw->AddRect(box.Min, box.Max,
+            active ? SeqAccentU32(0.46f) : ImGui::GetColorU32(SeqTextColor(hovered ? 0.18f : 0.10f)),
+            aurora_radius_control, 0, 1.f);
+        const std::string text = std::string(prefix) + soundName;
+        const float caretW = 10.f;
+        const std::string fitted = FitText(labelFont, 14.f, text, w - caretW - 18.f);
+        const float fontSize = 14.f;
+        const float textW = SeqTextWidth(labelFont, fontSize, fitted.c_str());
+        const float textH = labelFont->CalcTextSizeA(fontSize, FLT_MAX, 0.f, fitted.c_str()).y;
+        const float textX = box.GetCenter().x - (textW + caretW) * 0.5f;
+        draw->AddText(labelFont, fontSize,
+            ImVec2(textX, box.GetCenter().y - textH * 0.5f),
+            ImGui::GetColorU32(SeqTextColor(active ? 0.96f : 0.86f)), fitted.c_str());
+        const float caretX = textX + textW + 5.f;
+        const float caretY = box.GetCenter().y - 1.5f;
+        const ImU32 caretTone = SeqTextU32(active ? 0.90f : 0.72f);
+        draw->AddLine(ImVec2(caretX, caretY), ImVec2(caretX + 4.f, caretY + 4.f), caretTone, 1.4f);
+        draw->AddLine(ImVec2(caretX + 4.f, caretY + 4.f), ImVec2(caretX + 8.f, caretY), caretTone, 1.4f);
+        x = box.Max.x + gap;
+        return clicked;
+    };
 
-    if (button("On", baseW[0], settings.onEnabled))
+    if (pill("On", onW, settings.onEnabled))
     {
         settings.onEnabled = !settings.onEnabled;
         AuroraAudioSetFeatureSound(feature, settings);
         AuroraRequestConfigSave();
     }
-    if (button("Off", baseW[1], settings.offEnabled))
+    if (pill("Off", offW, settings.offEnabled))
     {
         settings.offEnabled = !settings.offEnabled;
         AuroraAudioSetFeatureSound(feature, settings);
         AuroraRequestConfigSave();
     }
-    if (button("Beep", baseW[2], settings.useBeep))
+    if (pill("Beep", beepW, settings.useBeep))
     {
         settings.useBeep = !settings.useBeep;
         AuroraAudioSetFeatureSound(feature, settings);
@@ -315,34 +389,19 @@ void AuroraDrawFeatureSoundBar(ImDrawList* draw, const ImRect& rect, int feature
     }
     x -= gap;
 
-    divider();
-
-    draw->AddText(labelFont, aurora_font_caption,
-        ImVec2(x, rowCenter - titleExtent.y * 0.5f), SeqTextU32(0.86f), pitchLabel);
-    x += pitchLabelW + gap;
-    const ImRect minusBox(ImVec2(x, top), ImVec2(x + baseW[3] * compact, top + height));
-    if (DrawPillButton(draw, "##pitchDown", minusBox, "-", false))
+    if (isPrefire)
     {
-        settings.pitchSemitones = std::max(1, settings.pitchSemitones - 1);
-        AuroraAudioSetFeatureSound(feature, settings);
-        AuroraRequestConfigSave();
+        divider();
+        const std::string onName = FeatureSoundName(settings.onSoundIndex);
+        const std::string offName = FeatureSoundName(settings.offSoundIndex);
+        if (chooserButton("##onSoundChooser", "On: ", onName,
+                g_featureSoundChooserFeature == feature && g_featureSoundChooserSlot == 0, 0))
+            AuroraOpenFeatureSoundChooser(feature, 0);
+        if (chooserButton("##offSoundChooser", "Off: ", offName,
+                g_featureSoundChooserFeature == feature && g_featureSoundChooserSlot == 1, 1))
+            AuroraOpenFeatureSoundChooser(feature, 1);
+        x -= gap;
     }
-    x = minusBox.Max.x + gap;
-    char pitchText[24] = {};
-    std::snprintf(pitchText, sizeof(pitchText), "%d st", settings.pitchSemitones);
-    const ImRect pitchBox(ImVec2(x, top), ImVec2(x + baseW[4] * compact, top + height));
-    draw->AddRectFilled(pitchBox.Min, pitchBox.Max, SeqControlU32(0.34f), aurora_radius_control);
-    draw->AddRect(pitchBox.Min, pitchBox.Max, SeqTextU32(0.10f), aurora_radius_control, 0, 1.f);
-    CenterText(draw, SeqFont(small_font), 14.f, pitchBox, SeqTextU32(0.90f), pitchText);
-    x = pitchBox.Max.x + gap;
-    const ImRect plusBox(ImVec2(x, top), ImVec2(x + baseW[5] * compact, top + height));
-    if (DrawPillButton(draw, "##pitchUp", plusBox, "+", false))
-    {
-        settings.pitchSemitones = std::min(12, settings.pitchSemitones + 1);
-        AuroraAudioSetFeatureSound(feature, settings);
-        AuroraRequestConfigSave();
-    }
-    x = plusBox.Max.x;
 
     divider();
 
@@ -352,7 +411,7 @@ void AuroraDrawFeatureSoundBar(ImDrawList* draw, const ImRect& rect, int feature
     const double now = ImGui::GetTime();
     const bool playing = now < g_previewUntil[feature];
     const int playingWhich = playing ? g_previewWhich[feature] : 0;
-    const ImRect previewOn(ImVec2(x, top), ImVec2(x + baseW[6] * compact, top + height));
+    const ImRect previewOn(ImVec2(x, top), ImVec2(x + previewW * compact, top + height));
     if (DrawPillButton(draw, "##previewOn", previewOn, playingWhich == 1 ? "Playing" : "Preview On", playingWhich == 1))
     {
         PreviewFeatureSound(feature, true);
@@ -360,13 +419,129 @@ void AuroraDrawFeatureSoundBar(ImDrawList* draw, const ImRect& rect, int feature
         g_previewWhich[feature] = 1;
     }
     x = previewOn.Max.x + gap;
-    const ImRect previewOff(ImVec2(x, top), ImVec2(x + baseW[7] * compact, top + height));
+    const ImRect previewOff(ImVec2(x, top), ImVec2(x + previewW * compact, top + height));
     if (DrawPillButton(draw, "##previewOff", previewOff, playingWhich == 2 ? "Playing" : "Preview Off", playingWhich == 2))
     {
         PreviewFeatureSound(feature, false);
         g_previewUntil[feature] = now + 0.85;
         g_previewWhich[feature] = 2;
     }
+
+    // Round 21: sound chooser dialog for the Prefire On / Off cues.
+    if (g_featureSoundChooserFeature != feature)
+        return;
+    const std::vector<std::string>& names = AuroraSoundNames();
+    if (names.empty())
+        return;
+    AuroraDrawPopupBackdrop();
+    const int slot = g_featureSoundChooserSlot;
+    const float dlgW = 468.f;
+    const int rows = (static_cast<int>(names.size()) + 1) / 2;
+    const float rowH = 34.f;
+    const float rowStep = 40.f;
+    const float dlgH = 62.f + rows * rowStep + 12.f;
+    ImGuiViewport* viewport = ImGui::GetMainViewport();
+    const ImVec2 dpos(viewport->Pos.x + (viewport->Size.x - dlgW) * 0.5f,
+        viewport->Pos.y + (viewport->Size.y - dlgH) * 0.5f - 18.f);
+    ImGui::SetNextWindowPos(dpos, ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(dlgW, dlgH));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.f, 0.f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, aurora_radius_card);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.f);
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.f, 0.f, 0.f, 0.f));
+    const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize
+        | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar
+        | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoFocusOnAppearing;
+    bool closedByEsc = false;
+    ImGui::PushID("##AuroraFeatureSoundChooser");
+    if (ImGui::Begin("AuroraFeatureSoundChooser", nullptr, flags))
+    {
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        const ImVec2 wp = ImGui::GetWindowPos();
+        const ImVec2 ws = ImGui::GetWindowSize();
+        dl->AddRectFilled(wp, wp + ws, ImGui::GetColorU32(AuroraSurface(1.f)), 16.f);
+        dl->AddRect(wp + ImVec2(0.5f, 0.5f), wp + ws - ImVec2(0.5f, 0.5f), AuroraAccentColorU32(0.26f), 16.f, 0, 1.f);
+        dl->AddRectFilled(wp + ImVec2(20.f, 22.f), wp + ImVec2(24.f, 42.f), AuroraAccentColorU32(0.84f), 2.f);
+        dl->AddText(SeqFont(aurora_semibold_font), 20.f, wp + ImVec2(34.f, 21.f),
+            SeqTextU32(0.97f), slot == 0 ? "On sound" : "Off sound");
+        dl->AddText(SeqFont(aurora_tiny_font), aurora_font_caption, wp + ImVec2(34.f, 48.f),
+            SeqTextU32(0.62f), slot == 0 ? "Plays higher when Prefire turns on." : "Plays lower when Prefire turns off.");
+        // Close button (X) in the title row.
+        const ImRect closeRect(ImVec2(wp.x + ws.x - 46.f, wp.y + 14.f), ImVec2(wp.x + ws.x - 14.f, wp.y + 46.f));
+        ImGui::SetCursorScreenPos(closeRect.Min);
+        ImGui::InvisibleButton("##closeChooser", closeRect.GetSize());
+        const bool closeHovered = ImGui::IsItemHovered();
+        if (closeHovered)
+            ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+        if (ImGui::IsItemClicked())
+            closedByEsc = true;
+        dl->AddRectFilled(closeRect.Min, closeRect.Max,
+            ImGui::GetColorU32(AuroraControlTone(closeHovered ? 0.46f : 0.26f).Value), 8.f);
+        const ImVec2 cc = closeRect.GetCenter();
+        dl->AddLine(cc - ImVec2(4.f, 4.f), cc + ImVec2(4.f, 4.f), SeqTextU32(closeHovered ? 0.94f : 0.74f), 1.4f);
+        dl->AddLine(cc + ImVec2(-4.f, 4.f), cc + ImVec2(4.f, -4.f), SeqTextU32(closeHovered ? 0.94f : 0.74f), 1.4f);
+
+        const int current = slot == 0 ? settings.onSoundIndex : settings.offSoundIndex;
+        int selected = current;
+        if (selected < 0 || selected >= static_cast<int>(names.size()))
+            selected = AuroraAudioSoundIndex("Select 1");
+        const float colW = 204.f;
+        const float colGap = 12.f;
+        const float startX = wp.x + (ws.x - (colW * 2.f + colGap)) * 0.5f;
+        const float startY = wp.y + 62.f;
+        for (int i = 0; i < static_cast<int>(names.size()); ++i)
+        {
+            const int col = i % 2;
+            const int row = i / 2;
+            const ImRect box(ImVec2(startX + col * (colW + colGap), startY + row * rowStep),
+                ImVec2(startX + col * (colW + colGap) + colW, startY + row * rowStep + rowH));
+            ImGui::PushID(i);
+            ImGui::SetCursorScreenPos(box.Min);
+            ImGui::InvisibleButton("##sound", box.GetSize());
+            const bool hovered = ImGui::IsItemHovered();
+            const bool isSelected = i == selected;
+            if (hovered)
+                ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+            ImVec4 fill = AuroraControlTone(isSelected ? 0.54f : 0.30f + (hovered ? 0.12f : 0.f)).Value;
+            if (isSelected)
+                fill = ImLerp(fill, AuroraAccentTone(), 0.14f);
+            dl->AddRectFilled(box.Min, box.Max, ImGui::GetColorU32(fill), 8.f);
+            dl->AddRect(box.Min, box.Max,
+                isSelected ? AuroraAccentColorU32(0.42f) : AuroraToneU32(0.09f + (hovered ? 0.08f : 0.f)), 8.f, 0, 1.f);
+            const std::string label = FitText(SeqFont(small_font), 14.f, names[static_cast<size_t>(i)], colW - 22.f);
+            const float lw = SeqTextWidth(SeqFont(small_font), 14.f, label.c_str());
+            dl->AddText(SeqFont(small_font), 14.f,
+                ImVec2(box.GetCenter().x - lw * 0.5f, box.GetCenter().y - 8.f),
+                SeqTextU32(isSelected ? 0.98f : 0.88f), label.c_str());
+            if (isSelected)
+            {
+                const ImVec2 dot(box.Max.x - 14.f, box.GetCenter().y);
+                dl->AddCircleFilled(dot, 3.2f, AuroraAccentColorU32(0.90f), 12);
+            }
+            if (ImGui::IsItemClicked())
+            {
+                if (slot == 0)
+                    settings.onSoundIndex = i;
+                else
+                    settings.offSoundIndex = i;
+                settings.soundIndex = settings.onSoundIndex;
+                AuroraAudioSetFeatureSound(feature, settings);
+                AuroraRequestConfigSave();
+                const float semitones = static_cast<float>(slot == 0 ? kAuroraOnSemitones : kAuroraOffSemitones);
+                AuroraAudioPlayPitched(i, std::max(0.05f, aurora_sound_volume), std::pow(2.f, semitones / 12.f));
+                closedByEsc = true;
+            }
+            ImGui::PopID();
+        }
+    }
+    ImGui::End();
+    ImGui::PopID();
+    ImGui::PopStyleColor();
+    ImGui::PopStyleVar(3);
+    if (ImGui::IsKeyPressed(ImGuiKey_Escape, false))
+        closedByEsc = true;
+    if (closedByEsc)
+        AuroraCloseFeatureSoundChooser();
 }
 
 void AuroraDrawSequenceTransition(ImDrawList* draw, int feature, int transition,

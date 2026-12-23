@@ -2594,8 +2594,15 @@ static void AuroraParseConfigStream(std::istream& file)
             settings.offEnabled = off != 0;
             settings.soundIndex = ImClamp(index, -1, 100000);
             settings.pitchVariation = pitchVariation != 0;
-            settings.pitchSemitones = ImClamp(semitones, 1, 12);
+            settings.pitchSemitones = ImClamp(semitones, 0, 12);
             settings.useBeep = beep != 0;
+            // Round 21: optional On and Off sound indices (new fields at line end).
+            int onIndex = -1, offIndex = -1;
+            if (file >> onIndex >> offIndex)
+            {
+                settings.onSoundIndex = ImClamp(onIndex, -1, 100000);
+                settings.offSoundIndex = ImClamp(offIndex, -1, 100000);
+            }
             AuroraAudioSetFeatureSound(feature, settings);
         }
         else if (key == "sequence")
@@ -2932,7 +2939,7 @@ static std::string AuroraSerializeConfig()
         const AuroraFeatureSoundSettings settings = AuroraAudioGetFeatureSound(feature);
         out << "soundFeature " << feature << ' ' << (settings.onEnabled ? 1 : 0) << ' ' << (settings.offEnabled ? 1 : 0)
             << ' ' << settings.soundIndex << ' ' << (settings.pitchVariation ? 1 : 0) << ' ' << settings.pitchSemitones
-            << ' ' << (settings.useBeep ? 1 : 0) << '\n';
+            << ' ' << (settings.useBeep ? 1 : 0) << ' ' << settings.onSoundIndex << ' ' << settings.offSoundIndex << '\n';
     }
     out << AuroraSequenceConfigText();
     out << "keybinds";
@@ -3566,6 +3573,7 @@ static const AuroraCaptureScene kCaptureScenes[] = {
     { L"36-wall-analyzer-hit.png", AuroraTabPrefire, -1, 0, AuroraCapturePopupWallAnalyzerHit },
     { L"37-wall-analyzer-done.png", AuroraTabPrefire, -1, 0, AuroraCapturePopupWallAnalyzerDone },
     { L"38-sound-playing.png", AuroraTabPrefire, -1, 0, AuroraCapturePopupSoundPlaying },
+    { L"39-prefire-sound-chooser.png", AuroraTabPrefire, -1, 0, AuroraCapturePopupPrefireSoundChooser },
 };
 static constexpr int kCaptureSceneCount = IM_ARRAYSIZE(kCaptureScenes);
 
@@ -4696,15 +4704,20 @@ static int AuroraRunSelfTests()
             edited.pitchVariation = true;
             edited.pitchSemitones = 5;
             edited.useBeep = true;
+            edited.onSoundIndex = hasSelect ? 2 : 3;
+            edited.offSoundIndex = hasSelect ? 5 : 6;
             AuroraAudioSetFeatureSound(AuroraSoundFeaturePickup, edited);
             const AuroraFeatureSoundSettings stored = AuroraAudioGetFeatureSound(AuroraSoundFeaturePickup);
-            SelfCheck(defaults.onEnabled && defaults.offEnabled && defaults.soundIndex == -1 && !defaults.useBeep,
+            SelfCheck(defaults.onEnabled && defaults.offEnabled && defaults.soundIndex == -1 && !defaults.useBeep
+                    && defaults.onSoundIndex == -1 && defaults.offSoundIndex == -1,
                 "feature sounds default to on/off cues with the default sample");
-            SelfCheck(stored.pitchSemitones == 5 && !stored.offEnabled && stored.useBeep && stored.soundIndex == edited.soundIndex,
+            SelfCheck(stored.pitchSemitones == 5 && !stored.offEnabled && stored.useBeep && stored.soundIndex == edited.soundIndex
+                    && stored.onSoundIndex == edited.onSoundIndex && stored.offSoundIndex == edited.offSoundIndex,
                 "feature sound settings roundtrip through the setter");
             const std::string serialized = AuroraSerializeConfig();
             SelfCheck(serialized.rfind("version 13\n", 0) == 0, "config serializes as version 13");
-            const std::string expected = "soundFeature 3 1 0 " + std::to_string(edited.soundIndex) + " 1 5 1";
+            const std::string expected = "soundFeature 3 1 0 " + std::to_string(edited.soundIndex)
+                + " 1 5 1 " + std::to_string(edited.onSoundIndex) + " " + std::to_string(edited.offSoundIndex);
             SelfCheck(serialized.find(expected) != std::string::npos, "config saves per-feature sound settings", expected);
             std::istringstream featureStream("version 11\nsoundFeature 4 0 1 1 1 7 0\n");
             AuroraParseConfigStream(featureStream);
@@ -4938,6 +4951,8 @@ static int AuroraRunSelfTests()
         pickupSound.onEnabled = false;
         pickupSound.offEnabled = true;
         pickupSound.soundIndex = 1;
+        pickupSound.onSoundIndex = 2;
+        pickupSound.offSoundIndex = 4;
         pickupSound.pitchVariation = false;
         pickupSound.pitchSemitones = 9;
         pickupSound.useBeep = true;
@@ -5020,6 +5035,7 @@ static int AuroraRunSelfTests()
         SelfCheck(aurora_hover_sounds_enabled && aurora_hover_sound_index == 1
                 && std::fabs(aurora_sound_volume - 0.35f) < 0.01f
                 && !reloadedSound.onEnabled && reloadedSound.offEnabled && reloadedSound.soundIndex == 1
+                && reloadedSound.onSoundIndex == 2 && reloadedSound.offSoundIndex == 4
                 && !reloadedSound.pitchVariation && reloadedSound.pitchSemitones == 9 && reloadedSound.useBeep,
             "autosave: sound toggles survive close and reopen");
         SelfCheck(aurora_hotkey_vk == VK_F6 && aurora_hotkey_mods == MOD_CONTROL
@@ -5213,13 +5229,13 @@ static int AuroraRunSelfTests()
             changed.onEnabled = !before.onEnabled;
             changed.offEnabled = !before.offEnabled;
             changed.useBeep = !before.useBeep;
-            changed.pitchVariation = !before.pitchVariation;
-            changed.pitchSemitones = before.pitchSemitones >= 12 ? 2 : before.pitchSemitones + 1;
+            changed.onSoundIndex = before.onSoundIndex == 1 ? 4 : 1;
+            changed.offSoundIndex = before.offSoundIndex == 5 ? 7 : 5;
             AuroraAudioSetFeatureSound(feature, changed);
             const AuroraFeatureSoundSettings readBack = AuroraAudioGetFeatureSound(feature);
             if (readBack.onEnabled != changed.onEnabled || readBack.offEnabled != changed.offEnabled
-                || readBack.useBeep != changed.useBeep || readBack.pitchVariation != changed.pitchVariation
-                || readBack.pitchSemitones != changed.pitchSemitones)
+                || readBack.useBeep != changed.useBeep || readBack.onSoundIndex != changed.onSoundIndex
+                || readBack.offSoundIndex != changed.offSoundIndex)
                 controlsOk = false;
             AuroraAudioSetFeatureSound(feature, before);
         }
@@ -5231,6 +5247,8 @@ static int AuroraRunSelfTests()
         pickup.onEnabled = false;
         pickup.offEnabled = true;
         pickup.useBeep = true;
+        pickup.onSoundIndex = 3;
+        pickup.offSoundIndex = 6;
         pickup.pitchSemitones = 5;
         pickup.pitchVariation = true;
         AuroraAudioSetFeatureSound(AuroraSoundFeaturePickup, pickup);
@@ -5249,6 +5267,16 @@ static int AuroraRunSelfTests()
             "phase10 per-tab sound settings serialize for every feature");
         SelfCheck(!parsed.onEnabled && parsed.offEnabled && parsed.useBeep && parsed.pitchSemitones == 5,
             "phase10 per-tab sound settings load from config");
+        // Round 21: separate On and Off sounds survive save and load per profile.
+        const std::string savedLine = "soundFeature 6 1 1 -1 0 3 0 5 8";
+        SelfCheck(soundConfig.find(savedLine) != std::string::npos,
+            "round21: per-feature On and Off sound choices serialize");
+        std::istringstream round21Stream("version 13\n" + savedLine + "\n");
+        AuroraParseConfigStream(round21Stream);
+        const AuroraFeatureSoundSettings prefireSounds = AuroraAudioGetFeatureSound(AuroraSoundFeaturePrefire);
+        SelfCheck(prefireSounds.onSoundIndex == 5 && prefireSounds.offSoundIndex == 8,
+            "round21: per-feature On and Off sound choices load");
+        AuroraAudioSetFeatureSound(AuroraSoundFeaturePrefire, AuroraFeatureSoundSettings());
         AuroraAudioSetFeatureSound(AuroraSoundFeaturePickup, savedPickup);
     }
 

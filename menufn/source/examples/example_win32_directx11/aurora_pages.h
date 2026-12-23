@@ -200,6 +200,7 @@ enum AuroraCapturePopup : int
     AuroraCapturePopupWallAnalyzerHit,
     AuroraCapturePopupWallAnalyzerDone,
     AuroraCapturePopupSoundPlaying,
+    AuroraCapturePopupPrefireSoundChooser,
 };
 void AuroraCaptureResetOverlays();
 bool AuroraCaptureOpenPopup(int popup);
