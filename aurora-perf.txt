@@ -1,12 +1,12 @@
 Aurora performance probe summary
 state,cpu_percent,ram_mb,private_mb,frames_rendered,presents,loop_wakeups,hidden_loop_wakeups,audio_device_open,gpu_engine_percent,seconds
-idle_hidden,0.000,47.66,30.31,0,0,11,11,0,0,5.02
-idle_menu_open,87.893,92.57,73.20,253,253,254,254,0,11.494,5.03
-armed_drag_edit,0.000,40.57,23.20,0,0,11,11,0,0,5.02
-armed_rapid_edit,0.000,40.62,23.30,0,0,11,11,0,0,5.03
-armed_rapid_reset,0.000,40.65,23.49,0,0,11,11,0,0,5.05
-armed_pickup,0.000,40.77,23.61,0,0,11,11,0,0,5.05
-armed_auto_build,0.000,45.04,27.62,0,0,11,11,0,0,5.05
-armed_wall_retake,0.000,45.25,27.88,0,0,11,11,0,0,5.03
-armed_prefire,0.000,56.09,38.71,0,0,11,11,0,0,5.03
-armed_crosshair,0.000,40.68,23.42,0,0,11,11,0,0,5.03
+idle_hidden,0.000,40.85,23.85,0,0,11,11,0,0,5.06
+idle_menu_open,172.188,93.00,74.45,312,312,313,313,0,23.783,5.00
+armed_drag_edit,0.000,43.33,25.94,0,0,11,11,0,0,5.03
+armed_rapid_edit,0.000,56.39,39.06,0,0,11,11,0,0,5.03
+armed_rapid_reset,0.000,49.81,32.39,0,0,11,11,0,0,5.06
+armed_pickup,0.000,40.71,23.87,0,0,11,11,0,0,5.05
+armed_auto_build,0.000,40.83,23.71,0,0,11,11,0,0,5.06
+armed_wall_retake,0.000,40.71,23.36,0,0,11,11,0,0,5.06
+armed_prefire,0.000,40.59,23.50,0,0,11,11,0,0,5.06
+armed_crosshair,0.000,52.49,35.05,0,0,11,11,0,0,5.03
