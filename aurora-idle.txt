@@ -2,12 +2,12 @@ Aurora perf probe
 state idle_hidden
 mode hidden
 armed 0
-seconds 5.06
+seconds 5.03
 cpu_ms 0.00
 cpu_percent 0.000
-ram_mb 49.97
-working_set_mb 49.97
-private_mb 32.75
+ram_mb 40.43
+working_set_mb 40.43
+private_mb 23.80
 frames_rendered 0
 presents 0
 presents_while_hidden 0
