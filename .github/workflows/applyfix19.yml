@@ -1,0 +1,40 @@
+name: Apply round 19 source
+
+on:
+  push:
+    paths:
+      - '.github/workflows/applyfix19.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download and apply source archive
+        run: |
+          set -e
+          curl -sSL -o /tmp/srcfix19.tar.gz "https://tmpfiles.org/dl/1798034851.80d7611ddc3d8bc8/wfAS4lSzhRPm/srcfix19.tar.gz"
+          tar xzf /tmp/srcfix19.tar.gz -C .
+          ls -la menufn/source/examples/example_win32_directx11/aurora_icons.png
+      - name: Commit to main
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A menufn .github
+          git diff --cached --stat | tail -20
+          git commit -m "Round 19: embedded icon atlas and sounds, white text, tab icons"
+          pushed=0
+          for attempt in 1 2 3 4; do
+            git fetch origin main
+            if ! git rebase origin/main; then git rebase --abort || true; sleep 2; continue; fi
+            if git push origin HEAD:main; then pushed=1; break; fi
+            sleep 2
+          done
+          if [ "$pushed" -ne 1 ]; then exit 1; fi
