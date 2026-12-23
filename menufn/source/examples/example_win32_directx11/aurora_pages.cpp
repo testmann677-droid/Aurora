@@ -1789,28 +1789,30 @@ static void AuroraProfileNotify(const char* text)
 
 static bool AuroraProfileButton(const char* label, float width = 0.f, bool accent = false, bool enabled = true)
 {
-    if (!enabled)
-    {
-        const ImVec2 textSize = ImGui::CalcTextSize(label);
-        const ImVec2 size(width > 0.f ? width : textSize.x + 20.f, ImGui::GetFrameHeight());
-        const ImVec2 min = ImGui::GetCursorScreenPos();
-        ImGui::InvisibleButton(label, size);
-        ImDrawList* draw = ImGui::GetWindowDrawList();
-        draw->AddRectFilled(min, min + size, ImGui::GetColorU32(ImVec4(1.f, 1.f, 1.f, 0.06f)), 8.f);
-        draw->AddRect(min, min + size, AuroraToneU32(0.18f), 8.f, 0, 1.f);
-        draw->AddText(ImVec2(min.x + (size.x - textSize.x) * 0.5f, min.y + (size.y - textSize.y) * 0.5f),
-            AuroraToneU32(0.74f), label);
-        return false;
-    }
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.f);
-    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.f, 6.f));
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.f, 1.f, 1.f, accent ? 0.24f : 0.12f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(1.f, 1.f, 1.f, accent ? 0.32f : 0.18f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(1.f, 1.f, 1.f, accent ? 0.40f : 0.24f));
-    ImGui::PushStyleColor(ImGuiCol_Text, AuroraTone(0.90f));
-    const bool pressed = ImGui::Button(label, width > 0.f ? ImVec2(width, 0.f) : ImVec2(0.f, 0.f));
-    ImGui::PopStyleColor(4);
-    ImGui::PopStyleVar(2);
+    const ImVec2 textSize = ImGui::CalcTextSize(label);
+    const float w = width > 0.f ? width : textSize.x + 24.f;
+    const float h = ImGui::GetFrameHeight();
+    const ImVec2 min = ImGui::GetCursorScreenPos();
+    const ImVec2 size(w, h);
+    ImDrawList* draw = ImGui::GetWindowDrawList();
+    ImGui::PushID(label);
+    ImGui::SetCursorScreenPos(min);
+    ImGui::InvisibleButton(label, size);
+    const bool hovered = enabled && ImGui::IsItemHovered();
+    const bool held = enabled && ImGui::IsItemActive();
+    if (hovered)
+        ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+    const bool pressed = enabled && ImGui::IsItemClicked();
+    ImGui::PopID();
+    const float fillA = !enabled ? 0.05f
+        : held ? (accent ? 0.34f : 0.22f)
+        : hovered ? (accent ? 0.30f : 0.18f)
+        : (accent ? 0.24f : 0.12f);
+    draw->AddRectFilled(min, min + size, ImGui::GetColorU32(ImVec4(1.f, 1.f, 1.f, fillA)), 8.f);
+    const float borderA = !enabled ? 0.14f : accent ? 0.45f : 0.24f;
+    draw->AddRect(min, min + size, AuroraToneU32(borderA), 8.f, 0, 1.f);
+    draw->AddText(ImVec2(min.x + (w - textSize.x) * 0.5f, min.y + (h - textSize.y) * 0.5f),
+        AuroraToneU32(enabled ? 0.98f : 0.74f), label);
     return pressed;
 }
 
