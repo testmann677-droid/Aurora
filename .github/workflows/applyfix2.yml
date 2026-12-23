@@ -1,0 +1,25 @@
+name: Apply prefire fix
+on:
+  push:
+    paths:
+      - '.github/workflows/applyfix2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/srcfix2.tar.gz 'https://tmpfiles.org/dl/1798026310.2d8a5f420afde1f1/wfAD48iQG41V/srcfix2.tar.gz'
+          file /tmp/srcfix2.tar.gz
+          tar tzf /tmp/srcfix2.tar.gz
+          tar xzf /tmp/srcfix2.tar.gz -C .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add menufn/source/examples/example_win32_directx11/aurora_pages.cpp
+          git commit -m 'Round 17 Prefire compact overlay'
+          git push origin HEAD:main
