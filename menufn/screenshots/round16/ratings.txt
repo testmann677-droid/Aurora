@@ -1,0 +1,169 @@
+Aurora round 16 ratings (full 1280x760 shots and standalone proof)
+Scale: 0-10 for looks, cleanliness and polish per shot, then average.
+
+01-home.png: looks 8.5 | cleanliness 8.5 | polish 8.5 | average 8.50
+  good: Balanced card grid; live readouts clear
+  flaw: Home is sparse below cards
+  ideas: (1) Add recent-action strip; (2) Use faint section dividers; (3) Keep 8 px spacing grid
+02-drag-edit.png: looks 8.2 | cleanliness 8.3 | polish 8.2 | average 8.23
+  good: Mode, hotkeys and sequence visible together
+  flaw: Sequence card low and wide
+  ideas: (1) Tighten cycle row spacing; (2) Group hotkeys by action; (3) Keep card radius 14 px
+03-rapid-edit.png: looks 8.0 | cleanliness 8.0 | polish 8.0 | average 8.00
+  good: Rapid edit and reset split clearly
+  flaw: Large empty Sequence and Summary areas
+  ideas: (1) Reduce empty card height; (2) Show edit-key badges on summary; (3) Keep hover sound subtle
+04-edit-style.png: looks 8.0 | cleanliness 8.2 | polish 8.0 | average 8.07
+  good: Style cards readable
+  flaw: Sequence card nearly empty
+  ideas: (1) Compact style buttons 2x2; (2) Add one-line style hint; (3) Keep empty-state copy short
+05-pickup.png: looks 8.2 | cleanliness 8.2 | polish 8.1 | average 8.17
+  good: Trigger and timing split clean
+  flaw: Timing card empty right half
+  ideas: (1) Fill timing with last-run stats; (2) Align values to one edge; (3) Keep accent contrast high
+06-auto-build.png: looks 8.0 | cleanliness 8.2 | polish 8.0 | average 8.07
+  good: Output and sequence sections clear
+  flaw: Output card much unused height
+  ideas: (1) Move sequence under output; (2) Add slot preview chip; (3) Keep icon stroke weight even
+07-wall-retake.png: looks 8.0 | cleanliness 8.1 | polish 8.0 | average 8.03
+  good: Flow reads left to right
+  flaw: Sequence wide and cut in narrow
+  ideas: (1) Wrap sequence under 1000 px; (2) Shorten gap labels; (3) Keep 8 px spacing grid
+08-prefire.png: looks 8.5 | cleanliness 8.6 | polish 8.5 | average 8.53
+  good: Analyzer and trigger cards balanced
+  flaw: F1 chip and status compete
+  ideas: (1) Move F1 hint into status line; (2) Collapse Advanced when closed; (3) Keep card radius 14 px
+09-crosshairs.png: looks 8.6 | cleanliness 8.6 | polish 8.5 | average 8.57
+  good: Live preview panel strong
+  flaw: Right column dense at bottom
+  ideas: (1) Add scroll fade; (2) Consistent 8 px slider gaps; (3) Keep hover sound subtle
+10-keybinds.png: looks 8.2 | cleanliness 8.3 | polish 8.2 | average 8.23
+  good: Bindings list clean
+  flaw: Rows far right in cells
+  ideas: (1) Left-align unbind column; (2) Add bind search; (3) Keep empty-state copy short
+11-keybinds-hotkeys.png: looks 8.3 | cleanliness 8.4 | polish 8.3 | average 8.33
+  good: Keyboard map reads well
+  flaw: F-row and letters look alike
+  ideas: (1) Separate tint for F-row actions; (2) Tooltip on lit keys; (3) Keep accent contrast high
+12-settings-general.png: looks 8.4 | cleanliness 8.4 | polish 8.3 | average 8.37
+  good: Toggles and swatches tidy
+  flaw: Accent row near bottom edge
+  ideas: (1) Group Appearance rows; (2) Larger accent chip; (3) Keep icon stroke weight even
+13-settings-window.png: looks 8.3 | cleanliness 8.3 | polish 8.3 | average 8.30
+  good: Segmented controls clear
+  flaw: Hotkey rows low contrast
+  ideas: (1) Brighter bound hotkey text; (2) Add reset defaults; (3) Keep 8 px spacing grid
+14-settings-configs.png: looks 8.2 | cleanliness 8.2 | polish 8.1 | average 8.17
+  good: Profile table and counters readable
+  flaw: Export/import buttons small
+  ideas: (1) Weight Import above Save; (2) Profile count in header; (3) Keep card radius 14 px
+15-popup-hotkey-picker.png: looks 8.1 | cleanliness 8.2 | polish 8.1 | average 8.13
+  good: Search list clear
+  flaw: Popup covers key map
+  ideas: (1) Dim background more; (2) Show current binding row; (3) Keep hover sound subtle
+16-popup-profile-delete.png: looks 8.2 | cleanliness 8.2 | polish 8.2 | average 8.20
+  good: Confirm text compact
+  flaw: Modal very small in frame
+  ideas: (1) Center higher; (2) Danger tint on Delete; (3) Keep empty-state copy short
+17-popup-import-by-code.png: looks 8.0 | cleanliness 8.0 | polish 8.0 | average 8.00
+  good: Code field fits modal
+  flaw: Long code wraps densely
+  ideas: (1) Add Paste button; (2) Mask code ends; (3) Keep accent contrast high
+18-popup-profile-export.png: looks 8.0 | cleanliness 8.0 | polish 8.0 | average 8.00
+  good: Copy and save actions clear
+  flaw: Code block dense
+  ideas: (1) Add character count; (2) Looser monospace line height; (3) Keep icon stroke weight even
+19-popup-crosshair-presets.png: looks 8.2 | cleanliness 8.1 | polish 8.2 | average 8.17
+  good: Preset list clean
+  flaw: Popup overlaps style grid
+  ideas: (1) Anchor beside preview; (2) Delete icon per preset; (3) Keep 8 px spacing grid
+20-popup-drag-bind.png: looks 8.1 | cleanliness 8.1 | polish 8.1 | average 8.10
+  good: Two bind slots obvious
+  flaw: Popup covers mode card edge
+  ideas: (1) Anchor to button; (2) Muted unbound state; (3) Keep card radius 14 px
+21-popup-wall-bind.png: looks 8.1 | cleanliness 8.1 | polish 8.1 | average 8.10
+  good: Bind slots readable
+  flaw: Popup overlaps sequence row
+  ideas: (1) Same anchor as drag bind; (2) Add clear-slot action; (3) Keep hover sound subtle
+22-settings-window-animation-on.png: looks 8.3 | cleanliness 8.3 | polish 8.3 | average 8.30
+  good: Animation state visible
+  flaw: Subtle state difference
+  ideas: (1) Add preview mini window; (2) Label state on left; (3) Keep empty-state copy short
+23-settings-window-animation-off.png: looks 8.3 | cleanliness 8.3 | polish 8.3 | average 8.30
+  good: Off state clear
+  flaw: Only toggle differs from previous
+  ideas: (1) Add subtle off badge; (2) Keep row positions identical; (3) Keep accent contrast high
+24-popup-color-picker.png: looks 8.2 | cleanliness 8.2 | polish 8.1 | average 8.17
+  good: Picker clean and compact
+  flaw: Popup overlaps accent swatches
+  ideas: (1) Anchor above swatch row; (2) Add hex copy; (3) Keep icon stroke weight even
+25-window-hidden.png: looks 8.0 | cleanliness 8.0 | polish 8.0 | average 8.00
+  good: Confirms hidden state
+  flaw: Not a UI page
+  ideas: (1) Small capture-only overlay; (2) Keep for proof only; (3) Keep 8 px spacing grid
+26-popup-apply-import.png: looks 8.1 | cleanliness 8.2 | polish 8.1 | average 8.13
+  good: Message explains what applies
+  flaw: Small modal in large frame
+  ideas: (1) Move buttons closer; (2) Add icon before title; (3) Keep card radius 14 px
+27-popup-sound-picker.png: looks 8.0 | cleanliness 8.1 | polish 8.0 | average 8.03
+  good: Sound list complete
+  flaw: List opens over settings rows
+  ideas: (1) Open upward when low; (2) Preview on hover only; (3) Keep hover sound subtle
+28-popup-crosshair-code.png: looks 8.1 | cleanliness 8.1 | polish 8.1 | average 8.10
+  good: Crosshair code dialog clear
+  flaw: Text dense
+  ideas: (1) Weight Copy button; (2) Show short code hint; (3) Keep empty-state copy short
+29-popup-save-crosshair.png: looks 8.1 | cleanliness 8.1 | polish 8.1 | average 8.10
+  good: Name field and actions clear
+  flaw: Popup covers preview center
+  ideas: (1) Anchor to Save button; (2) Add crosshair thumbnail; (3) Keep accent contrast high
+31-popup-prefire-color-picker.png: looks 8.1 | cleanliness 8.1 | polish 8.1 | average 8.10
+  good: Picker near color target
+  flaw: Overlaps trigger card
+  ideas: (1) Anchor opposite side; (2) Show target swatch; (3) Keep icon stroke weight even
+32-popup-wall-bind-wall-slot.png: looks 8.0 | cleanliness 8.0 | polish 8.0 | average 8.00
+  good: Slots visible
+  flaw: Popup overlaps sequence
+  ideas: (1) Match other bind popups; (2) Muted unbound style; (3) Keep 8 px spacing grid
+33-popup-crosshair-color.png: looks 8.1 | cleanliness 8.1 | polish 8.1 | average 8.10
+  good: Color picker clear
+  flaw: Covers style grid
+  ideas: (1) Anchor right of target; (2) Add recent colors row; (3) Keep card radius 14 px
+34-wall-analyzer-open.png: looks 8.5 | cleanliness 8.6 | polish 8.5 | average 8.53
+  good: Exact prompt text, no color name
+  flaw: Modal overlaps analyzer card
+  ideas: (1) Show step dots 1 and 2; (2) Keep Scan disabled until box set; (3) Keep hover sound subtle
+35-wall-analyzer-analyzing.png: looks 8.5 | cleanliness 8.6 | polish 8.5 | average 8.53
+  good: Analyzing state clean
+  flaw: Progress bar thin
+  ideas: (1) Subtle pulse on bar; (2) Keep controls disabled; (3) Keep empty-state copy short
+36-wall-analyzer-hit.png: looks 8.5 | cleanliness 8.6 | polish 8.5 | average 8.53
+  good: Exact 1/2 prompt shown
+  flaw: Modal covers scan box
+  ideas: (1) Scan box thumbnail in modal; (2) Second-hit progress mark; (3) Keep accent contrast high
+37-wall-analyzer-done.png: looks 8.5 | cleanliness 8.6 | polish 8.5 | average 8.53
+  good: Exact done prompt shown
+  flaw: Done text small
+  ideas: (1) Check glyph beside done; (2) Close primary after done; (3) Keep icon stroke weight even
+standalone-proof-1.png: looks 8.6 | cleanliness 8.8 | polish 8.6 | average 8.67
+  good: Title bar shows embedded Aurora icon
+  flaw: Icon small in title
+  ideas: (1) Keep raw proof crop; (2) No edits on proof; (3) Keep 8 px spacing grid
+standalone-proof-2.png: looks 8.4 | cleanliness 8.6 | polish 8.4 | average 8.47
+  good: Real taskbar shows Aurora icon running
+  flaw: Only taskbar strip shown
+  ideas: (1) Keep full strip width; (2) No edits on proof; (3) Keep card radius 14 px
+standalone-proof-3.png: looks 8.4 | cleanliness 8.4 | polish 8.3 | average 8.37
+  good: Sound bar shows Playing state
+  flaw: Static image cannot prove audio
+  ideas: (1) Add timestamp or position; (2) Capture hover state too; (3) Keep hover sound subtle
+
+Layout groups:
+  1280x760 full set: 35 UI shots, average 8.21.
+  1024x720 mid set: same pages, no clipping seen; average 8.2.
+  900x680 narrow set: right side clips on Drag Edit, Pickup, Auto Build, Wall Retake, Prefire, Crosshairs and popups. Narrow average 6.5; safe-fix limit is a responsive re-layout per tab, not a small patch.
+  Standalone proof set: 3 different PNGs, average 8.50.
+
+Overall average (full shots + proof): 8.24.
+Target 8.7 not reached. Safe-fix limit: full and mid sizes are polished, but narrow 900x680 width clips several tabs; fixing that needs a layout pass per tab and cannot be done safely blind in this run.
+Tab sequence: Home, Drag Edit, Rapid Edit, Edit Style, Prefire, Pickup, Auto Build, Wall Retake, Crosshairs, Keybinds, Settings. Titles and sidebar order match in full and mid shots. Wall analyzer flow text is exact and shows no color name.
