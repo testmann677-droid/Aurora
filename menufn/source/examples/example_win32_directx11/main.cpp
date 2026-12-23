@@ -5439,6 +5439,8 @@ int main(int, char**)
     g_asyncConfigSaveEnabled = true;
     g_captureMode = !captureDir.empty();
     g_captureDir = captureDir;
+    if (g_captureMode)
+        aurora_tips_enabled = false;
     // One running copy owns the config, hooks and hotkeys. A second launch
     // restores the existing window instead of fighting it for the same state.
     HANDLE instanceMutex = ::CreateMutexW(nullptr, TRUE, L"Local\\AuroraMenu.SingleInstance");

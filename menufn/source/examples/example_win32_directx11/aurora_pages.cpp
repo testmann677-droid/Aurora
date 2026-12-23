@@ -5998,6 +5998,8 @@ void AuroraDrawEditStylePage(ImDrawList* draw, const ImRect& content)
     AuroraDrawFeatureSoundBar(draw, soundBar, AuroraSeqEditStyle);
 }
 
+static float g_aurora_drag_edit_scroll = 0.f;
+
 static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
 {
     const bool macroEnabled = AuroraDragMacroEnabled();
@@ -6079,7 +6081,7 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
 
     const float pad = 20.f;
     const float gap = 16.f;
-    const float top = content.Min.y + kAuroraStatusHeaderHeight + 16.f;
+    const float top = content.Min.y + kAuroraStatusHeaderHeight + 16.f - g_aurora_drag_edit_scroll;
     // Keep room for every 44 px hotkey row plus the 20 px card padding.
     const float topCardH = pad * 2.f + 24.f + static_cast<float>(kAuroraDragHotkeyCount) * 44.f
         + static_cast<float>(kAuroraDragHotkeyCount - 1) * 8.f;
@@ -6498,7 +6500,8 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
     const float seqTitleH = AuroraFont(aurora_section_font)->CalcTextSizeA(aurora_font_label, FLT_MAX, 0.f, "Sequence").y;
     const float sequenceCardMinH = pad + seqTitleH + 12.f + sequenceHeight + pad;
     const ImRect sequenceCard(ImVec2(content.Min.x, top + topCardH + gap),
-        ImVec2(content.Max.x, ImMax(top + topCardH + gap + sequenceCardMinH, content.Max.y)));
+        ImVec2(content.Max.x, ImMax(top + topCardH + gap + sequenceCardMinH,
+            content.Max.y - g_aurora_drag_edit_scroll)));
     AuroraCard(draw, sequenceCard);
     const float sx = sequenceCard.Min.x + pad;
     draw->AddText(AuroraFont(aurora_section_font), aurora_font_label, ImVec2(sx, sequenceCard.Min.y + pad - 2.f),
@@ -6605,9 +6608,37 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
 void AuroraDrawDragEditPage(ImDrawList* draw, const ImRect& content)
 {
     constexpr float kSoundBarSpace = 58.f;
+    const float topCardH = 20.f * 2.f + 24.f + static_cast<float>(kAuroraDragHotkeyCount) * 44.f
+        + static_cast<float>(kAuroraDragHotkeyCount - 1) * 8.f;
+    const float contentNeed = kAuroraStatusHeaderHeight + 16.f + topCardH + 16.f + 114.f + 10.f;
+    const float viewH = content.GetHeight() - kSoundBarSpace;
+    const float maxScroll = ImMax(0.f, contentNeed - viewH);
+    ImRect view = content;
+    view.Min.y = content.Min.y + kAuroraStatusHeaderHeight + 2.f;
+    view.Max.y = ImMax(view.Min.y + 80.f, content.Max.y - kSoundBarSpace);
+    ImGuiIO& io = ImGui::GetIO();
+    if (maxScroll > 0.f && io.MousePos.x >= view.Min.x && io.MousePos.x <= view.Max.x
+        && io.MousePos.y >= view.Min.y && io.MousePos.y <= view.Max.y && io.MouseWheel != 0.f)
+        g_aurora_drag_edit_scroll -= io.MouseWheel * 48.f;
+    g_aurora_drag_edit_scroll = ImClamp(g_aurora_drag_edit_scroll, 0.f, maxScroll);
+    draw->PushClipRect(view.Min, view.Max, true);
     ImRect body = content;
-    body.Max.y = ImMax(body.Min.y + 140.f, body.Max.y - kSoundBarSpace);
+    body.Max.y = ImMax(body.Min.y + 140.f, content.Max.y - kSoundBarSpace);
     AuroraDrawDragEditPageBody(draw, body);
+    draw->PopClipRect();
+    if (maxScroll > 1.f)
+    {
+        const float totalH = viewH;
+        const float thumbH = ImMax(28.f, view.GetHeight() * view.GetHeight() / totalH);
+        const float trackY = view.Min.y + 4.f;
+        const float trackH = ImMax(8.f, view.GetHeight() - 8.f - thumbH);
+        const float thumbY = trackY + (g_aurora_drag_edit_scroll / maxScroll) * trackH;
+        const float x = view.Max.x - 4.f;
+        draw->AddRectFilled(ImVec2(x - 3.f, trackY), ImVec2(x + 3.f, trackY + trackH + thumbH),
+            AuroraToneU32(0.05f), 3.f);
+        draw->AddRectFilled(ImVec2(x - 3.f, thumbY), ImVec2(x + 3.f, thumbY + thumbH),
+            AuroraToneU32(0.22f), 3.f);
+    }
     const ImRect soundBar(ImVec2(content.Min.x, content.Max.y - 50.f), content.Max);
     AuroraDrawFeatureSoundBar(draw, soundBar, AuroraSeqDragEdit);
 }
