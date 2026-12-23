@@ -1796,17 +1796,17 @@ static bool AuroraProfileButton(const char* label, float width = 0.f, bool accen
         const ImVec2 min = ImGui::GetCursorScreenPos();
         ImGui::InvisibleButton(label, size);
         ImDrawList* draw = ImGui::GetWindowDrawList();
-        draw->AddRectFilled(min, min + size, ImGui::GetColorU32(AuroraControlSurface(0.32f)), 8.f);
-        draw->AddRect(min, min + size, AuroraToneU32(0.14f), 8.f, 0, 1.f);
+        draw->AddRectFilled(min, min + size, ImVec4(1.f, 1.f, 1.f, 0.06f), 8.f);
+        draw->AddRect(min, min + size, AuroraToneU32(0.18f), 8.f, 0, 1.f);
         draw->AddText(ImVec2(min.x + (size.x - textSize.x) * 0.5f, min.y + (size.y - textSize.y) * 0.5f),
             AuroraToneU32(0.74f), label);
         return false;
     }
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.f);
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.f, 6.f));
-    ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetColorU32(AuroraControlSurface(accent ? 0.52f : 0.38f)));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::GetColorU32(AuroraControlSurface(0.58f)));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImGui::GetColorU32(AuroraControlSurface(0.66f)));
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.f, 1.f, 1.f, accent ? 0.24f : 0.12f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(1.f, 1.f, 1.f, accent ? 0.32f : 0.18f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(1.f, 1.f, 1.f, accent ? 0.40f : 0.24f));
     ImGui::PushStyleColor(ImGuiCol_Text, AuroraTone(0.90f));
     const bool pressed = ImGui::Button(label, width > 0.f ? ImVec2(width, 0.f) : ImVec2(0.f, 0.f));
     ImGui::PopStyleColor(4);
@@ -1945,9 +1945,9 @@ static void AuroraPushDialogStyle()
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.f);
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::GetColorU32(AuroraSurface(1.f)));
     ImGui::PushStyleColor(ImGuiCol_Border, AuroraAccentColorU32(0.20f));
-    ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetColorU32(AuroraControlSurface(0.34f)));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::GetColorU32(AuroraControlSurface(0.44f)));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImGui::GetColorU32(AuroraControlSurface(0.52f)));
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.f, 1.f, 1.f, 0.12f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(1.f, 1.f, 1.f, 0.18f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(1.f, 1.f, 1.f, 0.24f));
     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImGui::GetColorU32(AuroraControlSurface(0.32f)));
     ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImGui::GetColorU32(AuroraControlSurface(0.40f)));
     ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImGui::GetColorU32(AuroraControlSurface(0.44f)));

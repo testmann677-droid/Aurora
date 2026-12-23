@@ -1178,6 +1178,11 @@ static std::string AuroraKeyName(int vk)
         return std::string(1, static_cast<char>(vk));
     switch (vk)
     {
+    case VK_PAUSE: return "Pause";
+    case VK_SCROLL: return "Scroll Lock";
+    case VK_SNAPSHOT: return "Print Screen";
+    case VK_NUMLOCK: return "Num Lock";
+    case VK_CAPITAL: return "Caps Lock";
     case VK_OEM_1: return "Semicolon";
     case VK_OEM_2: return "Slash";
     case VK_OEM_3: return "Grave";
