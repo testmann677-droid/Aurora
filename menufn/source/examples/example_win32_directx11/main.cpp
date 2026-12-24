@@ -2253,12 +2253,9 @@ static void AuroraParseConfigStream(std::istream& file)
                 const int ar = ImClamp(static_cast<int>(std::lround(r * 255.f)), 0, 255);
                 const int ag = ImClamp(static_cast<int>(std::lround(g * 255.f)), 0, 255);
                 const int ab = ImClamp(static_cast<int>(std::lround(b * 255.f)), 0, 255);
-                // Round 15: an old white accent migrates to the new light warm
-                // sand #FFE8C4. Other saved colours are kept as they are.
-                if (ar >= 254 && ag >= 254 && ab >= 254)
-                    aurora_accent_color = ImColor(255, 232, 196, 255);
-                else
-                    aurora_accent_color = ImColor(ar, ag, ab, 255);
+                // Round 23: saved colours load exactly as stored. A saved
+                // white accent stays white; the old warm sand fallback is gone.
+                aurora_accent_color = ImColor(ar, ag, ab, 255);
             }
         }
         else if (key == "state")
@@ -3488,7 +3485,7 @@ static bool AuroraWindowButton(const char* id, const ImRect& rect, const char* i
     ImDrawList* draw = ImGui::GetWindowDrawList();
     if (hovered || held)
     {
-        ImVec4 fill = closeStyle ? ImVec4(0.92f, 0.30f, 0.34f, held ? 0.34f : 0.20f)
+        ImVec4 fill = closeStyle ? ImVec4(0.92f, 0.92f, 0.94f, held ? 0.34f : 0.20f)
             : ImVec4(1.f, 1.f, 1.f, held ? 0.14f : 0.065f);
         draw->AddRectFilled(rect.Min, rect.Max, ImGui::GetColorU32(fill), 8.f);
     }
@@ -4575,12 +4572,15 @@ static int AuroraRunSelfTests()
         }
         SelfCheck(presetsOk, "edit style accent swatches set the live accent");
 
-        AuroraApplyAccentPreset(2); // ice blue preset
+        AuroraApplyAccentPreset(2); // light neutral preset
         const ImVec4 ice = AuroraAccentTone();
-        const int whiteCrosshair = static_cast<int>((AuroraResolveCrosshairColor(ImVec4(0.96f, 0.97f, 1.f, 1.f)).x) * 255.f + 0.5f);
+        // Round 23: crosshair colour is exact; a white crosshair stays #FFFFFF
+        // and an explicit colour is never replaced by the accent.
+        const ImVec4 whiteCrosshair = AuroraResolveCrosshairColor(ImVec4(1.f, 1.f, 1.f, 1.f));
         int ir = 0, ig = 0, ib = 0;
         AuroraAccentColorBytes(ir, ig, ib);
-        const bool iceReaches = whiteCrosshair == ir && std::fabs(ice.x - ir / 255.f) < 0.01f;
+        const bool iceReaches = whiteCrosshair.x >= 0.999f && whiteCrosshair.y >= 0.999f
+            && whiteCrosshair.z >= 0.999f && std::fabs(ice.x - ir / 255.f) < 0.01f;
         const ImVec4 customCrosshair(0.90f, 0.20f, 0.20f, 1.f);
         const ImVec4 customKept = AuroraResolveCrosshairColor(customCrosshair);
         SelfCheck(iceReaches && std::fabs(customKept.x - customCrosshair.x) < 0.001f
@@ -4980,6 +4980,8 @@ static int AuroraRunSelfTests()
         aurora_crosshair_presets[0].style = 1;
         aurora_crosshair_presets[0].size = 41.f;
         aurora_crosshair_presets[0].thickness = 3.f;
+        // Round 23: a picked crosshair colour must survive restart and reload.
+        aurora_crosshair_presets[0].color = ImVec4(0.20f, 0.60f, 0.95f, 1.f);
         aurora_keybind_codes[2][1] = 'Z';
         aurora_keybind_codes[7][0] = VK_F5;
         AuroraAutoSaveConfig();
@@ -5062,8 +5064,11 @@ static int AuroraRunSelfTests()
         SelfCheck(aurora_keybind_codes[2][1] == 'Z' && aurora_keybind_codes[7][0] == VK_F5,
             "autosave: keybinds survive close and reopen");
         SelfCheck(aurora_crosshair_presets[0].style == 1
-                && std::fabs(aurora_crosshair_presets[0].size - 41.f) < 0.05f,
-            "autosave: crosshair preset survives close and reopen");
+                && std::fabs(aurora_crosshair_presets[0].size - 41.f) < 0.05f
+                && std::fabs(aurora_crosshair_presets[0].color.x - 0.20f) < 0.01f
+                && std::fabs(aurora_crosshair_presets[0].color.y - 0.60f) < 0.01f
+                && std::fabs(aurora_crosshair_presets[0].color.z - 0.95f) < 0.01f,
+            "autosave: crosshair preset colour survives close and reopen");
 
         // Configs tab: profile file and share code export/import.
         {

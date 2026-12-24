@@ -11,9 +11,10 @@
 // Default theme: dark neutral. The background is the darkest tone, the accent
 // and text are the lightest, and every surface sits between them.
 inline ImColor main_color(0, 0, 0, 255);
-// Round 15 central accent: warm light sand #FFE8C4. White was the old
-// default; it cannot be made lighter, so this is the 10 percent lighter tone.
-inline ImColor aurora_accent_color(255, 232, 196, 255);
+// Round 23: the accent is pure white #FFFFFF. The old warm sand accent is
+// gone; every highlight, toggle, slider fill, badge and border uses white or
+// a neutral gray that fits the dark theme.
+inline ImColor aurora_accent_color(255, 255, 255, 255);
 
 inline ImColor text_color[3] = { ImColor(245, 245, 247, 255), ImColor(200, 200, 205, 255), ImColor(138, 138, 144, 255) };
 
@@ -242,23 +243,23 @@ inline void AuroraApplyThemePalette()
     text_color[2] = ImColor(186, 186, 192, 255);
 }
 
-// One-click accent presets shared by the Edit Style palette and the tests.
-// White stays the default so a fresh install starts on the clean monochrome look.
+// Round 23: one-click accent presets are a neutral monochrome wash from pure
+// white to charcoal. No warm sand, amber, orange or red tone is left anywhere.
 inline constexpr int kAuroraAccentPresetCount = 11;
 inline ImVec4 AuroraAccentPresetColor(int index)
 {
     static const ImVec4 presets[kAuroraAccentPresetCount] = {
-        ImVec4(1.00f, 0.90980f, 0.76863f, 1.f), // default warm sand #FFE8C4
-        ImVec4(0.72f, 0.72f, 0.75f, 1.f), // grey
-        ImVec4(0.35f, 0.80f, 1.00f, 1.f), // ice
-        ImVec4(0.27f, 0.86f, 0.70f, 1.f), // mint
-        ImVec4(0.32f, 0.84f, 0.48f, 1.f), // green
-        ImVec4(0.72f, 0.90f, 0.30f, 1.f), // lime
-        ImVec4(1.00f, 0.82f, 0.24f, 1.f), // yellow
-        ImVec4(1.00f, 0.56f, 0.22f, 1.f), // orange
-        ImVec4(1.00f, 0.34f, 0.34f, 1.f), // red
-        ImVec4(1.00f, 0.40f, 0.68f, 1.f), // pink
-        ImVec4(0.72f, 0.48f, 1.00f, 1.f), // violet
+        ImVec4(1.00f, 1.00f, 1.00f, 1.f), // default white #FFFFFF
+        ImVec4(0.87f, 0.87f, 0.90f, 1.f), // light gray
+        ImVec4(0.74f, 0.74f, 0.78f, 1.f), // gray 1
+        ImVec4(0.62f, 0.62f, 0.66f, 1.f), // gray 2
+        ImVec4(0.52f, 0.52f, 0.56f, 1.f), // gray 3
+        ImVec4(0.44f, 0.44f, 0.48f, 1.f), // gray 4
+        ImVec4(0.36f, 0.36f, 0.40f, 1.f), // gray 5
+        ImVec4(0.30f, 0.30f, 0.34f, 1.f), // gray 6
+        ImVec4(0.24f, 0.24f, 0.28f, 1.f), // gray 7
+        ImVec4(0.19f, 0.19f, 0.22f, 1.f), // dark gray
+        ImVec4(0.14f, 0.14f, 0.17f, 1.f), // charcoal
     };
     return presets[index >= 0 && index < kAuroraAccentPresetCount ? index : 0];
 }
@@ -285,17 +286,12 @@ inline void AuroraAccentColorBytes(int& r, int& g, int& b)
     b = static_cast<int>(ImClamp(accent.z, 0.f, 1.f) * 255.f + 0.5f);
 }
 
-// Default crosshair colours are near-white. Tie them to the live accent so an
-// accent change reaches the desktop crosshair and every preview at once.
-// A colour the user picks explicitly is left alone.
+// Round 23: the crosshair colour is exact. The editor preview and the desktop
+// overlay draw the picked colour as is, so white stays white and every colour
+// picked in the Crosshair color dialog applies live and after a reload.
 inline ImVec4 AuroraResolveCrosshairColor(const ImVec4& chosen)
 {
-    const bool nearWhite = chosen.x >= 0.94f && chosen.y >= 0.94f && chosen.z >= 0.94f;
-    if (!nearWhite)
-        return chosen;
-    ImVec4 c = AuroraAccentTone();
-    c.w = chosen.w;
-    return c;
+    return chosen;
 }
 
 inline ImTextureID aurora_icon_texture = nullptr;

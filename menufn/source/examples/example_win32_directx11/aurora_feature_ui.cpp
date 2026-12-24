@@ -627,11 +627,11 @@ void AuroraDrawSequenceEditorCard(ImDrawList* draw, const ImRect& rect, int feat
         draw->AddRectFilled(chip.Min, chip.Max,
             SeqControlU32(activeFocus[feature] == step ? 0.50f : hovered ? 0.44f : 0.38f), aurora_radius_control);
         draw->AddRect(chip.Min, chip.Max,
-            isMissing ? ImGui::GetColorU32(ImVec4(0.95f, 0.58f, 0.44f, 0.55f))
+            isMissing ? ImGui::GetColorU32(ImVec4(0.66f, 0.66f, 0.66f, 0.55f))
                 : activeFocus[feature] == step ? SeqAccentU32(0.48f) : SeqTextU32(hovered ? 0.16f : 0.09f),
             8.f, 0, 1.f);
         CenterText(draw, SeqFont(small_font), 13.f, chip,
-            isMissing ? ImGui::GetColorU32(ImVec4(0.95f, 0.70f, 0.58f, 0.94f))
+            isMissing ? ImGui::GetColorU32(ImVec4(0.74f, 0.74f, 0.74f, 0.94f))
                 : clickToSet ? SeqTextU32(0.62f) : SeqTextU32(0.90f),
             label.c_str());
         if (clicked)

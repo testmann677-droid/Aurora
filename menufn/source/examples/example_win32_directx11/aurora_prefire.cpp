@@ -683,9 +683,9 @@ void AuroraPrefireOverlayTick()
     if (!status.enabled)
         g_statusOverlay.SetStatus(L"Prefire Off", RGB(110, 110, 120));
     else if (!status.captureError.empty() || !status.inputError.empty())
-        g_statusOverlay.SetStatus(L"Prefire Error", RGB(225, 95, 80));
+        g_statusOverlay.SetStatus(L"Prefire Error", RGB(210, 210, 214));
     else if (status.pausedByMenu)
-        g_statusOverlay.SetStatus(L"Prefire Paused", RGB(225, 160, 70));
+        g_statusOverlay.SetStatus(L"Prefire Paused", RGB(176, 176, 182));
     else if (status.scanning)
         g_statusOverlay.SetStatus(L"Prefire Scanning", RGB(70, 215, 120));
     else
