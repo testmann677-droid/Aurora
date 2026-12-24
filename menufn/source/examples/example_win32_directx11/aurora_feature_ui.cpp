@@ -161,7 +161,7 @@ struct TransitionBadgeLayout
 // stay readable, and the whole column stays inside the sequence card.
 TransitionBadgeLayout LayoutTransitionBadges(const ImVec2& center, float gapWidth)
 {
-    const float width = std::clamp(gapWidth - 4.f, 30.f, 42.f);
+    const float width = std::clamp(gapWidth - 16.f, 30.f, 44.f);
     TransitionBadgeLayout layout;
     layout.delay = ImRect(ImVec2(center.x - width * 0.5f, center.y - 27.f),
         ImVec2(center.x + width * 0.5f, center.y - 12.f));
@@ -596,13 +596,14 @@ void AuroraDrawSequenceEditorCard(ImDrawList* draw, const ImRect& rect, int feat
     draw->AddText(SeqFont(small_font), aurora_font_caption,
         ImVec2(innerX, rect.Min.y + 17.f), SeqTextU32(0.90f), "Sequence");
 
-    const float chipH = 36.f;
     const float headerBottom = rect.Min.y + 42.f;
     const float footerReserve = transitions > 0 ? (24.f + 16.f + pad) : pad;
     const float areaBottom = rect.Max.y - footerReserve;
-    const float chipTop = headerBottom + ImMax(0.f, (areaBottom - headerBottom - chipH) * 0.5f);
+    const float areaH = ImMax(36.f, areaBottom - headerBottom);
+    const float chipH = ImClamp(areaH - 72.f, 36.f, 220.f);
+    const float chipTop = headerBottom + ImMax(0.f, (areaH - chipH) * 0.5f);
     const float rowCenterY = chipTop + chipH * 0.5f;
-    const float arrowGap = transitions > 0 ? 44.f : 0.f;
+    const float arrowGap = transitions > 0 ? 62.f : 0.f;
     const float chipW = std::max(36.f, (innerW - arrowGap * transitions) / stepCount);
     float cursorX = innerX;
 

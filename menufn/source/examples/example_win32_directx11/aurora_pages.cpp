@@ -5077,7 +5077,7 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
         float snapped = 0.f;
         const float cleanBottoms[6] = { 221.f, 271.f, 321.f, 371.f, 421.f, 471.f };
         for (int i = 0; i < 6; ++i)
-            if (cleanBottoms[i] <= editorH - 12.f)
+            if (cleanBottoms[i] <= editorH)
                 snapped = cleanBottoms[i];
         if (snapped > 0.f)
             editorH = snapped;
@@ -5844,7 +5844,6 @@ static void AuroraDrawEditStylePageBody(ImDrawList* draw, const ImRect& content)
     const float gap = 16.f;
     const float top = content.Min.y + kAuroraStatusHeaderHeight + gap;
     const float bodyBottom = content.Max.y;
-    const bool wide = content.GetWidth() >= 880.f;
     const std::string buildName = triggerMissing ? "Click to set key" : AuroraUtilityBindName(AuroraDragMacroTriggerCode());
 
     const float blockAHeight = 70.f;
@@ -5954,7 +5953,7 @@ static void AuroraDrawEditStylePageBody(ImDrawList* draw, const ImRect& content)
 
     const float seqChipH = 64.f;
     const float seqTitleH = AuroraFont(aurora_tiny_font)->CalcTextSizeA(13.f, FLT_MAX, 0.f, "Sequence").y;
-    const float seqCardH = pad + seqTitleH + 12.f + seqChipH + pad;
+    (void)(pad + seqTitleH + 12.f + seqChipH + pad);
     auto drawSequenceCard = [&](const ImRect& seqCard)
     {
         AuroraCard(draw, seqCard, 0.86f, kCardRounding);
@@ -5975,14 +5974,14 @@ static void AuroraDrawEditStylePageBody(ImDrawList* draw, const ImRect& content)
             ImVec2(seqCard.Max.x - pad - badgeW, seqCard.Min.y + pad),
             AuroraToneU32(0.90f), styleBadge);
 
-        const float chipGap = 40.f;
+        const float chipGap = 56.f;
         const int stepCount = static_cast<int>(steps.size());
         const float chipWidth = (sw - chipGap * (stepCount - 1)) / ImMax(1, stepCount);
         const float nodesTop = seqCard.Min.y + pad + seqTitleH + 12.f;
         const float nodesAvail = ImMax(seqChipH, (seqCard.Max.y - pad) - nodesTop);
         // Round 23: the sequence chips grow with the card, so the tall wide
         // card at 1280x760 has no large dead band above or below the row.
-        const float chipH = ImClamp(nodesAvail * 0.52f, seqChipH, 200.f);
+        const float chipH = ImClamp(nodesAvail * 0.62f, seqChipH, 200.f);
         const float nodesY = nodesTop + ImMax(0.f, (nodesAvail - chipH) * 0.5f);
         float cursorX = sx;
         ImRect previous;
@@ -6065,25 +6064,6 @@ static void AuroraDrawEditStylePageBody(ImDrawList* draw, const ImRect& content)
     };
 
     const float leftH = pad + blockAHeight + blockGap + blockBHeight + pad;
-    if (wide)
-    {
-        const float colGap = gap;
-        const float leftW = ImFloor((content.GetWidth() - colGap) * 0.46f);
-        const ImRect leftCard(ImVec2(content.Min.x, top),
-            ImVec2(content.Min.x + leftW, ImMax(top + leftH, bodyBottom)));
-        const ImRect rightCard(ImVec2(leftCard.Max.x + colGap, top),
-            ImVec2(content.Max.x, ImMax(top + seqCardH, bodyBottom)));
-        AuroraCard(draw, leftCard, 0.86f, kCardRounding);
-        const float lx = leftCard.Min.x + pad;
-        const float lw = leftCard.GetWidth() - pad * 2.f;
-        const float extraH = ImMax(0.f, leftCard.GetHeight() - leftH);
-        float y = leftCard.Min.y + pad + extraH * 0.34f;
-        drawBuildingBlock(lx, y, lw);
-        y += blockAHeight + blockGap + extraH * 0.33f;
-        drawStyleBlock(lx, y, lw);
-        drawSequenceCard(rightCard);
-    }
-    else
     {
         const ImRect leftCard(ImVec2(content.Min.x, top),
             ImVec2(content.Max.x, ImMin(bodyBottom, top + leftH)));
@@ -6443,7 +6423,7 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
     const float previousPrefixDelay = prefixDelay;
     const float prefixSliderY = leftCard.Max.y - pad - 80.f;
     draw->AddLine(ImVec2(x, prefixSliderY - 12.f), ImVec2(x + w, prefixSliderY - 12.f), AuroraToneU32(0.10f), 1.f);
-    AuroraCrosshairSliderRow(draw, "##DragPrefixDelay", "Prefix -> Building Edit", &prefixDelay,
+    AuroraCrosshairSliderRow(draw, "##DragPrefixDelay", "Prefix delay", &prefixDelay,
         0.f, 250.f, "%.0f ms", x, prefixSliderY, w,
         "Wait between the prefix key and Building Edit. Pickaxe, Shotgun and Sprint use this arrow.");
     if (prefixDelay != previousPrefixDelay)
@@ -6454,7 +6434,7 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
     float delay = static_cast<float>(AuroraDragMacroDelayMs());
     const float previousDelay = delay;
     const float sliderY = leftCard.Max.y - pad - 40.f;
-    AuroraCrosshairSliderRow(draw, "##DragDelay", "Building Edit -> Select", &delay,
+    AuroraCrosshairSliderRow(draw, "##DragDelay", "Select delay", &delay,
         0.f, 250.f, "%.0f ms", x, sliderY, w,
         "How long Building Edit is held before Select is pressed. Keep it low.");
     if (delay != previousDelay)
@@ -7262,19 +7242,19 @@ static void AuroraDrawRapidEditPageBody(ImDrawList* draw, const ImRect& content)
     const int selectCode = selectedMode == 0 ? b.rapidSelect : b.rapidSelectFirst;
     const std::string firstLabel = b.rapidEdit > 0 ? AuroraUtilityBindName(b.rapidEdit) : "Click to set key";
     const std::string secondLabel = selectCode > 0 ? AuroraUtilityBindName(selectCode) : "Click to set key";
-    const float chipMax = 132.f;
-    const float chipHeight = 52.f;
-    const float arrowGap = 56.f;
+    const float arrowGap = 62.f;
     const float chipAreaTop = y;
     const float chipAreaBottom = settingsCard.Max.y - pad - 36.f - 16.f;
-    y = chipAreaTop + ImMax(0.f, (chipAreaBottom - chipAreaTop - chipHeight) * 0.5f);
+    const float chipAreaH = ImMax(52.f, chipAreaBottom - chipAreaTop);
+    const float chipHeight = ImClamp(chipAreaH - 80.f, 52.f, 220.f);
+    const float chipMax = ImMax(84.f, (w - arrowGap) * 0.5f);
+    y = chipAreaTop + ImMax(0.f, (chipAreaH - chipHeight) * 0.5f);
     float cursorX = x;
     ImRect previous;
 
     auto sequenceChip = [&](int action, const char* id, const std::string& label, bool missing)
     {
-        const float textWidth = AuroraTextWidth(AuroraFont(small_font), aurora_font_label, label.c_str());
-        const float chipWidth = ImClamp(textWidth + 28.f, 84.f, chipMax);
+        const float chipWidth = chipMax;
         const ImRect chip(ImVec2(cursorX, y), ImVec2(cursorX + chipWidth, y + chipHeight));
         if (action > 0)
         {
@@ -7483,14 +7463,16 @@ static void AuroraDrawPickupPageBody(ImDrawList* draw, const ImRect& content)
     const float previousDelay = delay;
     const float chipTop = y;
     const float sliderY = card.Max.y - pad - 54.f;
-    const float chipH = ImClamp(sliderY - 14.f - chipTop, 104.f, 140.f);
-    const float chipGap = narrow ? 44.f : 56.f;
+    const float tileAvail = ImMax(104.f, sliderY - 14.f - chipTop);
+    const float chipH = ImClamp(tileAvail * 0.75f, 104.f, 210.f);
+    const float tileTop = chipTop + (tileAvail - chipH) * 0.5f;
+    const float chipGap = narrow ? 56.f : 64.f;
     const float chipW = ImMax(48.f, (w - chipGap * (visibleSteps - 1)) / visibleSteps);
     const std::string pickupKeyName = b.pickup > 0 ? AuroraUtilityBindName(b.pickup) : std::string();
     for (int index = 0; index < visibleSteps; ++index)
     {
-        const ImRect chip(ImVec2(x + index * (chipW + chipGap), chipTop),
-            ImVec2(x + index * (chipW + chipGap) + chipW, chipTop + chipH));
+        const ImRect chip(ImVec2(x + index * (chipW + chipGap), tileTop),
+            ImVec2(x + index * (chipW + chipGap) + chipW, tileTop + chipH));
         draw->AddRectFilled(chip.Min, chip.Max,
             ImGui::GetColorU32(AuroraControlSurface(missing ? 0.34f : 0.44f)), aurora_radius_control);
         draw->AddRect(chip.Min, chip.Max,
@@ -7519,7 +7501,7 @@ static void AuroraDrawPickupPageBody(ImDrawList* draw, const ImRect& content)
         }
         if (index > 0)
         {
-            const float arrowMid = chipTop + chipH * 0.5f;
+            const float arrowMid = tileTop + chipH * 0.5f;
             const float prevRight = chip.Min.x - chipGap;
             AuroraDrawUtilityArrow(draw, prevRight + 6.f, chip.Min.x - 6.f, arrowMid);
             AuroraDrawSequenceTransition(draw, AuroraSeqPickup, index - 1,
@@ -7557,8 +7539,8 @@ static void AuroraDrawPickupPageBody(ImDrawList* draw, const ImRect& content)
     const bool statMuted[4] = { false, !hasMeasured, false, false };
     const float tilesTop = timingCard.Min.y + pad + 38.f;
     const float tilesBottom = timingCard.Max.y - pad;
-    const int statCols = narrow ? 4 : 2;
-    const int statRows = narrow ? 1 : 2;
+    const int statCols = narrow ? 4 : 1;
+    const int statRows = narrow ? 1 : 4;
     const float statGapX = 10.f;
     const float statGapY = 10.f;
     const float statW = (rw - statGapX * (statCols - 1)) / statCols;
@@ -7651,14 +7633,11 @@ static void AuroraDrawAutoBuildPageBody(ImDrawList* draw, const ImRect& content)
     // full workspace instead of a short top strip with empty space below.
     const float baseOutH = pad + 34.f + 56.f + 16.f + (hasWarning ? 24.f : 0.f) + pad;
     const float fillH = ImMax(140.f, content.Max.y - top - 8.f);
-    const float outH = narrow ? ImMax(baseOutH, fillH * 0.42f) : fillH;
-    const float editorH = narrow ? ImMax(140.f, fillH - gapC - outH) : fillH;
-    const ImRect card = narrow
-        ? ImRect(ImVec2(content.Min.x, top), ImVec2(content.Max.x, top + outH))
-        : ImRect(ImVec2(content.Min.x, top), ImVec2(content.Min.x + ImFloor((content.GetWidth() - gapC) * 0.44f), top + outH));
-    const ImRect editorRect = narrow
-        ? ImRect(ImVec2(content.Min.x, card.Max.y + gapC), ImVec2(content.Max.x, card.Max.y + gapC + editorH))
-        : ImRect(ImVec2(card.Max.x + gapC, top), ImVec2(content.Max.x, top + editorH));
+    const float outH = narrow ? ImMax(baseOutH, fillH * 0.42f) : baseOutH;
+    const float editorH = ImMax(140.f, fillH - gapC - outH);
+    const ImRect card(ImVec2(content.Min.x, top), ImVec2(content.Max.x, top + outH));
+    const ImRect editorRect(ImVec2(content.Min.x, card.Max.y + gapC),
+        ImVec2(content.Max.x, card.Max.y + gapC + editorH));
     AuroraCard(draw, card, 0.84f, kCardRounding);
     const float x = card.Min.x + pad;
     const float w = card.GetWidth() - pad * 2.f;
@@ -7671,7 +7650,7 @@ static void AuroraDrawAutoBuildPageBody(ImDrawList* draw, const ImRect& content)
     y = restTop + ImMax(0.f, (card.Max.y - pad - restTop - restBlockH) * 0.5f);
 
     const float labelCol = ImClamp(w * 0.42f, 128.f, 176.f);
-    const ImRect chip(ImVec2(x + labelCol, y), ImVec2(x + w, y + 56.f));
+    const ImRect chip(ImVec2(x + labelCol, y), ImVec2(x + ImMin(w, labelCol + 420.f), y + 56.f));
     draw->AddText(AuroraFont(small_font), aurora_font_body,
         ImVec2(x, chip.GetCenter().y - 9.f), AuroraToneU32(0.88f), "Place building output");
     ImGui::PushID("##autoOutput");
@@ -8012,7 +7991,7 @@ static void AuroraDrawWallRetakePageBody(ImDrawList* draw, const ImRect& content
     draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_caption,
         ImVec2(sx, bottomCard.Min.y + pad), AuroraToneU32(0.86f), "Sequence");
     const int stepCount = 5;
-    const float arrowGap = narrowSeq ? 44.f : 48.f;
+    const float arrowGap = narrowSeq ? 60.f : 64.f;
     const float tileWidth = narrowSeq
         ? ImMax(64.f, (seqInner - arrowGap * 2.f) / 3.f)
         : ImMax(48.f, (seqInner - arrowGap * (stepCount - 1)) / stepCount);
