@@ -105,7 +105,7 @@ PASS autosave: sound toggles survive close and reopen
 PASS autosave: hotkeys survive close and reopen
 PASS autosave: prefire settings survive close and reopen
 PASS autosave: keybinds survive close and reopen
-PASS autosave: crosshair preset survives close and reopen
+PASS autosave: crosshair preset colour survives close and reopen
 PASS autosave: profile file saves and loads
 PASS function: config export and import share code
 PASS function: config export and import profile

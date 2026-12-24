@@ -105,7 +105,7 @@ PASS autosave: sound toggles survive close and reopen
 PASS autosave: hotkeys survive close and reopen
 PASS autosave: prefire settings survive close and reopen
 PASS autosave: keybinds survive close and reopen
-PASS autosave: crosshair preset survives close and reopen
+PASS autosave: crosshair preset colour survives close and reopen
 PASS autosave: profile file saves and loads
 PASS function: config export and import share code
 PASS function: config export and import profile
@@ -157,7 +157,7 @@ hidden_fire Crosshair PASS (1 actions)
 editkey_output Drag Edit PASS (3 actions)
 editkey_output Edit Style PASS (2 actions)
 editkey_output Rapid Edit PASS (2 actions)
-editkey_output Rapid Reset PASS (4 actions)
+editkey_output Rapid Reset PASS (3 actions)
 editkey_output Pickup PASS (2 actions)
 editkey_output Auto Build PASS (1 actions)
 editkey_output Wall Retake PASS (0 actions)
