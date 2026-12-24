@@ -1,0 +1,18 @@
+name: backuptag23
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create backup tag before round 23
+        run: |
+          set -euo pipefail
+          git config user.name "Aurora CI"
+          git config user.email "aurora-ci@users.noreply.github.com"
+          git tag -a backup-2026-12-24-1715 -m "Backup before round 23" HEAD
+          git push origin backup-2026-12-24-1715
