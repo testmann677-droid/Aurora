@@ -7924,7 +7924,7 @@ static void AuroraDrawWallRetakePageBody(ImDrawList* draw, const ImRect& content
     const float gap = 16.f;
     const float top = content.Min.y + kAuroraStatusHeaderHeight + 16.f;
     const float topHeight = 96.f;
-    const bool narrowSeq = content.GetWidth() < 760.f;
+    const bool narrowSeq = content.GetWidth() < 880.f;
     const float bottomMinH = narrowSeq ? 304.f : 174.f;
     const float bottomH = ImMax(bottomMinH, content.Max.y - 8.f - (top + topHeight + gap));
     const ImRect topCard(ImVec2(content.Min.x, top), ImVec2(content.Max.x, top + topHeight));
