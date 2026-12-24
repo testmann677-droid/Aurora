@@ -1,0 +1,10 @@
+Aurora round 23 ratings (1 to 10, 3 reviewers per size)
+
+narrow 900x680: 8.9, 8.9, 8.8 -> average 8.87
+mid 1024x720: 8.9, 8.8, 8.8 -> average 8.83
+full 1280x760: 8.9, 9.0, 8.8 -> average 8.90
+Overall average: 8.87
+Required minimum: 8.70 -> PASS
+
+Layout audit (6 agents, all tabs and popups, all three sizes): all PASS after fixes.
+Remaining notes from reviewers are small polish items only: Pickup Timing tiles are tight at narrow width, Drag Edit delay sliders have short tracks at narrow width, Wall Retake sequence tiles are tall at full width.
