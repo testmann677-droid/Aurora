@@ -1,0 +1,26 @@
+name: applyfix23c
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply fix
+        run: |
+          set -e
+          curl -sSL -o /tmp/f.tar.gz "https://tmpfiles.org/dl/1798134873.aabc90437ff652f0/wsA4P1gkALTj/fix23c.tar.gz"
+          tar xzf /tmp/f.tar.gz -C menufn/source/examples/example_win32_directx11
+          git config user.name "Aurora Fix"
+          git config user.email "aurora@users.noreply.github.com"
+          git add menufn/source/examples/example_win32_directx11/aurora_pages.cpp
+          git commit -m "Round 23: Wall Retake two-row sequence also at 1024 width"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main
+            git rebase -q origin/main || { git rebase --abort || true; }
+            git push -q origin HEAD:main && break
+            sleep 3
+          done
