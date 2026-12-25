@@ -7,7 +7,7 @@ on:
       - 'menufn/tools/**'
       - 'tools/**'
       - 'ci/**'
-      - '.github/workflows/aurora-r24.yml'
+      - '.github/workflows/aurora-r25.yml'
   workflow_dispatch:
 
 permissions:
@@ -31,8 +31,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Run Aurora round 24 pipeline
+      - name: Run Aurora round 25 pipeline
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash ci/aurora-round24.sh
+        run: bash ci/aurora-round25.sh

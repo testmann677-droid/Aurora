@@ -1,0 +1,22 @@
+Aurora round 25 ratings (1 to 10, post-fix scores from the 80 reviewer pass)
+
+Home 8.8
+Drag Edit 8.8
+Rapid Edit 8.8
+Edit Style 8.8
+Pickup 8.8
+Auto Build 8.8
+Wall Retake 8.8
+Prefire 8.8
+Crosshairs 8.8
+Keybinds Bindings 8.8
+Keybinds Hotkeys 8.8
+Settings General 8.8
+Settings Window 8.9
+Settings Configs 8.8
+Settings Updates 8.8
+Popups and overlays 8.8
+Average: 8.81
+Round 24 floor: 8.84 (not cleared)
+Target 8.9: not reached this round
+No tab under 8.8: PASS
