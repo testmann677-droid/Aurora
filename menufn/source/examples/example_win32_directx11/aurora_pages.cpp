@@ -1508,6 +1508,17 @@ static void AuroraCrosshairSliderRow(ImDrawList* draw, const char* id, const cha
     float* value, float minValue, float maxValue, const char* valueFormat,
     float x, float y, float width, const char* tip = nullptr, float step = 0.f);
 
+static float g_settingsRowLimit = 0.f;
+static float g_settingsLastFullRow = 0.f;
+static void AuroraSettingsRowDone()
+{
+    if (g_settingsRowLimit <= 0.f)
+        return;
+    const float endY = ImGui::GetCursorScreenPos().y;
+    if (endY <= g_settingsRowLimit + 0.5f)
+        g_settingsLastFullRow = ImMax(g_settingsLastFullRow, endY);
+}
+
 static void AuroraSettingsToggleRow(ImDrawList* draw, const char* id, const char* label, bool* value,
     const char* tip)
 {
@@ -1530,13 +1541,14 @@ static void AuroraSettingsToggleRow(ImDrawList* draw, const char* id, const char
     if (hovered && tip)
         AuroraSetTip(tip);
     draw->AddText(AuroraFont(small_font), aurora_font_label, ImVec2(start.x, start.y + 10.f),
-        AuroraToneU32(hovered ? 0.92f : 0.84f), label);
+        AuroraToneU32(hovered ? 0.96f : 0.90f), label);
     const ImRect toggle(ImVec2(start.x + width - 40.f, start.y + 8.f),
         ImVec2(start.x + width, start.y + 30.f));
     AuroraCrosshairSwitch(draw, "##switch", toggle, value);
     draw->AddLine(ImVec2(start.x, start.y + rowH - 0.5f), ImVec2(start.x + width, start.y + rowH - 0.5f),
         AuroraToneU32(0.12f), 1.f);
     ImGui::SetCursorScreenPos(ImVec2(start.x, start.y + rowH));
+    AuroraSettingsRowDone();
     ImGui::PopID();
 }
 
@@ -1562,6 +1574,7 @@ static void AuroraSettingsToggleSub(ImDrawList* draw, const char* id, const char
         ImVec2(start.x + width, start.y + 31.f));
     AuroraCrosshairSwitch(draw, "##switch", toggle, value);
     ImGui::SetCursorScreenPos(ImVec2(start.x, start.y + rowH));
+    AuroraSettingsRowDone();
     ImGui::PopID();
 }
 
@@ -1577,6 +1590,7 @@ static void AuroraSettingsSliderRow(ImDrawList* draw, const char* id, const char
     draw->AddLine(ImVec2(start.x, start.y + 51.5f), ImVec2(start.x + width, start.y + 51.5f),
         AuroraToneU32(0.12f), 1.f);
     ImGui::SetCursorScreenPos(ImVec2(start.x, start.y + 52.f));
+    AuroraSettingsRowDone();
 }
 
 static void AuroraSettingsSectionTabs(ImDrawList* draw, const ImRect& content)
@@ -2496,7 +2510,14 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
     ImRect card(ImVec2(content.Min.x, content.Min.y + 44.f),
         ImVec2(content.Max.x - 16.f, content.Max.y));
     if (g_settingsSection == 3)
-        card.Max.y = ImMin(card.Max.y, card.Min.y + 320.f);
+    {
+        // Round 29: the Updates card fits its rows and sits centred in the
+        // free page space, so the page no longer trails off below it.
+        const float updatesCardH = 292.f;
+        const float updatesFree = ImMax(0.f, (content.Max.y - (content.Min.y + 44.f)) - updatesCardH);
+        card.Min.y += updatesFree * 0.5f;
+        card.Max.y = card.Min.y + updatesCardH;
+    }
     AuroraCard(draw, card);
 
     const float padding = 16.f;
@@ -2576,6 +2597,8 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
         : g_settingsSection == 2 ? "##AuroraSettingsConfigs" : "##AuroraSettingsUpdates";
     // The built-in child scrollbar is hidden; the custom bar is drawn outside
     // the card edge on the parent draw list below.
+    g_settingsRowLimit = childRect.Max.y - 0.5f;
+    g_settingsLastFullRow = 0.f;
     ImGui::BeginChild(settingsChildId,
         childRect.GetSize(), true, ImGuiWindowFlags_AlwaysUseWindowPadding | ImGuiWindowFlags_NoScrollbar);
     // Custom rows draw themselves, so they must use the child's clipped draw list.
@@ -2589,8 +2612,9 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
         draw->AddText(AuroraFont(aurora_semibold_font), 15.f, ImVec2(pos.x, pos.y),
             AuroraToneU32(0.96f), title);
         ImGui::Dummy(ImVec2(0.f, 16.f + windowSpread * 0.5f));
+        AuroraSettingsRowDone();
     };
-    auto rowGap = [&]() { ImGui::Dummy(ImVec2(0.f, 3.f)); };
+    auto rowGap = [&]() { ImGui::Dummy(ImVec2(0.f, 3.f)); AuroraSettingsRowDone(); };
 
     const bool showBackgroundSection = AuroraSettingsMatches({ "background", "starfield", "star", "particles", "god rays", "density", "speed", "brightness", "size" });
     const bool showMotionSection = AuroraSettingsMatches({ "motion", "tab", "sweep", "shine", "sheen", "reduced" });
@@ -2663,7 +2687,10 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
         if (showAppearanceSection)
             section("Appearance");
         if (AuroraSettingsMatches({ "main color" }))
+        {
             AuroraColorRow(draw, "##MainColorRow", "Main color", main_color, 0);
+            AuroraSettingsRowDone();
+        }
         if (AuroraSettingsMatches({ "accent", "accent color" }))
         {
             const ImVec2 accentPos = ImGui::GetCursorScreenPos();
@@ -2673,6 +2700,7 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
             // Leave a small gap so the row below the accent swatches starts
             // past the bottom of the visible list instead of being cut.
             ImGui::SetCursorScreenPos(ImVec2(accentPos.x, accentPos.y + 84.f));
+            AuroraSettingsRowDone();
         }
         float opacity = static_cast<float>(aurora_background_opacity);
         AuroraSettingsSliderRow(draw, "##BackgroundOpacity", "Background opacity", &opacity, 0.f, 100.f, "%.0f%%",
@@ -2694,6 +2722,7 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
             ImGui::SetCursorScreenPos(fieldMin);
             AuroraSoundDropdown("##HoverSound", aurora_hover_sound_index, sounds, ImVec2(fieldWidth, 32.f));
             ImGui::SetCursorScreenPos(ImVec2(rowStart.x, rowStart.y + 43.f));
+            AuroraSettingsRowDone();
         }
         if (AuroraSettingsMatches({ "volume", "sound" }))
         {
@@ -2710,6 +2739,7 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
             draw->AddLine(ImVec2(childRect.Min.x + padding, volumeY + 50.f),
                 ImVec2(childRect.Min.x + padding + controlWidth, volumeY + 50.f), AuroraToneU32(0.12f), 1.f);
             ImGui::SetCursorScreenPos(ImVec2(childRect.Min.x + padding, volumeY + 51.f));
+            AuroraSettingsRowDone();
         }
         if (showSoundSection && AuroraSettingsMatches({ "macro", "feature", "on", "off", "beep", "preview", "sound", "cue", "tone" }))
         {
@@ -2753,6 +2783,7 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
                         AuroraToneU32(0.80f + selected * 0.16f), name.c_str());
                 }
                 ImGui::SetCursorScreenPos(ImVec2(rowStart.x, rowStart.y + chipHeight + 12.f));
+                AuroraSettingsRowDone();
             }
             AuroraFeatureSoundSettings fs = AuroraAudioGetFeatureSound(soundFeature);
             if (AuroraSettingsMatches({ "cue", "sound", "tone", "sample", "select" }))
@@ -2821,6 +2852,7 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
                 stepButton(nextRect, ">", 1);
                 ImGui::PopID();
                 ImGui::SetCursorScreenPos(ImVec2(rowStart.x, rowStart.y + 46.f));
+                AuroraSettingsRowDone();
             }
             bool onEnabled = fs.onEnabled;
             bool offEnabled = fs.offEnabled;
@@ -2861,6 +2893,7 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
                         AuroraToneU32(0.90f), labels[b]);
                 }
                 ImGui::SetCursorScreenPos(ImVec2(rowStart.x, rowStart.y + 42.f));
+                AuroraSettingsRowDone();
             }
         }
         rowGap();
@@ -2982,6 +3015,22 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
     const float scrollMax = ImGui::GetScrollMaxY();
     const float scrollY = ImGui::GetScrollY();
     const float scrollViewHeight = ImGui::GetWindowHeight();
+    if (g_settingsSection == 0 && g_settingsLastFullRow > 0.f)
+    {
+        // Round 29: end the list on the last full row. Hide any part of the
+        // next row with the solid card surface instead of a soft fade, and
+        // catch clicks in that blank strip so no hidden row reacts.
+        if (g_settingsLastFullRow < childRect.Max.y - 0.5f)
+        {
+            const ImRect maskRect(ImVec2(card.Min.x + 4.f, g_settingsLastFullRow),
+                ImVec2(card.Max.x - 12.f, childRect.Max.y));
+            draw->AddRectFilled(maskRect.Min, maskRect.Max,
+                ImGui::GetColorU32(AuroraSurface(0.80f)));
+            ImGui::SetCursorScreenPos(maskRect.Min);
+            ImGui::InvisibleButton("##SettingsEndMask", maskRect.GetSize());
+        }
+    }
+    else if (g_settingsSection != 1)
     {
         const ImVec4 fadeBottom = AuroraSurface(0.80f);
         const ImU32 transparent = ImGui::GetColorU32(ImVec4(fadeBottom.x, fadeBottom.y, fadeBottom.z, 0.f));
@@ -3005,9 +3054,9 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
         const float barX = card.Max.x + 6.f;
         ImDrawList* parentDraw = ImGui::GetWindowDrawList();
         parentDraw->AddRectFilled(ImVec2(barX, trackTop), ImVec2(barX + 3.f, trackBottom),
-            AuroraToneU32(0.06f), 2.f);
+            AuroraToneU32(0.09f), 2.f);
         parentDraw->AddRectFilled(ImVec2(barX - 1.f, thumbTop), ImVec2(barX + 4.f, thumbTop + thumbHeight),
-            AuroraToneU32(0.30f), 3.f);
+            AuroraToneU32(0.44f), 3.f);
     }
     ImGui::PopStyleColor(5);
     ImGui::PopStyleVar(4);
@@ -3939,7 +3988,6 @@ void AuroraDrawKeybindsPage(ImDrawList* draw, const ImRect& content)
     ImDrawList* listDraw = ImGui::GetWindowDrawList();
     const float rowWidth = ImGui::GetContentRegionAvail().x - 8.f;
     const float boxHeight = 30.f;
-    const float boxWidth = 160.f;
     const float boxGap = 8.f;
     const float clearWidth = 32.f;
     int lastGroup = -1;
@@ -3956,8 +4004,8 @@ void AuroraDrawKeybindsPage(ImDrawList* draw, const ImRect& content)
             const ImVec2 groupPos = ImGui::GetCursorScreenPos();
             listDraw->AddRectFilled(ImVec2(groupPos.x, groupPos.y + 18.f), ImVec2(groupPos.x + 2.f, groupPos.y + 34.f),
                 AuroraAccentColorU32(0.88f), 1.f);
-            listDraw->AddText(AuroraFont(aurora_semibold_font), 14.f, ImVec2(groupPos.x + 12.f, groupPos.y + 18.f),
-                AuroraToneU32(0.94f), kAuroraKeybindGroups[definition.group]);
+            listDraw->AddText(AuroraFont(aurora_semibold_font), 15.f, ImVec2(groupPos.x + 12.f, groupPos.y + 17.f),
+                AuroraToneU32(0.96f), kAuroraKeybindGroups[definition.group]);
             ImGui::Dummy(ImVec2(rowWidth, kbGroupH));
         }
 
@@ -3966,12 +4014,23 @@ void AuroraDrawKeybindsPage(ImDrawList* draw, const ImRect& content)
         const ImVec2 nextRow = ImGui::GetCursorScreenPos();
         const bool activeRow = g_bindCaptureRow == row;
         const float boxTop = rowMin.y + (rowHeight - boxHeight) * 0.5f;
-        float right = rowMin.x + rowWidth;
+        const float right = rowMin.x + rowWidth;
         const ImRect clearRect(ImVec2(right - clearWidth, boxTop), ImVec2(right, boxTop + boxHeight));
-        right = clearRect.Min.x - boxGap;
-        const ImRect slot2Rect(ImVec2(right - boxWidth, boxTop), ImVec2(right, boxTop + boxHeight));
-        right = slot2Rect.Min.x - boxGap;
-        const ImRect slot1Rect(ImVec2(right - boxWidth, boxTop), ImVec2(right, boxTop + boxHeight));
+        const bool weaponRow = row >= 14 && row <= 18;
+        std::string weaponLabel = weaponRow ? AuroraWeaponTypeName(aurora_weapon_types[row - 14]) : definition.label;
+        const float labelMax = ImMax(40.f, ImMin(240.f, rowWidth * 0.40f));
+        const std::string rowLabel = AuroraCrosshairFitText(AuroraFont(aurora_semibold_font),
+            16.f, weaponLabel.c_str(), labelMax);
+        // Round 29: start the key chips 16 px after the label, the same
+        // label-to-control gap the slider rows use, and share the rest of
+        // the row between the two slots and the clear button.
+        const float labelUsed = AuroraTextWidth(AuroraFont(aurora_semibold_font), 16.f, rowLabel.c_str());
+        const float chipsLeft = rowMin.x + 12.f + labelUsed + 16.f;
+        const float chipsAvail = ImMax(140.f, clearRect.Min.x - boxGap - chipsLeft);
+        const float slotWidth = ImMax(66.f, (chipsAvail - boxGap) * 0.5f);
+        const ImRect slot1Rect(ImVec2(chipsLeft, boxTop), ImVec2(chipsLeft + slotWidth, boxTop + boxHeight));
+        const ImRect slot2Rect(ImVec2(slot1Rect.Max.x + boxGap, boxTop),
+            ImVec2(slot1Rect.Max.x + boxGap + slotWidth, boxTop + boxHeight));
 
         if (activeRow)
         {
@@ -3988,19 +4047,15 @@ void AuroraDrawKeybindsPage(ImDrawList* draw, const ImRect& content)
         listDraw->AddLine(ImVec2(rowMin.x, rowMin.y + rowHeight - 0.5f),
             ImVec2(rowMin.x + rowWidth, rowMin.y + rowHeight - 0.5f), AuroraToneU32(0.10f), 1.f);
 
-        const float labelMax = ImMax(40.f, slot1Rect.Min.x - rowMin.x - 24.f);
-        const bool weaponRow = row >= 14 && row <= 18;
-        std::string weaponLabel = weaponRow ? AuroraWeaponTypeName(aurora_weapon_types[row - 14]) : definition.label;
-        const std::string rowLabel = AuroraCrosshairFitText(AuroraFont(aurora_semibold_font),
-            16.f, weaponLabel.c_str(), labelMax);
+        const float kbLabelH = AuroraFont(aurora_semibold_font)->CalcTextSizeA(16.f, FLT_MAX, 0.f, rowLabel.c_str()).y;
         listDraw->AddText(AuroraFont(aurora_semibold_font), 16.f,
-            ImVec2(rowMin.x + 12.f, rowMin.y + 12.f),
-            AuroraToneU32(0.86f), rowLabel.c_str());
+            ImVec2(rowMin.x + 12.f, rowMin.y + (rowHeight - kbLabelH) * 0.5f),
+            AuroraToneU32(0.94f), rowLabel.c_str());
 
         if (weaponRow)
         {
             ImGui::SetCursorScreenPos(ImVec2(rowMin.x + 6.f, rowMin.y + 2.f));
-            ImGui::InvisibleButton("##weaponType", ImVec2(labelMax - 2.f, rowHeight - 4.f));
+            ImGui::InvisibleButton("##weaponType", ImVec2(labelUsed + 8.f, rowHeight - 4.f));
             if (ImGui::IsItemHovered())
             {
                 ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
@@ -4070,14 +4125,14 @@ void AuroraDrawKeybindsPage(ImDrawList* draw, const ImRect& content)
             const bool bound = !label.empty();
             ImVec4 fill = bound
                 ? AuroraControlSurface(0.34f + hover * 0.18f)
-                : AuroraControlSurface(0.24f + hover * 0.20f);
+                : AuroraControlSurface(0.30f + hover * 0.20f);
             if (capturing)
                 fill = ImLerp(AuroraControlSurface(0.38f), AuroraAccentTone(), 0.18f);
             listDraw->AddRectFilled(rect.Min, rect.Max, ImGui::GetColorU32(fill), 8.f);
             listDraw->AddRect(rect.Min, rect.Max,
                 capturing ? AuroraAccentColorU32(0.92f)
                 : bound ? AuroraAccentColorU32(0.42f + hover * 0.22f)
-                : AuroraToneU32(0.10f + hover * 0.12f),
+                : AuroraToneU32(0.20f + hover * 0.14f),
                 8.f, 0, capturing ? 1.6f : 1.f);
             if (bound && !capturing)
                 listDraw->AddRectFilled(ImVec2(rect.Min.x + 1.f, rect.Min.y + 5.f),
@@ -4134,7 +4189,7 @@ void AuroraDrawKeybindsPage(ImDrawList* draw, const ImRect& content)
             AuroraToneU32(0.10f + clearHover * 0.10f), 8.f, 0, 1.f);
         const float clearIcon = 15.f;
         const ImVec2 clearIconMin = clearRect.GetCenter() - ImVec2(clearIcon * 0.5f, clearIcon * 0.5f);
-        const ImU32 clearIconColor = AuroraToneU32(0.50f + clearHover * 0.30f);
+        const ImU32 clearIconColor = AuroraToneU32(0.62f + clearHover * 0.30f);
         AuroraDrawIcon(listDraw, "x", clearIconMin, clearIconMin + ImVec2(clearIcon, clearIcon),
             clearIconColor);
         ImGui::PopID();
@@ -5063,7 +5118,7 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
     AuroraCard(draw, controls, 0.66f, kCardRounding);
 
     draw->AddText(AuroraFont(aurora_section_font), aurora_font_label, preview.Min + ImVec2(14.f, 9.f),
-        AuroraToneU32(0.88f), "Live preview");
+        AuroraToneU32(0.94f), "Live preview");
     const float effectiveWidth = preset.width > 0.f ? preset.width : preset.size;
     const float effectiveHeight = preset.height > 0.f ? preset.height : preset.size;
     char sizeText[48];
@@ -5166,16 +5221,11 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
     // Snap the scrolling viewport to a row boundary so the editor never shows
     // half a row at rest. Row bottoms below the style grid sit at 221, 271,
     // 321, 371, 421 and 471 px from the top of the editor.
-    float editorH = controlsInner.GetHeight();
-    {
-        float snapped = 0.f;
-        const float cleanBottoms[6] = { 221.f, 271.f, 321.f, 371.f, 421.f, 471.f };
-        for (int i = 0; i < 6; ++i)
-            if (cleanBottoms[i] <= editorH)
-                snapped = cleanBottoms[i];
-        if (snapped > 0.f)
-            editorH = snapped;
-    }
+    const float editorRawH = controlsInner.GetHeight();
+    // Round 29: snap the editor to the bottom of the Color/Outline row (371)
+    // or, when there is room, to the bottom of the monitor row (431). Every
+    // visible row is complete and the scrolled rows start below them.
+    float editorH = editorRawH >= 431.f ? 431.f : ImMin(editorRawH, 371.f);
     const ImRect editorRect(controlsInner.Min, ImVec2(controlsInner.Max.x, controlsInner.Min.y + editorH));
     ImGui::SetCursorScreenPos(editorRect.Min);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.f, 0.f));
@@ -5183,7 +5233,7 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
     ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.f, 0.f, 0.f, 0.f));
     ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, ImVec4(1.f, 1.f, 1.f, 0.035f));
     ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, ImVec4(1.f, 1.f, 1.f, 0.26f));
-    ImGui::BeginChild("##CrosshairEditor", editorRect.GetSize(), true, editorRect.GetHeight() < 500.f ? ImGuiWindowFlags_AlwaysVerticalScrollbar : 0);
+    ImGui::BeginChild("##CrosshairEditor", editorRect.GetSize(), true, 0);
     draw = ImGui::GetWindowDrawList();
     draw->PushClipRect(editorRect.Min, editorRect.Max, true);
 
@@ -5191,12 +5241,12 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
     const float width = controlsInner.GetWidth() - 8.f;
     float y = controlsInner.Min.y - ImGui::GetScrollY();
 
-    draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_body, ImVec2(x, y),
-        AuroraToneU32(0.88f), "Crosshair style");
-    y += 14.f;
+    draw->AddText(AuroraFont(aurora_semibold_font), 14.f, ImVec2(x, y),
+        AuroraToneU32(0.94f), "Crosshair style");
+    y += 20.f;
     const float tileGap = 4.f;
     const float tileWidth4 = (width - tileGap * 3.f) / 4.f;
-    const float tileHeight = 26.f;
+    const float tileHeight = 34.f;
     // Round 24: all 12 styles show in a 4 x 3 grid; Plus dot (style 2) was
     // skipped before, so one style could not be picked.
     for (int style = 0; style < kAuroraCrosshairStyleCount; ++style)
@@ -5225,15 +5275,15 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
             : AuroraControlSurface(0.30f + tileHover * 0.20f);
         draw->AddRectFilled(tile.Min, tile.Max, ImGui::GetColorU32(fill), 8.f);
         draw->AddRect(tile.Min, tile.Max,
-            selected ? AuroraAccentColorU32(0.78f) : AuroraToneU32(0.075f + tileHover * 0.085f),
+            selected ? AuroraAccentColorU32(0.78f) : AuroraToneU32(0.13f + tileHover * 0.09f),
             8.f, 0, selected ? 1.6f : 1.f);
         AuroraCrosshairPreset mini = preset;
         mini.style = style;
-        mini.size = 20.f;
-        mini.width = 20.f;
-        mini.height = 20.f;
-        mini.thickness = 1.7f;
-        mini.gap = 3.f;
+        mini.size = 14.f;
+        mini.width = 14.f;
+        mini.height = 14.f;
+        mini.thickness = 1.5f;
+        mini.gap = 2.5f;
         mini.roundness = 0.f;
         mini.outline = false;
         mini.opacity = selected ? 1.f : 0.72f;
@@ -5245,12 +5295,12 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
             mini.dotSize = 2.4f;
         else
             mini.dotSize = 0.f;
-        AuroraCrosshairDraw(draw, ImVec2(tile.GetCenter().x, tile.Min.y + 18.f), mini);
+        AuroraCrosshairDraw(draw, ImVec2(tile.GetCenter().x, tile.Min.y + 10.5f), mini);
         const char* label = AuroraCrosshairStyleName(style);
-        const float labelWidth = AuroraTextWidth(AuroraFont(aurora_tiny_font), aurora_font_caption, label);
-        draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_caption,
-            ImVec2(tile.GetCenter().x - labelWidth * 0.5f, tile.Max.y - 18.f),
-            AuroraToneU32(selected ? 1.f : 0.80f), label);
+        const float labelWidth = AuroraTextWidth(AuroraFont(small_font), 13.f, label);
+        draw->AddText(AuroraFont(small_font), 13.f,
+            ImVec2(tile.GetCenter().x - labelWidth * 0.5f, tile.Min.y + 18.5f),
+            AuroraToneU32(selected ? 1.f : 0.90f), label);
         ImGui::PopID();
     }
     y += (tileHeight + tileGap) * 3.f + 4.f;
@@ -5287,9 +5337,14 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
         "Transparency of the drawn crosshair.", 1.f);
     preset.opacity = opacityPercent / 100.f;
 
-    draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_body, ImVec2(x, y + 2.f),
-        AuroraToneU32(0.88f), "Color");
-    const ImRect colorSwatch(ImVec2(x + width - 54.f, y), ImVec2(x + width, y + 28.f));
+    // Round 29: give Color and Outline one compact row of their own, clear
+    // of the Opacity stepper above and with the swatch beside its label.
+    y += 12.f;
+    draw->AddText(AuroraFont(small_font), aurora_font_body, ImVec2(x, y + 6.f),
+        AuroraToneU32(0.94f), "Color");
+    const float colorLabelW = AuroraTextWidth(AuroraFont(small_font), aurora_font_body, "Color");
+    const ImRect colorSwatch(ImVec2(x + colorLabelW + 14.f, y + 2.f),
+        ImVec2(x + colorLabelW + 14.f + 54.f, y + 30.f));
     ImGui::PushID("##CrosshairColor");
     ImGui::SetCursorScreenPos(colorSwatch.Min);
     ImGui::InvisibleButton("##Swatch", colorSwatch.GetSize());
@@ -5319,14 +5374,15 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
     draw->AddRect(colorSwatch.Min, colorSwatch.Max,
         ImGui::GetColorU32(ImVec4(1.f, 1.f, 1.f, 0.36f + swatchHover * 0.28f)), 8.f, 0, 1.f);
     ImGui::PopID();
-    y += 38.f;
-
-    // Outline controls.
-    const ImRect outlineSwitch(ImVec2(x + width - 34.f, y), ImVec2(x + width, y + 18.f));
-    draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_body, ImVec2(x, y + 1.f),
-        AuroraToneU32(0.88f), "Outline");
+    // Outline sits on the same row, right aligned.
+    const ImRect outlineSwitch(ImVec2(x + width - 34.f, y + 7.f),
+        ImVec2(x + width, y + 25.f));
+    const float outlineLabelW = AuroraTextWidth(AuroraFont(small_font), aurora_font_body, "Outline");
+    draw->AddText(AuroraFont(small_font), aurora_font_body,
+        ImVec2(outlineSwitch.Min.x - 10.f - outlineLabelW, y + 6.f),
+        AuroraToneU32(0.94f), "Outline");
     AuroraCrosshairSwitch(draw, "##OutlineSwitch", outlineSwitch, &preset.outline);
-    y += 26.f;
+    y += 32.f;
     if (preset.outline)
     {
         slider("##OutlineThickness", "Outline thickness", &preset.outlineThickness, 0.5f, 6.f, "%.1f px",
