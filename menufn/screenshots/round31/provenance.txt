@@ -1,6 +1,6 @@
 Aurora build provenance
 timestamp_utc: 
-2026-12-25T21:58:31Z
+2026-12-25T22:29:43Z
 computer: 
 runnervm8z2it
 windows: 
@@ -12,19 +12,19 @@ win25-vs2026
  
 20261213.340.1
 git_commit: 
-f63ea767074387841c174185086cfbd21596bb84
+aa506b297a925be2fd010ecd74f754acf33a1494
 git_run: 
 https://github.com
 /
 testmann677-droid/Aurora
 /actions/runs/
-51853868879
+51856461830
 exe_path: 
 D:\a\Aurora\Aurora\menufn\aurora.exe
 exe_size_bytes: 
 1615872
 exe_sha256: 
-04b03dab126ad86620bf68807a28944f2c79bcbaf5e910e92ea889c6901d51a2
+2c397c3ae5bc3044fab62e04b0bc09e78fe9e3f7d3ee6c980e401efa17f7be95
 resource_count: 
 17
 build_number: 31

@@ -74,7 +74,7 @@ Fresh screenshots were captured at 1280x760 (`full`), 1024x720 (`mid`) and 900x6
 Final `aurora-round31.exe` SHA-256:
 
 ```
-@EXE_SHA256@  aurora-round31.exe
+2c397c3ae5bc3044fab62e04b0bc09e78fe9e3f7d3ee6c980e401efa17f7be95  aurora-round31.exe
 ```
 
 ## Owner check list
