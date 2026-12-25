@@ -1,0 +1,44 @@
+Aurora Round 27 - own ratings from fresh round 27 shots (full, mid, narrow)
+Scale 1-10 (looks, cleanliness, polish combined). Goal: average >= 8.9, no tab under 8.8.
+
+Home ................ 8.8
+Drag Edit ........... 8.9
+Rapid Edit .......... 8.8
+Edit Style .......... 9.0
+Pickup .............. 8.8
+Auto Build .......... 8.9
+Wall Retake ......... 9.0
+Prefire ............. 8.8
+Crosshairs .......... 8.8
+Keybinds Bindings ... 8.8
+Keybinds Hotkeys .... 8.9
+Settings General .... 9.0
+Settings Window ..... 8.8
+Settings Configs .... 8.9
+Settings Updates .... 8.8
+Wall Analyzer ....... 8.9
+Popups .............. 8.8
+
+Average: 8.86 (150.7 / 17). No tab under 8.8.
+Round 26 average was 8.69 (lowest 8.5).
+
+Worst remaining flaw per tab:
+- Home: tall tiles and dim small captions ("No sensor", "1 / 7").
+- Drag Edit: Sequence card still airy at full size; wide chips.
+- Rapid Edit: tall chips before the chip cap; summary rows tall.
+- Edit Style: small dim "1 step" / "Style Normal" captions.
+- Pickup: delay value shown three times; empty band between tiles and slider.
+- Auto Build: Output card still tall with one chip; dim captions.
+- Wall Retake: dim "Sequence" caption; unset key text small.
+- Prefire: dim "Not set" line and small X/Y/W/H captions.
+- Crosshairs: next row peeks cut at mid/narrow; scrollbar over style tiles.
+- Keybinds Bindings: last row touches card edge at narrow; wide label gap.
+- Keybinds Hotkeys: dim unassigned key labels; row gaps wider than column gaps.
+- Settings General: off toggles low contrast; section titles close to dividers.
+- Settings Window: quiet band under last toggle at full size.
+- Settings Configs: small dim captions; grid not filling card height at full.
+- Settings Updates: card small; "Check for updates" button left aligned.
+- Wall Analyzer: Scan and Close unequal widths, left aligned footer.
+- Popups: footers left aligned with unequal button widths in import/export popups.
+
+Agent swarm: 80 reports collected (5 per tab, 16 tabs), waves of 10 agents.
