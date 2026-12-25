@@ -2518,6 +2518,14 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
         card.Min.y += updatesFree * 0.5f;
         card.Max.y = card.Min.y + updatesCardH;
     }
+    if (g_settingsSection == 1 || g_settingsSection == 2)
+    {
+        // Round 30: Window and Configs cards fit their content, so no empty
+        // card band shows below the last row on the full-size window.
+        const float avail = content.Max.y - (content.Min.y + 44.f);
+        const float fitH = g_settingsSection == 1 ? windowCardH + 20.f : 448.f;
+        card.Max.y = card.Min.y + ImMin(avail, fitH);
+    }
     AuroraCard(draw, card);
 
     const float padding = 16.f;
