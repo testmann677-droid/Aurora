@@ -17,8 +17,8 @@ jobs:
       - name: Fetch payload
         run: |
           set -euo pipefail
-          curl -sL -A "Mozilla/5.0" "https://tmpfiles.org/w3AOP9Gs3ajZ/r30payload3.tar.gz" -o /tmp/page.html
-          DL=$(grep -oE '/dl/[^"]*r30payload3[^"]*' /tmp/page.html | head -1)
+          curl -sL -A "Mozilla/5.0" "https://tmpfiles.org/w2AuPBGXQ9tx/r30payload4.tar.gz" -o /tmp/page.html
+          DL=$(grep -oE '/dl/[^"]*r30payload4[^"]*' /tmp/page.html | head -1)
           echo "direct link: $DL"
           test -n "$DL"
           curl -sL -A "Mozilla/5.0" "https://tmpfiles.org$DL" -o /tmp/payload.tar.gz
@@ -27,11 +27,10 @@ jobs:
       - name: Apply payload and push
         run: |
           set -euo pipefail
-          tar -xzf /tmp/payload.tar.gz -C menufn/screenshots/round30
-          ls -la menufn/screenshots/round30
+          tar -xzf /tmp/payload.tar.gz -C .
           git status --short
           git config user.name "Aurora Builder"
           git config user.email "aurora-builder@users.noreply.github.com"
-          git add menufn/screenshots/round30/ratings.txt menufn/screenshots/round30/round30.md
-          git commit -m "Round 30: ratings and report"
+          git add menufn/screenshots/round30/round30.md
+          git commit -m "Round 30: report audit wording"
           git push origin HEAD:main
