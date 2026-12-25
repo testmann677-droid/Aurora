@@ -1,0 +1,38 @@
+name: Aurora build, test, screenshots
+
+on:
+  push:
+    paths:
+      - 'menufn/source/examples/example_win32_directx11/**'
+      - 'menufn/tools/**'
+      - 'tools/**'
+      - 'ci/**'
+      - '.github/workflows/aurora-r28.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aurora-ci
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, test and capture Aurora
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Run Aurora round 28 pipeline
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash ci/aurora-round28.sh
