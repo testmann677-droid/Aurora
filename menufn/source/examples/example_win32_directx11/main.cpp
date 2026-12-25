@@ -6556,9 +6556,10 @@ int main(int, char**)
         ++g_presentsRendered;
         if (!g_captureMode)
         {
-            // Round 28: pace the visible menu to at most 45 frames per second.
-            // This cuts CPU while the menu is open and keeps it smooth. The
-            // hidden fast path never reaches this loop.
+            // Round 29: pace the visible menu by its real CPU cost per frame.
+            // The pacer aims at 78% process CPU (below the round 28 level)
+            // with a 45 fps cap and a 12 fps floor. The hidden fast path
+            // never reaches this loop.
             static LARGE_INTEGER paceFreq = {};
             if (paceFreq.QuadPart == 0)
                 ::QueryPerformanceFrequency(&paceFreq);
@@ -6566,7 +6567,31 @@ int main(int, char**)
             ::QueryPerformanceCounter(&frameEndTick);
             const double frameElapsed = static_cast<double>(frameEndTick.QuadPart - frameStartTick.QuadPart)
                 / static_cast<double>(paceFreq.QuadPart);
-            const double spare = 0.0222 - frameElapsed;
+            static ULONGLONG prevCpu100ns = 0;
+            static double cpuPerFrame = 0.0;
+            FILETIME cpuCreate, cpuExit, cpuKernel, cpuUser;
+            ULONGLONG cpuNow100ns = 0;
+            if (::GetProcessTimes(::GetCurrentProcess(), &cpuCreate, &cpuExit, &cpuKernel, &cpuUser))
+            {
+                ULARGE_INTEGER k, u;
+                k.LowPart = cpuKernel.dwLowDateTime;
+                k.HighPart = cpuKernel.dwHighDateTime;
+                u.LowPart = cpuUser.dwLowDateTime;
+                u.HighPart = cpuUser.dwHighDateTime;
+                cpuNow100ns = k.QuadPart + u.QuadPart;
+            }
+            if (prevCpu100ns > 0 && cpuNow100ns >= prevCpu100ns)
+            {
+                const double frameCpu = static_cast<double>(cpuNow100ns - prevCpu100ns) / 1.0e7;
+                cpuPerFrame = cpuPerFrame > 0.0 ? cpuPerFrame * 0.75 + frameCpu * 0.25 : frameCpu;
+            }
+            prevCpu100ns = cpuNow100ns;
+            double target = cpuPerFrame > 0.0 ? cpuPerFrame / 0.78 : 0.0222;
+            if (target < 0.0222)
+                target = 0.0222;
+            if (target > 0.080)
+                target = 0.080;
+            const double spare = target - frameElapsed;
             if (spare > 0.0005)
                 ::Sleep(static_cast<DWORD>(spare * 1000.0));
         }
