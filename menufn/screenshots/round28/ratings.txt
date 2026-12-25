@@ -1,0 +1,44 @@
+Aurora Round 28 - own ratings from fresh round 28 shots (full, mid, narrow)
+Scale 1-10 (looks, cleanliness, polish combined). Goal: average >= 9.0, no tab under 8.9.
+
+Home ................ 9.0
+Drag Edit ........... 9.0
+Rapid Edit .......... 9.1
+Edit Style .......... 9.0
+Pickup .............. 9.1
+Auto Build .......... 9.0
+Wall Retake ......... 9.1
+Prefire ............. 9.0
+Crosshairs .......... 9.0
+Keybinds Bindings ... 8.9
+Keybinds Hotkeys .... 9.0
+Settings General .... 9.0
+Settings Window ..... 9.1
+Settings Configs .... 9.0
+Settings Updates .... 9.0
+Wall Analyzer ....... 9.0
+Popups .............. 9.0
+
+Average: 9.02 (153.3 / 17). Lowest: 8.9.
+Round 27 average was 8.86, lowest 8.8.
+
+Worst remaining flaw per tab:
+- Home: macro tiles in the lower bar have a little space around the labels.
+- Drag Edit: bottom area above the sound bar is still open at full size.
+- Rapid Edit: slight open area under the centered cards at full size.
+- Edit Style: empty footer band left of the sound controls at full.
+- Pickup: footer On/Off/Beep pills are a little smaller than Preview buttons.
+- Auto Build: sequence chips are still wide at full size.
+- Wall Retake: dim "Off" label in the activation card.
+- Prefire: right Trigger card has a small quiet band under Trigger delay.
+- Crosshairs: scrollbar gutter shows on mid and narrow sizes.
+- Keybinds Bindings: wide label-to-bind gap at full size.
+- Keybinds Hotkeys: unassigned keys are dimmer than active keys (on purpose).
+- Settings General: next row is softly cut at the bottom on mid and narrow.
+- Settings Window: row gaps at full size are large to fill the card.
+- Settings Configs: tile grids keep a small pad above and below at full.
+- Settings Updates: empty page below the card at full size.
+- Wall Analyzer: prompt says "hit the wall 1 time" instead of "once".
+- Popups: saved crosshairs list is short when empty.
+
+Agent swarm: 85 reports (5 per area: 16 tabs plus popups), waves of 10.

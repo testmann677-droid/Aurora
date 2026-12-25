@@ -4771,7 +4771,7 @@ static void AuroraDrawCrosshairPopups()
             ImGui::TextColored(AuroraTone(0.88f), "%s", countText);
             ImGui::SetNextItemWidth(-1.f);
             ImGui::InputTextWithHint("##importCode", "crosshair_... code", g_crosshairImportCode, sizeof(g_crosshairImportCode));
-            if (AuroraProfileButton("Import", 120.f, true))
+            if (AuroraProfileButton("Import", ImGui::GetContentRegionAvail().x, true))
             {
                 AuroraCrosshairPreset imported;
                 if (AuroraCrosshairFromCode(g_crosshairImportCode, imported))
@@ -4881,7 +4881,7 @@ static void AuroraDrawCrosshairPopups()
                 ImGui::PopID();
             }
             if (aurora_crosshair_saved_count == 0)
-                ImGui::TextColored(AuroraTone(0.86f), "No saved crosshairs yet");
+                ImGui::TextColored(AuroraTone(0.95f), "No saved crosshairs yet");
             ImGui::EndChild();
             ImGui::PopStyleColor();
             ImGui::PopStyleVar();
@@ -5193,10 +5193,10 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
 
     draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_body, ImVec2(x, y),
         AuroraToneU32(0.88f), "Crosshair style");
-    y += 20.f;
+    y += 14.f;
     const float tileGap = 4.f;
     const float tileWidth4 = (width - tileGap * 3.f) / 4.f;
-    const float tileHeight = 30.f;
+    const float tileHeight = 26.f;
     // Round 24: all 12 styles show in a 4 x 3 grid; Plus dot (style 2) was
     // skipped before, so one style could not be picked.
     for (int style = 0; style < kAuroraCrosshairStyleCount; ++style)
@@ -5259,7 +5259,7 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
         const char* format, const char* tip, float step)
     {
         AuroraCrosshairSliderRow(draw, id, label, value, minValue, maxValue, format, x, y, width, tip, step);
-        y += 29.f;
+        y += 27.f;
     };
 
     slider("##Thickness", "Thickness", &preset.thickness, 0.5f, 16.f, "%.1f px",
@@ -6027,20 +6027,20 @@ static void AuroraDrawEditStylePageBody(ImDrawList* draw, const ImRect& content)
         AuroraCard(draw, seqCard, 0.86f, kCardRounding);
         const float sx = seqCard.Min.x + pad;
         const float sw = seqCard.GetWidth() - pad * 2.f;
-        draw->AddText(AuroraFont(aurora_tiny_font), 13.f, ImVec2(sx, seqCard.Min.y + pad),
-            AuroraToneU32(0.90f), "Sequence");
+        draw->AddText(AuroraFont(aurora_tiny_font), 14.f, ImVec2(sx, seqCard.Min.y + pad),
+            AuroraToneU32(0.97f), "Sequence");
         char stepCountLabel[24] = {};
         std::snprintf(stepCountLabel, sizeof(stepCountLabel), static_cast<int>(steps.size()) == 1 ? "1 step" : "%d steps", static_cast<int>(steps.size()));
-        const float titleW = AuroraTextWidth(AuroraFont(aurora_tiny_font), 13.f, "Sequence");
-        draw->AddText(AuroraFont(aurora_tiny_font), 12.f,
-            ImVec2(sx + titleW + 8.f, seqCard.Min.y + pad + 1.f),
-            AuroraToneU32(0.86f), stepCountLabel);
+        const float titleW = AuroraTextWidth(AuroraFont(aurora_tiny_font), 14.f, "Sequence");
+        draw->AddText(AuroraFont(aurora_tiny_font), 14.f,
+            ImVec2(sx + titleW + 8.f, seqCard.Min.y + pad),
+            AuroraToneU32(0.97f), stepCountLabel);
         char styleBadge[64] = {};
         std::snprintf(styleBadge, sizeof(styleBadge), "Style: %s", styleNames[styleIndex]);
-        const float badgeW = AuroraTextWidth(AuroraFont(aurora_tiny_font), 13.f, styleBadge);
-        draw->AddText(AuroraFont(aurora_tiny_font), 13.f,
+        const float badgeW = AuroraTextWidth(AuroraFont(aurora_tiny_font), 14.f, styleBadge);
+        draw->AddText(AuroraFont(aurora_tiny_font), 14.f,
             ImVec2(seqCard.Max.x - pad - badgeW, seqCard.Min.y + pad),
-            AuroraToneU32(0.90f), styleBadge);
+            AuroraToneU32(0.97f), styleBadge);
 
         const float chipGap = 56.f;
         const int stepCount = static_cast<int>(steps.size());
@@ -6665,7 +6665,7 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
     sequence.push_back(missingConfirmBind ? "Click to set key" : confirmLabel);
 
     const float sequenceHeight = 44.f;
-    const float arrowGap = 40.f;
+    const float arrowGap = 56.f;
     const float seqTitleH = AuroraFont(aurora_section_font)->CalcTextSizeA(aurora_font_label, FLT_MAX, 0.f, "Sequence").y;
     const float sequenceCardMinH = 12.f + seqTitleH + 8.f + sequenceHeight + 12.f;
     const ImRect sequenceCard(ImVec2(content.Min.x, top + topCardH + gap),
@@ -8826,14 +8826,14 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
         const char* text = wallView.open ? wallView.prompt.c_str()
             : wallReady ? "Wall detected. Ready to arm Prefire." : "Not set. Open the analyzer to begin.";
         const ImVec4 tone = wallView.open
-            ? (wallView.scanning ? AuroraAccentTone() : wallView.failed ? ImVec4(0.66f, 0.66f, 0.66f, 1.f) : AuroraTone(0.90f))
-            : (wallReady ? ImVec4(0.93f, 0.93f, 0.95f, 1.f) : ImVec4(0.86f, 0.86f, 0.88f, 1.f));
+            ? (wallView.scanning ? AuroraAccentTone() : wallView.failed ? ImVec4(0.88f, 0.88f, 0.90f, 1.f) : AuroraTone(0.96f))
+            : (wallReady ? ImVec4(0.97f, 0.97f, 0.98f, 1.f) : ImVec4(0.94f, 0.94f, 0.96f, 1.f));
         const float dotY = statusBox.GetCenter().y;
         draw->AddCircleFilled(ImVec2(statusBox.Min.x + 14.f, dotY), 3.0f, ImGui::GetColorU32(tone), 12);
-        const std::string fitted = AuroraCrosshairFitText(AuroraFont(aurora_tiny_font), aurora_font_caption,
+        const std::string fitted = AuroraCrosshairFitText(AuroraFont(small_font), 14.f,
             text, statusBox.GetWidth() - 38.f);
-        draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_caption,
-            ImVec2(statusBox.Min.x + 26.f, dotY - 7.f), ImGui::GetColorU32(tone), fitted.c_str());
+        draw->AddText(AuroraFont(small_font), 14.f,
+            ImVec2(statusBox.Min.x + 26.f, dotY - 8.f), ImGui::GetColorU32(tone), fitted.c_str());
     }
     y = prefireRowTop[2];
 
