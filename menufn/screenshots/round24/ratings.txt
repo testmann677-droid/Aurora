@@ -1,0 +1,26 @@
+Aurora round 24 ratings (1 to 10, fresh screenshots at 900x680, 1024x720 and 1280x760)
+
+Per tab (looks, cleanliness, polish):
+Home 8.9
+Drag Edit 8.8
+Rapid Edit 8.9
+Edit Style 8.8
+Pickup 8.8
+Auto Build 8.9
+Wall Retake 8.8
+Prefire 8.8
+Crosshairs 9.0
+Keybinds Bindings 8.8
+Keybinds Hotkeys 8.8
+Settings General 8.9
+Settings Window 9.0
+Settings Configs 8.9
+Settings Updates 8.8
+Popups and overlays 8.8
+Average: 8.84
+Required minimum: 8.70 -> PASS
+
+Per size:
+narrow 900x680: 8.8
+mid 1024x720: 8.8
+full 1280x760: 8.9
