@@ -1,0 +1,25 @@
+name: Aurora backup tag
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create dated backup tag
+        run: |
+          set -euo pipefail
+          TAG="backup-$(date -u +%Y-%m-%d-%H%M)"
+          git config user.name "Aurora Builder"
+          git config user.email "aurora-builder@users.noreply.github.com"
+          git tag "$TAG"
+          git push origin "$TAG"
+          echo "TAG=$TAG" >> "$GITHUB_STEP_SUMMARY"
