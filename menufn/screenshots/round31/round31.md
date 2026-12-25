@@ -36,10 +36,10 @@ Round 31 is the bug and speed round. It fixes real control and layout bugs, lowe
 | Gate | Round 30 | Round 31 | Limit |
 | --- | ---: | ---: | --- |
 | Menu hidden / armed | 0 frames, 0.000% CPU | 0 frames, 0.000% CPU (all 8 armed cases) | 0 frames, 0.000% CPU |
-| Menu open CPU | 62.813% | 43.438% | <= 62.8% |
-| Menu open RAM working set | 21.19 MB | 17.55 MB | <= 21.19 MB |
-| Menu open private memory | 72.54 MB | 71.02 MB | <= 72.54 MB |
-| Menu open frames (5 s) | 112 | 98 | about 112 (gate 95-135) |
+| Menu open CPU | 62.813% | 35.095% | <= 62.8% |
+| Menu open RAM working set | 21.19 MB | 17.84 MB | <= 21.19 MB |
+| Menu open private memory | 72.54 MB | 72.13 MB | <= 72.54 MB |
+| Menu open frames (5 s) | 112 | 106 | about 112 (gate 95-135) |
 | Audio device while idle | 0 | 0 | closed |
 | HUD | under 1% | under 1% (unchanged path, no new work) | under 1% |
 | Self-test | 166 checks, 0 failures | 180 checks, 0 failures | 166 checks, 0 failures |
