@@ -257,9 +257,9 @@ namespace
 
     void WakeWorker()
     {
-        // Taking the work lock closes the lost-wakeup window; try_lock keeps a
-        // caller that already holds it from deadlocking.
-        { std::unique_lock<std::mutex> lock(g_workMutex, std::try_to_lock); }
+        // Round 31: take the work lock for real so a state change can never be
+        // lost between the worker predicate check and its wait.
+        { std::lock_guard<std::mutex> lock(g_workMutex); }
         g_workCv.notify_all();
     }
 
@@ -280,6 +280,8 @@ namespace
     void ToggleAutoHold()
     {
         std::lock_guard<std::mutex> lock(g_autoMutex);
+        if (!g_autoBuildEnabled.load(std::memory_order_relaxed))
+            return;
         const int code = g_autoBuild.load(std::memory_order_relaxed);
         if (code <= 0)
         {
@@ -904,6 +906,12 @@ void AuroraUtilityStop()
 
     ClearHeldStates();
     ReleaseAutoHold();
+    ReleaseWallHold();
+    g_rapidKeyDown = false;
+    g_rapidResetKeyDown = false;
+    g_pickupKeyDown = false;
+    g_autoKeyDown = false;
+    g_wallKeyDown.store(false, std::memory_order_relaxed);
     g_stop.store(true, std::memory_order_relaxed);
     WakeWorker();
     if (g_hookThreadId != 0)
@@ -941,6 +949,10 @@ void AuroraUtilitySetPauseWhenMenuOpen(bool pause)
 
 void AuroraUtilitySetBindings(const AuroraUtilityBindings& bindings)
 {
+    g_rapidKeyDown = false;
+    g_rapidResetKeyDown = false;
+    g_pickupKeyDown = false;
+    g_autoKeyDown = false;
     const int previousAuto = g_autoBuild.load(std::memory_order_relaxed);
     if (previousAuto != bindings.autoBuild && g_autoBuildHolding.load(std::memory_order_relaxed))
     {
@@ -996,6 +1008,7 @@ void AuroraUtilitySetRapidEnabled(bool enabled)
 {
     if (!enabled)
     {
+        g_rapidKeyDown = false;
         g_rapidHeld.store(false, std::memory_order_relaxed);
         WakeWorker();
     }
@@ -1048,6 +1061,7 @@ void AuroraUtilitySetRapidResetEnabled(bool enabled)
 {
     if (!enabled)
     {
+        g_rapidResetKeyDown = false;
         g_rapidResetHeld.store(false, std::memory_order_relaxed);
         WakeWorker();
     }
@@ -1057,7 +1071,8 @@ void AuroraUtilitySetRapidResetEnabled(bool enabled)
         g_rapidHeld.store(false, std::memory_order_relaxed);
         WakeWorker();
     }
-    g_rapidResetEnabled.store(enabled, std::memory_order_relaxed);
+    if (g_rapidResetEnabled.exchange(enabled, std::memory_order_relaxed) != enabled)
+        AuroraAudioCue(AuroraSoundFeatureRapidEdit, enabled);
 }
 
 bool AuroraUtilityRapidResetEnabled()
@@ -1099,6 +1114,7 @@ void AuroraUtilitySetPickupEnabled(bool enabled)
 {
     if (!enabled)
     {
+        g_pickupKeyDown = false;
         g_pickupHeld.store(false, std::memory_order_relaxed);
         WakeWorker();
     }
@@ -1125,7 +1141,8 @@ int AuroraUtilityPickupDelayTenths()
 
 void AuroraUtilitySetPickupDelayMs(int milliseconds)
 {
-    g_pickupDelayTenths.store(std::clamp(milliseconds * 10, 1, 2500), std::memory_order_relaxed);
+    const long long clamped = std::clamp(static_cast<long long>(milliseconds), 0LL, 250LL);
+    g_pickupDelayTenths.store(static_cast<int>(std::clamp(clamped * 10, 1LL, 2500LL)), std::memory_order_relaxed);
 }
 
 int AuroraUtilityPickupDelayMs()
@@ -1145,7 +1162,8 @@ int AuroraUtilityPickupMeasuredTenths()
 
 void AuroraUtilitySetPickupTrigger(int code)
 {
-    g_pickupTrigger.store(code > 0 ? code : 0, std::memory_order_relaxed);
+    g_pickupKeyDown = false;
+    g_pickupTrigger.store(code > 0 && code <= 255 ? code : 0, std::memory_order_relaxed);
 }
 
 int AuroraUtilityPickupTrigger()
@@ -1156,7 +1174,12 @@ int AuroraUtilityPickupTrigger()
 void AuroraUtilitySetAutoBuildEnabled(bool enabled)
 {
     if (!enabled)
+    {
+        g_autoKeyDown = false;
+        g_autoBuildPulse.store(0, std::memory_order_relaxed);
         ReleaseAutoHold();
+        WakeWorker();
+    }
     if (g_autoBuildEnabled.exchange(enabled, std::memory_order_relaxed) != enabled)
         AuroraAudioCue(AuroraSoundFeatureAutoBuild, enabled);
 }
@@ -1178,7 +1201,8 @@ int AuroraUtilityAutoBuildSlot()
 
 void AuroraUtilitySetAutoBuildTrigger(int code)
 {
-    g_autoBuildTrigger.store(code > 0 ? code : 0, std::memory_order_relaxed);
+    g_autoKeyDown = false;
+    g_autoBuildTrigger.store(code > 0 && code <= 255 ? code : 0, std::memory_order_relaxed);
 }
 
 int AuroraUtilityAutoBuildTrigger()
@@ -1201,6 +1225,7 @@ bool AuroraUtilityWallRetakeEnabled()
 
 void AuroraUtilitySetWallRetakeActivation(int code)
 {
+    g_wallKeyDown.store(false, std::memory_order_relaxed);
     g_wallActivation.store(code > 0 && code <= 255 ? code : 0, std::memory_order_relaxed);
 }
 

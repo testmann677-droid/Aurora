@@ -27,6 +27,8 @@ struct AuroraSystemStats
 void AuroraSystemMonitorStart();
 void AuroraSystemMonitorStop();
 AuroraSystemStats AuroraSystemGetStats();
+void AuroraSystemSetTempSensor(int sensor);
+bool AuroraGpuTemperatureValid(unsigned value);
 
 // Stops sampling while the menu is hidden and resumes on demand. Nothing is
 // reading the stats then, and the hardware queries are the expensive part.

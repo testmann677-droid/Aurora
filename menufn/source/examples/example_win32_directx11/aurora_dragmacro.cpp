@@ -710,7 +710,10 @@ void AuroraDragMacroStop()
 {
     if (!g_hookThread.joinable())
         return;
-    g_stop.store(true, std::memory_order_relaxed);
+    {
+        std::lock_guard<std::mutex> lock(g_stateMutex);
+        g_stop.store(true, std::memory_order_relaxed);
+    }
     g_timerCv.notify_all();
     if (g_hookThreadId != 0)
         ::PostThreadMessageW(g_hookThreadId, WM_QUIT, 0, 0);

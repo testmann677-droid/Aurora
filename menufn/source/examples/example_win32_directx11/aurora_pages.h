@@ -109,6 +109,7 @@ float AuroraPageStatusHeader(ImDrawList* draw, const ImRect& content, const char
     bool* hotkeyClicked, bool* clearClicked, const char* tip, bool* stateClicked = nullptr);
 
 void AuroraDrawHomePage(ImDrawList* draw, const ImRect& content, const AuroraSystemStats& stats);
+int AuroraProcessGaugeCap(int count);
 void AuroraSetHomeTempSensor(int sensor);
 int AuroraHomeTempSensor();
 void AuroraSyncEditStyleFromEngine();

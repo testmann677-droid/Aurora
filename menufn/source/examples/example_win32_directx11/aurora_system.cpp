@@ -161,7 +161,7 @@ bool ReadGpuTemperature(float& outCelsius)
     if (g_nvml.temperature(g_nvml.device, 0, &value) != 0)
         return false;
     outCelsius = static_cast<float>(value);
-    return value > 0;
+    return AuroraGpuTemperatureValid(value);
 }
 
 bool ReadGpuMemory(float& outUsedMb, float& outTotalMb)
@@ -317,6 +317,8 @@ struct CpuPerfCounter
 
 CpuPerfCounter g_cpuPerf;
 
+std::atomic<int> g_tempSensorChoice{ 0 };
+
 void MonitorThread()
 {
     CoInitializeEx(nullptr, COINIT_MULTITHREADED);
@@ -334,6 +336,8 @@ void MonitorThread()
     bool wmiAvailable = true;
     int wmiFailures = 0;
     int tick = 0;
+    bool skipCpuSample = false;
+    bool wasIdle = false;
 
     // Publish a usable RAM sample before the first (potentially slow) tick.
     {
@@ -366,7 +370,16 @@ void MonitorThread()
                 return !g_running.load(std::memory_order_relaxed)
                     || !g_idle.load(std::memory_order_relaxed);
             });
+            wasIdle = true;
             continue;
+        }
+        if (wasIdle)
+        {
+            // Round 31: restart the CPU delta after a hidden period, so the
+            // first readout covers one second, not the whole hidden time.
+            wasIdle = false;
+            GetSystemTimes(&previousIdle, &previousKernel, &previousUser);
+            skipCpuSample = true;
         }
 
         AuroraSystemStats stats;
@@ -380,15 +393,19 @@ void MonitorThread()
         FILETIME user = {};
         if (GetSystemTimes(&idle, &kernel, &user))
         {
-            const uint64_t idleValue = FileTimeValue(idle);
-            const uint64_t kernelValue = FileTimeValue(kernel);
-            const uint64_t userValue = FileTimeValue(user);
-            const uint64_t idleDelta = idleValue - FileTimeValue(previousIdle);
-            const uint64_t kernelDelta = kernelValue - FileTimeValue(previousKernel);
-            const uint64_t userDelta = userValue - FileTimeValue(previousUser);
-            const uint64_t total = kernelDelta + userDelta;
-            if (total > 0)
-                stats.cpuPercent = ClampPercent((1.0 - static_cast<double>(idleDelta) / static_cast<double>(total)) * 100.0);
+            if (!skipCpuSample)
+            {
+                const uint64_t idleValue = FileTimeValue(idle);
+                const uint64_t kernelValue = FileTimeValue(kernel);
+                const uint64_t userValue = FileTimeValue(user);
+                const uint64_t idleDelta = idleValue - FileTimeValue(previousIdle);
+                const uint64_t kernelDelta = kernelValue - FileTimeValue(previousKernel);
+                const uint64_t userDelta = userValue - FileTimeValue(previousUser);
+                const uint64_t total = kernelDelta + userDelta;
+                if (total > 0)
+                    stats.cpuPercent = ClampPercent((1.0 - static_cast<double>(idleDelta) / static_cast<double>(total)) * 100.0);
+            }
+            skipCpuSample = false;
             previousIdle = idle;
             previousKernel = kernel;
             previousUser = user;
@@ -458,36 +475,45 @@ void MonitorThread()
         // fresh stats have been published.
         if (tick % 2 == 0)
         {
-            float gpuTemp = 0.f;
-            if (ReadGpuTemperature(gpuTemp))
+            // Round 31: query only the temperature source the Home card shows.
+            // The other source is not sampled and reports not valid.
+            if (g_tempSensorChoice.load(std::memory_order_relaxed) == 0)
             {
-                stats.gpuTempC = gpuTemp;
-                stats.gpuTempValid = true;
+                float gpuTemp = 0.f;
+                if (ReadGpuTemperature(gpuTemp))
+                {
+                    stats.gpuTempC = gpuTemp;
+                    stats.gpuTempValid = true;
+                }
+                else
+                {
+                    stats.gpuTempValid = false;
+                }
+                stats.cpuTempValid = false;
             }
             else
             {
                 stats.gpuTempValid = false;
-            }
-
-            if (wmiAvailable)
-            {
-                float cpuTemp = 0.f;
-                if (QueryCpuTemperature(cpuTemp))
+                if (wmiAvailable)
                 {
-                    stats.cpuTempC = cpuTemp;
-                    stats.cpuTempValid = true;
-                    wmiFailures = 0;
+                    float cpuTemp = 0.f;
+                    if (QueryCpuTemperature(cpuTemp))
+                    {
+                        stats.cpuTempC = cpuTemp;
+                        stats.cpuTempValid = true;
+                        wmiFailures = 0;
+                    }
+                    else
+                    {
+                        stats.cpuTempValid = false;
+                        if (++wmiFailures >= 2)
+                            wmiAvailable = false;
+                    }
                 }
                 else
                 {
                     stats.cpuTempValid = false;
-                    if (++wmiFailures >= 2)
-                        wmiAvailable = false;
                 }
-            }
-            else
-            {
-                stats.cpuTempValid = false;
             }
 
             std::lock_guard<std::mutex> lock(g_statsMutex);
@@ -541,8 +567,17 @@ void AuroraSystemMonitorSetIdle(bool idle)
 {
     if (g_idle.exchange(idle) == idle)
         return;
-    if (!idle)
-        g_waitCv.notify_all();
+    g_waitCv.notify_all();
+}
+
+void AuroraSystemSetTempSensor(int sensor)
+{
+    g_tempSensorChoice.store(sensor != 0 ? 1 : 0, std::memory_order_relaxed);
+}
+
+bool AuroraGpuTemperatureValid(unsigned value)
+{
+    return value >= 1u && value <= 150u;
 }
 
 AuroraSystemStats AuroraSystemGetStats()

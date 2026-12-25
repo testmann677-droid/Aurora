@@ -501,9 +501,17 @@ const char* PercentText(char* buffer, size_t size, float value, bool valid)
 static int g_tempSensor = 0;
 bool aurora_ram_show_bytes = false;
 
+int AuroraProcessGaugeCap(int count)
+{
+    if (count <= 200)
+        return 200;
+    return ((count + 99) / 100) * 100;
+}
+
 void AuroraSetHomeTempSensor(int sensor)
 {
     g_tempSensor = sensor != 0 ? 1 : 0;
+    AuroraSystemSetTempSensor(g_tempSensor);
 }
 
 int AuroraHomeTempSensor()
@@ -599,13 +607,19 @@ void AuroraDrawHomePage(ImDrawList* draw, const ImRect& content, const AuroraSys
     // cards follow their content rhythm, so no blank block sits under the arc.
     const float fullHeroHeight = 148.f;
     const float compactHeroHeight = 44.f;
-    const float heroHeight = sensorValid ? fullHeroHeight : compactHeroHeight;
     const float gaugeReadoutSize = 52.f;
     const float gaugeArcRadius = 26.f;
     const float gaugeLabelH = AuroraFont(small_font)->CalcTextSizeA(aurora_font_label, FLT_MAX, 0.f, "CPU").y;
     const float gaugeNumberH = AuroraFont(aurora_number_font)->CalcTextSizeA(gaugeReadoutSize, FLT_MAX, 0.f, "99%").y;
     const float gaugeArcH = gaugeArcRadius * 2.f;
     const float gaugeHeight = pad + gaugeLabelH + 8.f + gaugeNumberH + 8.f + gaugeArcH + pad;
+    const float macroTileHeight = 78.f;
+    const float macrosBarHeight = 48.f + macroTileHeight * 2.f + 8.f + pad;
+    // Round 31: a valid sensor still uses the compact row when the full hero
+    // would push the Active macros card past the page bottom (900x680 or the
+    // 640 px minimum height).
+    const float fullNeeded = 42.f + fullHeroHeight + gap + gaugeHeight + gap + macrosBarHeight + 8.f;
+    const float heroHeight = (sensorValid && content.GetHeight() >= fullNeeded) ? fullHeroHeight : compactHeroHeight;
 
     ImRect heroCard(ImVec2(content.Min.x, top), ImVec2(content.Max.x, top + heroHeight));
     const float gaugesTop = heroCard.Max.y + gap;
@@ -618,8 +632,6 @@ void AuroraDrawHomePage(ImDrawList* draw, const ImRect& content, const AuroraSys
         gaugeCards[i] = ImRect(ImVec2(cardX, gaugesTop), ImVec2(cardX + gaugeWidth, gaugesTop + gaugeHeight));
     }
     const float macrosTop = gaugesTop + gaugeHeight + gap;
-    const float macroTileHeight = 78.f;
-    const float macrosBarHeight = 48.f + macroTileHeight * 2.f + 8.f + pad;
     const ImRect macrosBar(ImVec2(content.Min.x, macrosTop),
         ImVec2(content.Max.x, ImMax(macrosTop + macrosBarHeight, content.Max.y)));
 
@@ -785,8 +797,10 @@ void AuroraDrawHomePage(ImDrawList* draw, const ImRect& content, const AuroraSys
             if (hovered)
                 ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
             if (ImGui::IsItemClicked())
+            {
                 aurora_ram_show_bytes = !aurora_ram_show_bytes;
                 AuroraRequestConfigSave();
+            }
             ImGui::PopID();
         }
 
@@ -852,7 +866,7 @@ void AuroraDrawHomePage(ImDrawList* draw, const ImRect& content, const AuroraSys
         drawGaugeArc(card, ratio, valid);
     };
 
-    gauge(gaugeCards[0], "CPU", cpuValue, nullptr, cpuPercent / 100.f, true, false);
+    gauge(gaugeCards[0], "CPU", cpuValue, nullptr, cpuPercent / 100.f, stats.sample > 0, false);
     gauge(gaugeCards[1], "GPU", gpuValue, nullptr, gpuPercent / 100.f, stats.gpuPercentValid, false);
     gauge(gaugeCards[2], "RAM", nullptr, nullptr, ramPercent / 100.f, true, true);
     {
@@ -871,7 +885,9 @@ void AuroraDrawHomePage(ImDrawList* draw, const ImRect& content, const AuroraSys
         const ImRect& card = gaugeCards[3];
         draw->AddText(AuroraFont(small_font), aurora_font_label, card.Min + ImVec2(pad, gaugeLabelTop),
             AuroraToneU32(0.90f), "Processes");
-        const char* subLabel = "of 200";
+        const int processCap = AuroraProcessGaugeCap(stats.processCount);
+        char subLabel[24] = {};
+        std::snprintf(subLabel, sizeof(subLabel), "of %d", processCap);
         const ImVec2 subExtent = AuroraFont(small_font)->CalcTextSizeA(14.f, FLT_MAX, 0.f, subLabel);
         draw->AddText(AuroraFont(small_font), 14.f,
             ImVec2(card.Max.x - pad - subExtent.x, card.Min.y + gaugeLabelTop - 1.f),
@@ -884,7 +900,7 @@ void AuroraDrawHomePage(ImDrawList* draw, const ImRect& content, const AuroraSys
         draw->AddText(AuroraFont(aurora_number_font), processSize,
             ImVec2(card.GetCenter().x - processWidth * 0.5f, card.Min.y + gaugeNumberTop),
             AuroraToneU32(stats.processCount > 0 ? 0.97f : 0.80f), processText);
-        drawGaugeArc(card, static_cast<float>(ImClamp(stats.processCount, 0, 200)) / 200.f, stats.processCount > 0);
+        drawGaugeArc(card, static_cast<float>(ImClamp(stats.processCount, 0, processCap)) / static_cast<float>(processCap), stats.processCount > 0);
     }
 
     // ---- Active macros -----------------------------------------------------
@@ -5916,8 +5932,6 @@ void AuroraEditStyleApplyPendingToggle()
     else
     {
         g_editStyleActive = true; AuroraDragMacroSetEditStyleMode(true);
-        if (AuroraDragMacroMode() < 2)
-            AuroraDragMacroSetMode(2);
         AuroraAudioSetCuesSuppressed(true);
         AuroraDragMacroSetEnabled(true);
         AuroraAudioSetCuesSuppressed(false);
@@ -5996,7 +6010,7 @@ static void AuroraDrawEditStylePageBody(ImDrawList* draw, const ImRect& content)
     const float pad = compactStyle ? 14.f : 20.f;
     const float gap = compactStyle ? 12.f : 16.f;
     const float top = stackTop;
-    const std::string buildName = triggerMissing ? "Click to set key" : AuroraUtilityBindName(AuroraDragMacroTriggerCode());
+    const std::string buildName = triggerMissing ? "Unbound" : AuroraUtilityBindName(AuroraDragMacroTriggerCode());
 
     const float blockAHeight = 70.f;
     const float blockBHeight = 150.f;
@@ -6025,7 +6039,7 @@ static void AuroraDrawEditStylePageBody(ImDrawList* draw, const ImRect& content)
         }
         else
         {
-            const char* hint = "Click to set key";
+            const char* hint = "Unbound";
             const float hintW = AuroraTextWidth(AuroraFont(small_font), 14.f, hint);
             draw->AddText(AuroraFont(small_font), 14.f,
                 ImVec2(keyBox.GetCenter().x - hintW * 0.5f, keyBox.GetCenter().y - 9.5f),
@@ -7648,7 +7662,7 @@ static void AuroraDrawPickupPageBody(ImDrawList* draw, const ImRect& content)
             missing ? AuroraToneU32(0.22f) : AuroraAccentColorU32(0.26f), aurora_radius_control, 0, 1.f);
         if (missing)
         {
-            const char* placeholder = "Click to set key";
+            const char* placeholder = "Unbound";
             const float hintW = AuroraTextWidth(AuroraFont(small_font), 14.f, placeholder);
             draw->AddText(AuroraFont(small_font), 14.f,
                 ImVec2(chip.GetCenter().x - hintW * 0.5f, chip.GetCenter().y - 9.5f),
@@ -7888,8 +7902,8 @@ static void AuroraDrawAutoBuildPageBody(ImDrawList* draw, const ImRect& content)
     }
 
     std::string autoSteps[2] = {
-        trigger > 0 ? triggerLabel : "Click to set key",
-        b.autoBuild > 0 ? AuroraUtilityBindName(b.autoBuild) : "Click to set key"
+        trigger > 0 ? triggerLabel : "Unbound",
+        b.autoBuild > 0 ? AuroraUtilityBindName(b.autoBuild) : "Unbound"
     };
     bool autoMissing[2] = { trigger <= 0, b.autoBuild <= 0 };
     AuroraDrawSequenceEditorCard(draw, editorRect, AuroraSeqAutoBuild,

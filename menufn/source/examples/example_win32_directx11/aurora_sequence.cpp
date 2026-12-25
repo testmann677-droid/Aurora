@@ -41,6 +41,22 @@ namespace
     AuroraSequence g_sequences[AuroraSeqCount];
     bool g_initialized = false;
 
+    // Round 31: drag, edit style, rapid and pickup engines cap delays at
+    // 250 ms; the sequence editor and config use the same cap.
+    int MaxDelayForFeature(int feature)
+    {
+        switch (feature)
+        {
+        case AuroraSeqDragEdit:
+        case AuroraSeqEditStyle:
+        case AuroraSeqRapidEdit:
+        case AuroraSeqPickup:
+            return 250;
+        default:
+            return 2000;
+        }
+    }
+
     int ClampFeature(int feature)
     {
         return std::clamp(feature, 0, static_cast<int>(AuroraSeqCount) - 1);
@@ -160,7 +176,7 @@ void AuroraSequenceSetDelay(int feature, int transition, int milliseconds)
     transition = ClampTransition(feature, transition);
     if (transition < 0)
         return;
-    milliseconds = std::clamp(milliseconds, 0, 2000);
+    milliseconds = std::clamp(milliseconds, 0, MaxDelayForFeature(feature));
     g_sequences[feature].transitions[transition].delayMs = milliseconds;
     PushDelayToEngine(feature, transition, milliseconds);
 }
@@ -221,11 +237,11 @@ bool AuroraSequenceConditionMet(int feature, int transition,
 void AuroraSequencePullFromEngines()
 {
     EnsureInit();
-    g_sequences[AuroraSeqDragEdit].transitions[0].delayMs = std::clamp(AuroraDragMacroDelayMs(), 0, 2000);
-    g_sequences[AuroraSeqEditStyle].transitions[0].delayMs = std::clamp(AuroraDragMacroDelayMs(), 0, 2000);
-    g_sequences[AuroraSeqEditStyle].transitions[1].delayMs = std::clamp(AuroraDragMacroDelayMs(), 0, 2000);
-    g_sequences[AuroraSeqRapidEdit].transitions[0].delayMs = std::clamp(AuroraUtilityRapidDelayMs(), 0, 2000);
-    g_sequences[AuroraSeqPickup].transitions[0].delayMs = std::clamp(AuroraUtilityPickupDelayMs(), 0, 2000);
+    g_sequences[AuroraSeqDragEdit].transitions[0].delayMs = std::clamp(AuroraDragMacroDelayMs(), 0, 250);
+    g_sequences[AuroraSeqEditStyle].transitions[0].delayMs = std::clamp(AuroraDragMacroDelayMs(), 0, 250);
+    g_sequences[AuroraSeqEditStyle].transitions[1].delayMs = std::clamp(AuroraDragMacroDelayMs(), 0, 250);
+    g_sequences[AuroraSeqRapidEdit].transitions[0].delayMs = std::clamp(AuroraUtilityRapidDelayMs(), 0, 250);
+    g_sequences[AuroraSeqPickup].transitions[0].delayMs = std::clamp(AuroraUtilityPickupDelayMs(), 0, 250);
     const AuroraPrefireSettings prefire = AuroraPrefireGetSettings();
     g_sequences[AuroraSeqPrefire].transitions[0].delayMs = std::clamp(prefire.delayMs, 0, 2000);
     g_sequences[AuroraSeqPrefire].transitions[2].delayMs = std::clamp(prefire.pumpDelayMs, 0, 2000);
@@ -260,7 +276,7 @@ bool AuroraSequenceApplyLine(int feature, const int* values, int valueCount)
         return false;
     for (int i = 0; i < transitions; ++i)
     {
-        sequence.transitions[i].delayMs = std::clamp(values[1 + i * 2], 0, 2000);
+        sequence.transitions[i].delayMs = std::clamp(values[1 + i * 2], 0, MaxDelayForFeature(feature));
         int condition = std::clamp(values[2 + i * 2], 0, static_cast<int>(AuroraSeqConditionCount) - 1);
         sequence.transitions[i].condition = static_cast<AuroraSeqCondition>(condition);
     }

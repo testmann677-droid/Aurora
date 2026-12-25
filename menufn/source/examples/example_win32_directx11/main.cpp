@@ -2702,7 +2702,7 @@ static void AuroraParseConfigStream(std::istream& file)
                         valid = false;
                         break;
                     }
-                    aurora_keybind_codes[row][slot] = ImMax(0, code);
+                    aurora_keybind_codes[row][slot] = ImClamp(code, 0, static_cast<int>(ImGuiKey_NamedKey_END) - 1);
                 }
             }
         }
@@ -3243,6 +3243,9 @@ bool AuroraApplyProfileText(const std::string& text)
     AuroraParseConfigStream(stream);
     AuroraAudioSetCuesSuppressed(false);
     g_parsingProfile = false;
+    AuroraSequencePullFromEngines();
+    if (!AuroraSoundNames().empty())
+        aurora_hover_sound_index = ImClamp(aurora_hover_sound_index, 0, static_cast<int>(AuroraSoundNames().size()) - 1);
     AuroraApplyThemePalette();
     AuroraAudioSetVolume(aurora_sound_volume);
     AuroraDragMacroSetPauseWhenMenuOpen(aurora_pause_when_menu_open);
@@ -5585,6 +5588,38 @@ static int AuroraRunSelfTests()
 
     AuroraRunHiddenFireTests();
 
+    // Round 31: invalid values and new pure helpers.
+    {
+        SelfCheck(AuroraProcessGaugeCap(0) == 200 && AuroraProcessGaugeCap(155) == 200
+                && AuroraProcessGaugeCap(200) == 200 && AuroraProcessGaugeCap(260) == 300
+                && AuroraProcessGaugeCap(300) == 300 && AuroraProcessGaugeCap(450) == 500,
+            "process gauge cap stays above the real count");
+        SelfCheck(!AuroraGpuTemperatureValid(0) && AuroraGpuTemperatureValid(1)
+                && AuroraGpuTemperatureValid(85) && AuroraGpuTemperatureValid(150)
+                && !AuroraGpuTemperatureValid(151) && !AuroraGpuTemperatureValid(400000),
+            "gpu temperature rejects out of range values");
+        AuroraSequenceResetDefaults();
+        AuroraSequenceSetDelay(AuroraSeqDragEdit, 0, 2000);
+        AuroraSequenceSetDelay(AuroraSeqPrefire, 0, 2000);
+        SelfCheck(AuroraSequenceDelayMs(AuroraSeqDragEdit, 0) == 250
+                && AuroraDragMacroDelayMs() == 250
+                && AuroraSequenceDelayMs(AuroraSeqPrefire, 0) == 2000,
+            "sequence delay clamps to the engine maximum");
+        AuroraSequenceResetDefaults();
+        AuroraSequencePullFromEngines();
+        const int savedKb = aurora_keybind_codes[0][0];
+        std::string badText = "version 13\nkeybinds 999999";
+        for (int i = 1; i < kAuroraKeybindCount * 2; ++i)
+            badText += " 0";
+        badText += "\n";
+        std::istringstream bad(badText);
+        AuroraParseConfigStream(bad);
+        const int maxKey = static_cast<int>(ImGuiKey_NamedKey_END) - 1;
+        SelfCheck(aurora_keybind_codes[0][0] == maxKey && aurora_keybind_codes[0][1] == 0,
+            "config keybind codes clamp to the ImGui key range");
+        aurora_keybind_codes[0][0] = savedKb;
+    }
+
     std::printf("selftest done: %d failure(s)\n", g_selfTestFailures);
     std::fflush(stdout);
     return g_selfTestFailures == 0 ? 0 : 1;
@@ -6030,6 +6065,16 @@ int main(int, char**)
                 AuroraAudioSetMuted(true);
                 AuroraSystemMonitorSetIdle(true);
                 AuroraUpdaterSetVisible(false);
+                // Round 31: hide cancels any armed capture recorder and releases
+                // the hotkey capture gate, so the menu hotkey always reopens it.
+                AuroraCancelHotkeyRecording();
+                AuroraCancelCrosshairHotkeyRecording();
+                AuroraCancelDragHotkeyRecording();
+                AuroraCloseDragBindMenu();
+                AuroraCancelPrefireHotkeyRecording();
+                AuroraPrefireCancelKeyRecording();
+                AuroraCancelAllPageCaptures();
+                AuroraSetHotkeyCaptureActive(false);
             }
             AuroraCrosshairOverlayTick();
             AuroraPrefireOverlayTick();
@@ -6332,10 +6377,9 @@ int main(int, char**)
             ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 1.f);
             draw->PushClipRect(content.Min, content.Max, true);
             AuroraResetTips();
-            const AuroraSystemStats stats = AuroraSystemGetStats();
             if (iTabs == AuroraTabHome)
             {
-                AuroraDrawHomePage(draw, pageContent, stats);
+                AuroraDrawHomePage(draw, pageContent, AuroraSystemGetStats());
             }
             else if (iTabs == AuroraTabDragEdit)
             {
@@ -6562,12 +6606,18 @@ int main(int, char**)
                 startupTrimmed = true;
                 ::SetProcessWorkingSetSize(::GetCurrentProcess(), (SIZE_T)-1, (SIZE_T)-1);
             }
-            // Round 30: pace the visible menu by its real CPU cost per frame.
-            // The pacer aims at 70% process CPU (below the round 29 level)
+            static bool secondTrimDone = false;
+            if (!secondTrimDone && ImGui::GetTime() > 5.0)
+            {
+                secondTrimDone = true;
+                ::SetProcessWorkingSetSize(::GetCurrentProcess(), (SIZE_T)-1, (SIZE_T)-1);
+            }
+            // Round 31: pace the visible menu by its real CPU cost per frame.
+            // The pacer aims at 55% process CPU (below the round 30 level)
             // with a 45 fps cap and a 12 fps floor. The hidden fast path
-            // never reaches this loop. Once, one second after start, unused
-            // startup pages are trimmed so the menu keeps a smaller working
-            // set, the same way Windows trims a minimized window.
+            // never reaches this loop. One second after start, and once more
+            // at five seconds, unused pages are trimmed so the menu keeps a
+            // small working set, the same way Windows trims a minimized window.
             static LARGE_INTEGER paceFreq = {};
             if (paceFreq.QuadPart == 0)
                 ::QueryPerformanceFrequency(&paceFreq);
@@ -6594,7 +6644,7 @@ int main(int, char**)
                 cpuPerFrame = cpuPerFrame > 0.0 ? cpuPerFrame * 0.75 + frameCpu * 0.25 : frameCpu;
             }
             prevCpu100ns = cpuNow100ns;
-            double target = cpuPerFrame > 0.0 ? cpuPerFrame / 0.70 : 0.0222;
+            double target = cpuPerFrame > 0.0 ? cpuPerFrame / 0.55 : 0.0222;
             if (target < 0.0222)
                 target = 0.0222;
             if (target > 0.080)
