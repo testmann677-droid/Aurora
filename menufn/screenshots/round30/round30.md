@@ -70,7 +70,7 @@ Average 9.12, lowest 9.0 (round 29: 9.03, lowest 9.0). See `ratings.txt` for the
 | Narrow 900x680 layout | Fresh narrow shots of all pages | Pass; Drag Edit and Pickup cards clear the footer; Settings Window and Configs fit their cards |
 | Auto Build unbound output | Fresh shots full/mid/narrow, source | Fixed: no empty 24 px slot, one clear warning line |
 | Settings lists and bottom edges | Fresh shots of all 4 Settings tabs, source | Fixed: Configs/Updates no scrollbar when content fits; General ends on last full row with no ghost; Window and Configs cards fit content |
-| Home gauge and macros | Fresh shots, source, pixel check | Fixed: ring 0.30, white/grey only; Processes ring 200; macros tiles fill |
+| Home gauge and macros | Fresh shots, source, visual check | Fixed: ring 0.30, white/grey only; Processes ring 200; macros tiles fill |
 | Keybinds and Crosshairs | Fresh shots, source | Clear X inactive on unbound; unbound chips brighter; Crosshairs scrollbar grab 0.44 |
 | Menu speed | Probe, pacer source | 51.398% CPU at 125 frames on the software-rendered runner (round 29: 67.908%, 108 frames); owner PC keeps the 45 fps cap; hidden path unchanged, no busy loops |
 | Memory | Probe RAM and private bytes | Hidden 39.7-50.1 MB; menu 21.75 MB working set / 72.82 MB private (round 29: 91.33 MB); gate 91.3 MB passes |
