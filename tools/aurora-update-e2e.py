@@ -84,8 +84,8 @@ def main():
                     "tag_name": "aurora-latest",
                     "assets": [
                         {"name": "aurora-round23.exe", "browser_download_url": base + "/aurora-round23.exe"},
-                        {"name": "aurora-round25.exe", "browser_download_url": base + "/aurora-round25.exe"},
-                        {"name": "aurora-round25.exe.sha256", "browser_download_url": base + "/aurora-round25.exe.sha256"},
+                        {"name": "aurora-round26.exe", "browser_download_url": base + "/aurora-round26.exe"},
+                        {"name": "aurora-round26.exe.sha256", "browser_download_url": base + "/aurora-round26.exe.sha256"},
                     ],
                 }
                 body = json.dumps(payload).encode("utf-8")
@@ -94,14 +94,14 @@ def main():
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
-            elif self.path == "/files/aurora-round25.exe":
+            elif self.path == "/files/aurora-round26.exe":
                 self.send_response(200)
                 self.send_header("Content-Type", "application/octet-stream")
                 self.send_header("Content-Length", str(len(new_exe_bytes)))
                 self.end_headers()
                 self.wfile.write(new_exe_bytes)
-            elif self.path == "/files/aurora-round25.exe.sha256":
-                text = "%s  aurora-round25.exe\n" % (bad_hash if getattr(self.server, "bad_sha", False) else good_hash)
+            elif self.path == "/files/aurora-round26.exe.sha256":
+                text = "%s  aurora-round26.exe\n" % (bad_hash if getattr(self.server, "bad_sha", False) else good_hash)
                 body = text.encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/plain")
@@ -121,7 +121,7 @@ def main():
     def make_app_folder(name):
         folder = os.path.join(root, name)
         os.makedirs(folder, exist_ok=True)
-        target = os.path.join(folder, "aurora-round25.exe")
+        target = os.path.join(folder, "aurora-round26.exe")
         shutil.copyfile(source_exe, target)
         with open(os.path.join(folder, "aurora_config.ini"), "w", encoding="utf-8") as f:
             f.write("version 13\nsentinel keep my settings 4242\n")
