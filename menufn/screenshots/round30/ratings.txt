@@ -1,0 +1,25 @@
+Aurora round 30: own ratings from fresh round 30 screenshots
+
+Sizes: 1280x760 (full), 1024x720 (mid), 900x680 (narrow). One rating per tab for all three sizes.
+
+Tab                       Rating  Notes (remaining flaws)
+Home                      9.2     0% gauge rings read clearly in white/grey; "of 200" matches the ring; Active macros tiles fill the card; cards stay wide at full.
+Drag Edit                 9.2     Sequence card clears the footer by about 30 px at narrow (same band as other tabs); mode cards end above the sequence card at full.
+Rapid Edit                9.1     Summary card now matches the Sequence card height and spreads its 4 rows; Sequence row sits centred at full.
+Edit Style                9.1     Narrow stack starts at the same top offset as other tabs and clears the footer; unset borders read clear; tiles wide at full.
+Pickup                    9.1     Both cards end 18-45 px above the footer at narrow and mid; headings use the section style; Timing card keeps open space between rows at full.
+Auto Build                9.1     Unbound state reads once in the Output card ("Output is unbound. Pick a Place Building bind."); no empty 24 px slot; Sequence card fills the rest with the editor row centred.
+Wall Retake               9.1     Sequence card fills to the same bottom clearance as other tabs; trigger and wall chips wrap cleanly.
+Prefire                   9.1     Cards end about 30 px above the sound bar at full; trigger rows still wide at full.
+Crosshairs                9.1     Scrollbar grab reads clearly (0.44); MONITOR and Center offset stay below the fold at mid and narrow and are reached by scrolling.
+Keybinds Bindings         9.1     Clear X stays dim and inactive on unbound rows; chips readable; list scrolls at narrow.
+Keybinds Hotkeys          9.0     Full keyboard fills the card; keys stay wide at narrow.
+Settings General          9.1     Solid three-pass mask hides the next row with no ghost row at any size; scrollbar shows only because the list really scrolls; ends on the last full row.
+Settings Window           9.2     Card now fits its content at all three sizes, no empty band below the last toggle.
+Settings Configs          9.2     No scrollbar at any size; card fits its content; Current setup tiles filled and full width.
+Settings Updates          9.1     Card content sized and centred; no scrollbar; button stays compact and left aligned.
+Wall Analyzer             9.1     Popup height fixed at 196 px during open/analyzing/hit/done; neutral Scan button; brighter track and prompt; Escape closes.
+
+Average: 9.12  Lowest: 9.0  (round 29: 9.03, lowest 9.0)
+
+Swarm: 80 reports, 5 agents for each of the 16 tabs, sent in 8 waves of 10 on round 29 shots and source. Repeated findings: Home gauge rings faint, "155 of 100" mismatch, Active macros dead bands; Drag Edit narrow Sequence card clipped and full dead band; Rapid full dead bands and 3-row summary; Edit Style narrow clearance and faint borders; Pickup narrow Timing cut, blank dead band and tiny headings; Auto Build empty warning branch and 24 px slot; Wall Retake full dead bands; Prefire cards only 5 px above sound bar; Crosshairs faint scrollbar grab; Keybinds clear X live when unbound; Hotkeys dead bands; Settings General ghost row, Configs/Updates scrollbar when content fits; Settings Window dead band; Updates hollow button; Wall Analyzer height jump and dim prompt. All listed code fixes are in this round.
