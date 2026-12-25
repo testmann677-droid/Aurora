@@ -8280,7 +8280,7 @@ static void AuroraDrawWallRetakePageBody(ImDrawList* draw, const ImRect& content
             // row one down to the start of row two.
             const ImVec2 from(sx + 2.f * (tileWidth + arrowGap) + tileWidth * 0.5f, seqTop + tileHeight);
             const ImVec2 to(sx + tileWidth * 0.5f, seqTop + rowStep);
-            const float wrapY = from.y + rowGap * 0.5f;
+            const float wrapY = from.y + (rowStep - tileHeight) * 0.5f;
             const ImU32 wrapColor = AuroraToneU32(0.68f);
             draw->AddLine(from, ImVec2(from.x, wrapY), wrapColor, 1.5f);
             draw->AddLine(ImVec2(from.x, wrapY), ImVec2(to.x, wrapY), wrapColor, 1.5f);
