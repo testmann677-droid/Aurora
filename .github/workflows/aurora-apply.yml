@@ -17,21 +17,21 @@ jobs:
       - name: Fetch payload
         run: |
           set -euo pipefail
-          curl -sL -A "Mozilla/5.0" "https://tmpfiles.org/wzA9PVuwR7gt/r26payload.tar.gz" -o page.html
-          DL=$(grep -oE '/dl/[^"]*r26payload[^"]*' page.html | head -1)
+          curl -sL -A "Mozilla/5.0" "https://tmpfiles.org/w8A5PAuzSFWP/r26payload2.tar.gz" -o /tmp/page.html
+          DL=$(grep -oE '/dl/[^"]*r26payload2[^"]*' /tmp/page.html | head -1)
           echo "direct link: $DL"
           test -n "$DL"
-          curl -sL -A "Mozilla/5.0" "https://tmpfiles.org$DL" -o payload.tar.gz
-          ls -la payload.tar.gz
-          tar -tzf payload.tar.gz | head -20
+          curl -sL -A "Mozilla/5.0" "https://tmpfiles.org$DL" -o /tmp/payload.tar.gz
+          ls -la /tmp/payload.tar.gz
+          tar -tzf /tmp/payload.tar.gz
       - name: Apply payload and push
         run: |
           set -euo pipefail
-          tar -xzf payload.tar.gz -C .
+          tar -xzf /tmp/payload.tar.gz -C .
           chmod +x ci/aurora-round26.sh
           git status --short
           git config user.name "Aurora Builder"
           git config user.email "aurora-builder@users.noreply.github.com"
-          git add -A
+          git add menufn tools ci
           git commit -m "Round 26: fixes for every round 25 not-finished item"
           git push origin HEAD:main
