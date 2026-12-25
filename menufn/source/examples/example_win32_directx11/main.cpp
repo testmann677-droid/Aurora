@@ -3590,6 +3590,7 @@ static bool AuroraWindowButton(const char* id, const ImRect& rect, const char* i
 static bool g_captureMode = false;
 static bool g_idleProbe = false;
 static bool g_perfProbe = false;
+bool g_paceTimerActive = false;
 static unsigned long long g_framesRendered = 0;
 static unsigned long long g_presentsRendered = 0;
 static std::wstring g_captureDir;
@@ -6114,6 +6115,11 @@ int main(int, char**)
                 g_configDirty = false;
                 g_lastSaveTime = ImGui::GetTime();
             }
+            if (g_paceTimerActive)
+            {
+                ::timeEndPeriod(1);
+                g_paceTimerActive = false;
+            }
             AuroraCrosshairOverlayTick();
             AuroraPrefireOverlayTick();
             AuroraPrefireWallTick();
@@ -6652,11 +6658,18 @@ int main(int, char**)
             }
             // Round 31: pace the visible menu by its real CPU cost per frame.
             // The pacer aims at 60% process CPU and never runs faster than one
-            // frame each 44.6 ms (about 112 frames in five seconds); the 12.5
-            // fps floor still applies when a frame is expensive. The hidden
-            // fast path never reaches this loop. One second after start, and
-            // once more at five seconds, unused pages are trimmed so the menu
-            // keeps a small working set, the same way Windows trims a window.
+            // frame each 46 ms (about 108 frames in five seconds, near round
+            // 30's 112); the 12.5 fps floor still applies when a frame is
+            // expensive. A 1 ms timer while the menu is visible keeps the
+            // sleep close to the target instead of rounding up to 15.6 ms.
+            // The hidden fast path never reaches this loop and drops the timer.
+            // One second after start, and once more at five seconds, unused
+            // pages are trimmed so the menu keeps a small working set.
+            if (!g_paceTimerActive)
+            {
+                ::timeBeginPeriod(1);
+                g_paceTimerActive = true;
+            }
             static LARGE_INTEGER paceFreq = {};
             if (paceFreq.QuadPart == 0)
                 ::QueryPerformanceFrequency(&paceFreq);
@@ -6683,9 +6696,9 @@ int main(int, char**)
                 cpuPerFrame = cpuPerFrame > 0.0 ? cpuPerFrame * 0.75 + frameCpu * 0.25 : frameCpu;
             }
             prevCpu100ns = cpuNow100ns;
-            double target = cpuPerFrame > 0.0 ? cpuPerFrame / 0.60 : 0.0446;
-            if (target < 0.0446)
-                target = 0.0446;
+            double target = cpuPerFrame > 0.0 ? cpuPerFrame / 0.60 : 0.0460;
+            if (target < 0.0460)
+                target = 0.0460;
             if (target > 0.080)
                 target = 0.080;
             const double spare = target - frameElapsed;
@@ -6698,6 +6711,11 @@ int main(int, char**)
             break;
     }
 
+    if (g_paceTimerActive)
+    {
+        ::timeEndPeriod(1);
+        g_paceTimerActive = false;
+    }
     if (!g_captureMode && !g_perfProbe)
         AuroraAutoSaveConfig();
     AuroraFlushConfigSave();

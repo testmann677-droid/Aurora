@@ -12,6 +12,9 @@ echo "== Build =="
 echo "== Self-test =="
 (cd menufn && ./aurora.exe --self-test | tee ../aurora-selftest.txt)
 if ! grep -q "selftest done: 0 failure" aurora-selftest.txt; then echo "self-test failed"; exit 1; fi
+SELFTEST_CHECKS="$(grep -c "^PASS " aurora-selftest.txt)"
+echo "selftest checks: $SELFTEST_CHECKS"
+if [ "$SELFTEST_CHECKS" -lt 166 ]; then echo "self-test check count dropped below 166"; exit 1; fi
 
 echo "== Updater E2E =="
 python tools/aurora-update-e2e.py menufn/aurora.exe | tee aurora-update-e2e.txt
@@ -60,6 +63,10 @@ for name in states:
             menu_ram = float(vals.get("ram_mb", "nan"))
         except Exception:
             menu_ram = None
+        try:
+            menu_frames = int(frames)
+        except Exception:
+            menu_frames = None
         continue
     if cpu != "0.000" or frames != "0" or hidden_presents != "0":
         bad.append((name, cpu, frames, hidden_presents))
@@ -79,7 +86,9 @@ if os.path.isfile(p):
                 menu_private = None
 if menu_private is None or not (menu_private <= 72.54):
     bad.append(("idle_menu_open", str(menu_private), "private_ceiling_round30", "72.54"))
-print("private_mb=%s frames=%s" % (menu_private, "see report"))
+print("private_mb=%s frames=%s" % (menu_private, menu_frames))
+if menu_frames is None or menu_frames < 95 or menu_frames > 135:
+    bad.append(("idle_menu_open", str(menu_frames), "frames_about_round30", "112"))
 print("perf gate:", "PASS" if not bad else "FAIL " + str(bad))
 if bad:
     sys.exit(1)

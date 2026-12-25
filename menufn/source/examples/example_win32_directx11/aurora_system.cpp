@@ -335,7 +335,6 @@ void MonitorThread()
 
     bool wmiAvailable = true;
     int wmiFailures = 0;
-    int tick = 0;
     bool skipCpuSample = false;
     bool wasIdle = false;
 
@@ -473,7 +472,6 @@ void MonitorThread()
 
         // Temperatures are expensive, so they run less often and only after
         // fresh stats have been published.
-        if (tick % 2 == 0)
         {
             // Round 31: query only the temperature source the Home card shows.
             // The other source is not sampled and reports not valid.
@@ -523,11 +521,12 @@ void MonitorThread()
             g_stats.cpuTempValid = stats.cpuTempValid;
         }
 
-        ++tick;
+        // Round 31: sample once every two seconds instead of every second;
+        // the temperature source is still read on each tick (every 2 s).
         // Sleep until the next sample instead of waking twenty times a second to
         // re-check the stop flag. Stop and resume wake it immediately.
         std::unique_lock<std::mutex> lock(g_waitMutex);
-        g_waitCv.wait_for(lock, std::chrono::milliseconds(1000), []
+        g_waitCv.wait_for(lock, std::chrono::milliseconds(2000), []
         {
             return !g_running.load(std::memory_order_relaxed)
                 || g_idle.load(std::memory_order_relaxed);
