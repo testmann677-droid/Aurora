@@ -6018,11 +6018,12 @@ int main(int, char**)
         AuroraUtilityTick();
         // Round 24: typing in any field or popup, and the wall analyzer key
         // capture, suspend the hooks so letters like V or I never fire macros.
-        AuroraSetHotkeyCaptureActive(aurora_hotkey_recording || aurora_crosshair_hotkey_recording
+        const bool auroraWindowVisible = ::IsWindowVisible(hwnd) != FALSE;
+        AuroraSetHotkeyCaptureActive(auroraWindowVisible && (aurora_hotkey_recording || aurora_crosshair_hotkey_recording
             || aurora_prefire_hotkey_recording || aurora_drag_hotkey_recording >= 0
             || AuroraKeybindIsCapturing() || AuroraPageHotkeyCaptureActive()
             || AuroraWallCaptureActive() || AuroraAnyPopupOpen()
-            || (ImGui::GetIO().WantTextInput && ::IsWindowVisible(hwnd)));
+            || ImGui::GetIO().WantTextInput));
 
         const int taskbarSetting = aurora_hide_from_taskbar ? 1 : 0;
         if (taskbarSetting != appliedTaskbar)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Round 24: end-to-end proof of the silent auto updater.
+"""Round 25: end-to-end proof of the silent auto updater.
 
 Runs the real Aurora exe in --update-test mode against a local HTTP server
 that serves a fake aurora-latest release (same JSON shape as GitHub):
@@ -121,7 +121,7 @@ def main():
     def make_app_folder(name):
         folder = os.path.join(root, name)
         os.makedirs(folder, exist_ok=True)
-        target = os.path.join(folder, "aurora-round24.exe")
+        target = os.path.join(folder, "aurora-round25.exe")
         shutil.copyfile(source_exe, target)
         with open(os.path.join(folder, "aurora_config.ini"), "w", encoding="utf-8") as f:
             f.write("version 13\nsentinel keep my settings 4242\n")
@@ -144,7 +144,7 @@ def main():
             "profile sentinel 777" in open(os.path.join(folder, "profiles", "Main.aurora"), encoding="utf-8").read()
         print("success case: exit=%d marker=%r replaced=%s config=%s profile=%s" % (
             code, marker_text.strip(), replaced_ok, config_ok, profile_ok))
-        if code != 0 or not marker_ok or "Round 24" not in marker_text or not replaced_ok or not config_ok or not profile_ok:
+        if code != 0 or not marker_ok or "Round 25" not in marker_text or not replaced_ok or not config_ok or not profile_ok:
             failures.append("success case failed: " + output[-500:])
         if any("error" in output.lower() and "update-test" not in output.lower() for _ in [0]):
             pass

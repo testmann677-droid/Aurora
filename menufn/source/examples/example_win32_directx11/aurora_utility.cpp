@@ -502,8 +502,6 @@ namespace
     {
         if (AuroraHotkeysSuspended())
             return false;
-        if (AuroraHotkeysSuspended())
-            return false;
         if (PauseActive())
         {
             if (g_rapidKeyDown || g_rapidResetKeyDown || g_pickupKeyDown || g_autoKeyDown)
@@ -613,8 +611,6 @@ namespace
     {
         if (AuroraHotkeysSuspended())
             return 0;
-        if (AuroraHotkeysSuspended())
-            return 0;
         const int wallActivation = g_wallActivation.load(std::memory_order_relaxed);
         if (wallActivation <= 0 || vk != wallActivation)
             return 0;
@@ -642,8 +638,6 @@ namespace
     // game alone while it is capturing input.
     bool HandleWallShoot(int vk, bool down, bool up)
     {
-        if (AuroraHotkeysSuspended())
-            return false;
         if (AuroraHotkeysSuspended())
             return false;
         if (!g_wallEnabled.load(std::memory_order_relaxed)
@@ -950,6 +944,9 @@ void AuroraUtilitySetBindings(const AuroraUtilityBindings& bindings)
     g_rapidSelectFirst.store(bindings.rapidSelectFirst, std::memory_order_relaxed);
     g_pickup.store(bindings.pickup, std::memory_order_relaxed);
     g_autoBuild.store(bindings.autoBuild, std::memory_order_relaxed);
+    if (g_wallBuild.load(std::memory_order_relaxed) != bindings.wallBuild
+        || g_wallWall.load(std::memory_order_relaxed) != bindings.wallWall)
+        ReleaseWallHold();
     g_wallBuild.store(bindings.wallBuild, std::memory_order_relaxed);
     g_wallWall.store(bindings.wallWall, std::memory_order_relaxed);
 }

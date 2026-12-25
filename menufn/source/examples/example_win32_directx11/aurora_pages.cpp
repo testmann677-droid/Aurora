@@ -785,6 +785,7 @@ void AuroraDrawHomePage(ImDrawList* draw, const ImRect& content, const AuroraSys
                 ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
             if (ImGui::IsItemClicked())
                 aurora_ram_show_bytes = !aurora_ram_show_bytes;
+                AuroraRequestConfigSave();
             ImGui::PopID();
         }
 
@@ -912,7 +913,7 @@ void AuroraDrawHomePage(ImDrawList* draw, const ImRect& content, const AuroraSys
         dragPaused ? "Paused" : "On", homeModeNames[ImClamp(AuroraDragMacroMode() - 1, 0, 3)]);
     HomeMacro macros[7] = {
         { "Drag Edit", "square-pen", dragOn, dragPaused, dragOn ? homeDragState : "Off" },
-        { "Edit Style", "brush", editStyleOn, false, editStyleOn ? "On" : "Off" },
+        { "Edit Style", "brush", editStyleOn, dragPaused, editStyleOn ? (dragPaused ? "Paused" : "On") : "Off" },
         { rapidModeReset ? "Rapid Reset" : "Rapid Edit", "layers-arrow-up", rapidOn, false, rapidOn ? "On" : "Off" },
         { "Pickup", "square-plus", pickupOn, false, pickupOn ? "On" : "Off" },
         { "Auto Build", "layout-grid", autoBuildOn, false, autoBuildOn ? "On" : "Off" },
@@ -948,11 +949,12 @@ void AuroraDrawHomePage(ImDrawList* draw, const ImRect& content, const AuroraSys
     const float tileGap = 8.f;
     const float tileHeight = ImClamp((grid.GetHeight() - tileGap) * 0.5f, macroTileHeight, 104.f);
     const float tileWidth = ImMax(40.f, (grid.GetWidth() - tileGap * 3.f) / 4.f);
+    const float gridTop = grid.Min.y + ImMax(0.f, (grid.GetHeight() - (tileHeight * 2.f + tileGap)) * 0.5f);
     for (int index = 0; index < 8; ++index)
     {
         const bool secondRow = index >= 4;
         const int column = secondRow ? index - 4 : index;
-        const float rowTop = grid.Min.y + (secondRow ? tileHeight + tileGap : 0.f);
+        const float rowTop = gridTop + (secondRow ? tileHeight + tileGap : 0.f);
         const ImRect tile(ImVec2(grid.Min.x + column * (tileWidth + tileGap), rowTop),
             ImVec2(grid.Min.x + column * (tileWidth + tileGap) + tileWidth, rowTop + tileHeight));
 
@@ -1726,8 +1728,8 @@ static void AuroraSuspendHotkeyTick()
         const int vk = AuroraVirtualKeyFromImGuiKey(key);
         if (vk > 0)
         {
+            AuroraClearHotkeyConflicts(vk, AuroraHotkeyKindSuspend, 0);
             aurora_suspend_hotkey_vk = vk;
-            AuroraClearHotkeyConflicts(vk, AuroraHotkeyKindNone, -1);
             g_suspend_hotkey_capture = false;
             AuroraRequestConfigSave();
         }
@@ -3357,7 +3359,8 @@ namespace
 
         if (AuroraUtilityAutoBuildEnabled())
         {
-            AuroraAddBindUse(uses, 4, AuroraUtilityAutoBuildSlot(), "Auto Build (Place Building)");
+            if (AuroraUtilityAutoBuildSlot() >= 0)
+                AuroraAddBindUse(uses, 4, AuroraUtilityAutoBuildSlot(), "Auto Build (Place Building)");
             AuroraAddVirtualUse(uses, -2, AuroraUtilityAutoBuildTrigger(), "Auto Build (trigger)");
         }
 
@@ -4230,7 +4233,10 @@ static void AuroraCrosshairSwitch(ImDrawList* draw, const char* id, const ImRect
     if (hovered)
         ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
     if (ImGui::IsItemClicked())
+    {
         *value = !*value;
+        AuroraRequestConfigSave();
+    }
 
     // One toggle style for every page: pill track with an accent fill when on.
     const float h = ImMax(14.f, rect.GetHeight());
@@ -4343,6 +4349,7 @@ static void AuroraCrosshairSliderRow(ImDrawList* draw, const char* id, const cha
     float x, float y, float width, const char* tip, float step)
 {
     ImGui::PushID(id);
+    const float beforeValue = *value;
     // One row, one centre line: label left, track middle, then minus, a 72 px
     // value box and plus on the right. Everything is centred on the same line.
     const float rowH = 36.f;
@@ -4461,6 +4468,8 @@ static void AuroraCrosshairSliderRow(ImDrawList* draw, const char* id, const cha
     const float wheel = ImGui::GetIO().MouseWheel;
     if (hovered && wheel != 0.f)
         *value = ImClamp(*value + wheel * increment, minValue, maxValue);
+    if (*value != beforeValue)
+        AuroraRequestConfigSave();
     const float ratio = ImClamp((*value - minValue) / ImMax(0.0001f, maxValue - minValue), 0.f, 1.f);
     const float trackHover = AuroraHoverBlend("##trackHover", hovered || active);
     const float trackY = centerY;
@@ -5884,34 +5893,6 @@ static void AuroraDrawEditStylePageBody(ImDrawList* draw, const ImRect& content)
     if (hotkeyCleared)
     {
         AuroraDragMacroSetHotkey(kAuroraDragHotkeyEditStyle, 0);
-        AuroraRequestConfigSave();
-    }
-    const ImRect powerRect(ImVec2(content.Min.x, content.Min.y + 32.f),
-        ImVec2(content.Min.x + 190.f, content.Min.y + 66.f));
-    ImGui::SetCursorScreenPos(powerRect.Min);
-    ImGui::InvisibleButton("##EditStylePower", powerRect.GetSize());
-    if (ImGui::IsItemHovered())
-        ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
-    if (ImGui::IsItemClicked())
-    {
-        if (enabled)
-        {
-            g_editStyleActive = false; AuroraDragMacroSetEditStyleMode(false);
-            AuroraAudioSetCuesSuppressed(true);
-            AuroraDragMacroSetEnabled(false);
-            AuroraAudioSetCuesSuppressed(false);
-            AuroraAudioCue(AuroraSoundFeatureEditStyle, false);
-        }
-        else
-        {
-            g_editStyleActive = true; AuroraDragMacroSetEditStyleMode(true);
-            if (AuroraDragMacroMode() < 2)
-                AuroraDragMacroSetMode(2);
-            AuroraAudioSetCuesSuppressed(true);
-            AuroraDragMacroSetEnabled(true);
-            AuroraAudioSetCuesSuppressed(false);
-            AuroraAudioCue(AuroraSoundFeatureEditStyle, true);
-        }
         AuroraRequestConfigSave();
     }
 
@@ -7495,18 +7476,9 @@ static void AuroraDrawPickupPageBody(ImDrawList* draw, const ImRect& content)
         y += 22.f;
     }
 
-    static int g_pickupVisibleSteps = 2;
-    g_pickupVisibleSteps = ImClamp(g_pickupVisibleSteps, 2, 4);
-    const int visibleSteps = g_pickupVisibleSteps;
+    const int visibleSteps = 2;
     draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_caption, ImVec2(x, y + 4.f),
         AuroraToneU32(0.86f), "Sequence");
-    const float stepButtonY = y - 2.f;
-    if (visibleSteps < 4 && AuroraSmallButton(draw, "##pickupAddStep",
-        ImRect(ImVec2(x + w - 132.f, stepButtonY), ImVec2(x + w - 64.f, stepButtonY + 28.f)), "+ Step", true))
-        ++g_pickupVisibleSteps;
-    if (visibleSteps > 2 && AuroraSmallButton(draw, "##pickupRemoveStep",
-        ImRect(ImVec2(x + w - 58.f, stepButtonY), ImVec2(x + w, stepButtonY + 28.f)), "Remove", false, true))
-        --g_pickupVisibleSteps;
     y += 34.f;
 
     float delay = static_cast<float>(AuroraUtilityPickupDelayTenths());
@@ -9665,7 +9637,7 @@ bool AuroraAnyPopupOpen()
         || g_profileDeleteOpen || g_profileExportOpen || g_hotkeyPickerOpen
         || g_crosshairColorOpen || g_crosshairPresetsOpen || g_crosshairSaveOpen
         || g_crosshairExportOpen || g_dragBindMenu >= 0 || g_wallBindMenu >= 0
-        || g_wallAdvancedOpen || AuroraPrefireWallGetView().open;
+        || g_wallAdvancedOpen || AuroraFeatureSoundChooserIsOpen();
     for (int i = 0; i < 4; ++i)
         anyOpen = anyOpen || g_pickers[i].open;
     return anyOpen;
