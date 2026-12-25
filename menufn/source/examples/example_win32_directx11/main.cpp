@@ -6697,7 +6697,7 @@ int main(int, char**)
                 cpuPerFrame = cpuPerFrame > 0.0 ? cpuPerFrame * 0.75 + frameCpu * 0.25 : frameCpu;
             }
             prevCpu100ns = cpuNow100ns;
-            double target = cpuPerFrame > 0.0 ? cpuPerFrame / 0.60 : 0.0460;
+            double target = cpuPerFrame > 0.0 ? cpuPerFrame / 0.68 : 0.0460;
             if (target < 0.0460)
                 target = 0.0460;
             if (target > 0.080)
