@@ -602,7 +602,7 @@ void AuroraDrawSequenceEditorCard(ImDrawList* draw, const ImRect& rect, int feat
     const float footerReserve = (transitions > 0 && feature != AuroraSeqAutoBuild) ? (24.f + 16.f + pad) : pad;
     const float areaBottom = rect.Max.y - footerReserve;
     const float areaH = ImMax(36.f, areaBottom - headerBottom);
-    const float chipH = ImClamp(areaH - 72.f, 36.f, feature == AuroraSeqAutoBuild ? 72.f : 220.f);
+    const float chipH = ImClamp(areaH - 72.f, 36.f, feature == AuroraSeqAutoBuild ? 132.f : 220.f);
     const float chipTop = headerBottom + ImMax(0.f, (areaH - chipH) * 0.5f);
     const float rowCenterY = chipTop + chipH * 0.5f;
     const float arrowGap = transitions > 0 ? 62.f : 0.f;

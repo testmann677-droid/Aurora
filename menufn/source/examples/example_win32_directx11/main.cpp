@@ -6248,9 +6248,10 @@ int main(int, char**)
                 ImGui::GetColorU32(topTone), ImGui::GetColorU32(topTone),
                 ImGui::GetColorU32(bottomTone), ImGui::GetColorU32(bottomTone));
             {
-                // Round 24: while a newer build is on its way the menu top turns
-                // red. The fade is one exponential step per drawn frame, so it
-                // costs nothing while the menu is hidden.
+                // Round 31: the update banner stays in the white and grey
+                // palette: a grey top band with white text. The fade is one
+                // exponential step per drawn frame, so it costs nothing while
+                // the menu is hidden.
                 static float s_updateBannerFade = 0.f;
                 const float bannerTarget = AuroraUpdaterBannerActive() ? 1.f : 0.f;
                 if (aurora_reduced_motion)
@@ -6260,8 +6261,8 @@ int main(int, char**)
                 if (s_updateBannerFade > 0.004f)
                 {
                     const float fade = ImClamp(s_updateBannerFade, 0.f, 1.f);
-                    const ImU32 bannerTop = ImGui::GetColorU32(ImVec4(0.72f, 0.12f, 0.12f, fade));
-                    const ImU32 bannerBottom = ImGui::GetColorU32(ImVec4(0.55f, 0.08f, 0.08f, fade));
+                    const ImU32 bannerTop = ImGui::GetColorU32(ImVec4(0.28f, 0.28f, 0.29f, fade));
+                    const ImU32 bannerBottom = ImGui::GetColorU32(ImVec4(0.18f, 0.18f, 0.19f, fade));
                     draw->AddRectFilledMultiColor(origin, origin + ImVec2(width, 53.f), bannerTop, bannerTop, bannerBottom, bannerBottom);
                 }
             }

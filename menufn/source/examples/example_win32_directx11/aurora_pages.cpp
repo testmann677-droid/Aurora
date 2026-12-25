@@ -8254,7 +8254,7 @@ static void AuroraDrawWallRetakePageBody(ImDrawList* draw, const ImRect& content
             const float midY = tile.GetCenter().y;
             const float prevRight = tile.Min.x - arrowGap;
             AuroraDrawLucideArrowRight(draw, ImVec2(prevRight + 4.f, midY - 8.f),
-                ImVec2(prevRight + 18.f, midY + 8.f), AuroraToneU32(0.52f));
+                ImVec2(prevRight + 18.f, midY + 8.f), AuroraToneU32(0.68f));
             if (index - 1 < stepCount - 1)
                 AuroraDrawSequenceTransition(draw, AuroraSeqWallRetake, index - 1,
                     ImVec2(prevRight + arrowGap * 0.5f, midY), arrowGap);
@@ -8287,14 +8287,14 @@ static void AuroraDrawWallRetakePageBody(ImDrawList* draw, const ImRect& content
         const int tileCode = index == 0 ? b.wallBuild : index == 2 ? shootCode : b.wallWall;
         const bool tileConflict = interactive[index] && !missing[index] && AuroraBindCodeConflict(tileCode);
         draw->AddRectFilled(tile.Min, tile.Max,
-            !interactive[index] ? ImGui::GetColorU32(AuroraControlSurface(0.30f))
+            !interactive[index] ? ImGui::GetColorU32(AuroraControlSurface(0.36f))
                 : tileConflict ? ImGui::GetColorU32(ImVec4(0.27f, 0.27f, 0.27f, 0.62f))
                 : ImGui::GetColorU32(AuroraControlSurface(0.34f + hover * 0.16f)), 12.f);
         draw->AddRect(tile.Min, tile.Max,
             tileConflict ? ImGui::GetColorU32(ImVec4(0.6f, 0.6f, 0.6f, 0.60f + 0.26f * AuroraPulse(3.6f)))
                 : !interactive[index] ? AuroraToneU32(0.10f)
                 : index == 2 && g_wallCapture == 2 ? AuroraAccentColorU32(0.55f)
-                : missing[index] ? AuroraToneU32(0.20f + hover * 0.10f)
+                : missing[index] ? AuroraToneU32(0.32f + hover * 0.10f)
                 : AuroraAccentColorU32(0.24f + hover * 0.14f),
             12.f, 0, tileConflict || (index == 2 && g_wallCapture == 2) ? 1.4f : 1.f);
         const std::string fitted = AuroraCrosshairFitText(AuroraFont(small_font), 18.f,
@@ -9787,7 +9787,7 @@ void AuroraDrawColorPopups()
                 static_cast<int>(color.Value.y * 255.f + 0.5f),
                 static_cast<int>(color.Value.z * 255.f + 0.5f));
             ImGui::Dummy(ImVec2(0.f, 6.f));
-            draw->AddText(AuroraFont(small_font), 14.f, ImGui::GetCursorScreenPos(), AuroraToneU32(0.82f), hex);
+            draw->AddText(AuroraFont(aurora_semibold_font), 16.f, ImGui::GetCursorScreenPos(), AuroraToneU32(0.96f), hex);
             ImGui::Dummy(ImVec2(0.f, 16.f));
         }
         ImGui::End();
