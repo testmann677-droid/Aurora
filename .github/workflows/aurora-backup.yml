@@ -14,9 +14,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Tag pre-change main and push
+      - name: Tag pre-change source and push
         run: |
           set -euo pipefail
-          git tag backup-2026-12-25-2107 32cc679
+          git tag backup-2026-12-25-2107 84909f8
           git push origin backup-2026-12-25-2107
           git ls-remote --tags origin backup-2026-12-25-2107
