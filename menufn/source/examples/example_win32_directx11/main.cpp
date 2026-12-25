@@ -5958,6 +5958,8 @@ int main(int, char**)
     bool done = false;
     while (!done)
     {
+        LARGE_INTEGER frameStartTick;
+        ::QueryPerformanceCounter(&frameStartTick);
         MSG msg;
         while (::PeekMessage(&msg, NULL, 0U, 0U, PM_REMOVE))
         {
@@ -6557,15 +6559,16 @@ int main(int, char**)
             // Round 28: pace the visible menu to at most 45 frames per second.
             // This cuts CPU while the menu is open and keeps it smooth. The
             // hidden fast path never reaches this loop.
-            static double lastPresentAt = 0.0;
-            const double presentClock = ImGui::GetTime();
-            if (lastPresentAt > 0.0)
-            {
-                const double spare = 0.0222 - (presentClock - lastPresentAt);
-                if (spare > 0.0005)
-                    ::Sleep(static_cast<DWORD>(spare * 1000.0));
-            }
-            lastPresentAt = ImGui::GetTime();
+            static LARGE_INTEGER paceFreq = {};
+            if (paceFreq.QuadPart == 0)
+                ::QueryPerformanceFrequency(&paceFreq);
+            LARGE_INTEGER frameEndTick;
+            ::QueryPerformanceCounter(&frameEndTick);
+            const double frameElapsed = static_cast<double>(frameEndTick.QuadPart - frameStartTick.QuadPart)
+                / static_cast<double>(paceFreq.QuadPart);
+            const double spare = 0.0222 - frameElapsed;
+            if (spare > 0.0005)
+                ::Sleep(static_cast<DWORD>(spare * 1000.0));
         }
         if (!g_captureMode && !g_perfProbe && AuroraUpdaterShouldExitNow())
             done = true;
