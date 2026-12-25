@@ -200,8 +200,8 @@ void DrawDelayBadge(ImDrawList* draw, int feature, int transition, const ImRect&
         SeqControlU32(active ? 0.56f : 0.34f), 5.f);
     draw->AddRect(ImVec2(rect.Min.x, rect.Min.y + 1.f), ImVec2(rect.Max.x, rect.Max.y - 1.f),
         active ? SeqAccentU32(0.38f) : SeqTextU32(0.10f), 5.f, 0, 1.f);
-    CenterText(draw, SeqFont(small_font), 12.f, rect,
-        active ? SeqTextU32(0.98f) : SeqTextU32(0.86f), text);
+    CenterText(draw, SeqFont(small_font), 13.f, rect,
+        active ? SeqTextU32(1.f) : SeqTextU32(0.96f), text);
 }
 
 void DrawBranchBadge(ImDrawList* draw, int feature, int transition, const ImRect& rect)
@@ -213,9 +213,9 @@ void DrawBranchBadge(ImDrawList* draw, int feature, int transition, const ImRect
         SeqControlU32(conditional ? 0.42f : 0.32f), 5.f);
     draw->AddRect(ImVec2(rect.Min.x, rect.Min.y + 1.f), ImVec2(rect.Max.x, rect.Max.y - 1.f),
         conditional ? SeqAccentU32(0.34f) : SeqTextU32(0.09f), 5.f, 0, 1.f);
-    const std::string fitted = FitText(SeqFont(small_font), 12.f, text, rect.GetWidth() - 2.f);
-    CenterText(draw, SeqFont(small_font), 12.f, rect,
-        SeqTextU32(conditional ? 1.f : 0.68f), fitted.c_str());
+    const std::string fitted = FitText(SeqFont(small_font), 13.f, text, rect.GetWidth() - 2.f);
+    CenterText(draw, SeqFont(small_font), 13.f, rect,
+        SeqTextU32(conditional ? 1.f : 0.90f), fitted.c_str());
 }
 
 void DrawTransitionPopup(int feature, int transition)
@@ -595,7 +595,7 @@ void AuroraDrawSequenceEditorCard(ImDrawList* draw, const ImRect& rect, int feat
     const float innerX = rect.Min.x + pad;
     const float innerW = rect.GetWidth() - pad * 2.f;
     draw->AddText(SeqFont(small_font), aurora_font_caption,
-        ImVec2(innerX, rect.Min.y + 17.f), SeqTextU32(0.90f), "Sequence");
+        ImVec2(innerX, rect.Min.y + 17.f), SeqTextU32(0.97f), "Sequence");
 
     const float headerBottom = rect.Min.y + 42.f;
     const float footerReserve = (transitions > 0 && feature != AuroraSeqAutoBuild) ? (24.f + 16.f + pad) : pad;
@@ -638,8 +638,8 @@ void AuroraDrawSequenceEditorCard(ImDrawList* draw, const ImRect& rect, int feat
                 : activeFocus[feature] == step ? SeqAccentU32(0.48f) : SeqTextU32(hovered ? 0.16f : 0.09f),
             8.f, 0, 1.f);
         CenterText(draw, SeqFont(small_font), 13.f, chip,
-            isMissing ? ImGui::GetColorU32(ImVec4(0.74f, 0.74f, 0.74f, 0.94f))
-                : clickToSet ? SeqTextU32(0.62f) : SeqTextU32(0.90f),
+            isMissing ? ImGui::GetColorU32(ImVec4(0.92f, 0.92f, 0.94f, 1.f))
+                : clickToSet ? SeqTextU32(0.86f) : SeqTextU32(0.94f),
             label.c_str());
         if (clicked)
         {
