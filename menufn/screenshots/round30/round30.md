@@ -51,7 +51,7 @@ Average 9.12, lowest 9.0 (round 29: 9.03, lowest 9.0). See `ratings.txt` for the
   - Gates: hidden must be 0.000% CPU / 0 frames / 0 presents; menu CPU at or below round 29's 67.9%; menu RAM at or below 91.3 MB. Perf gate: PASS.
   - Notes: run 51751048300 failed the gate once with a single 0.311% CPU tick in `idle_hidden` and `armed_rapid_reset` (0 frames, 0 presents, 6 wakeups); runs 51751747073 and 51753350137 measured 0.000% in every hidden state. The menu pacer now targets 70% process CPU (round 29: 78%) with the same 45 fps cap and 12 fps floor, and a one-time working-set trim one second after launch keeps the visible menu working set small; the hidden fast path is unchanged.
 - Provenance: `tools/aurora-provenance.ps1` ran on the free Windows runner (Windows Server 2025, image win25-vs2026); `provenance.txt` is in the repo folder and inside the screenshots zip. It records build 30, 17 resources, exe size and exe SHA-256.
-- Final exe SHA-256: @EXE_SHA256@ (matches `aurora-round30.exe.sha256`, the zip copy of this file, and the release exe).
+- Final exe SHA-256: 2dc3f6984cfc6cff7e55392056a5463ece1ba4c15ae217c607b155beb9ba18ec (matches `aurora-round30.exe.sha256`, the zip copy of this file, and the release exe).
 
 ## Bug and speed audit (17-phase spec style)
 
