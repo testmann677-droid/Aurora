@@ -9,6 +9,10 @@
 #include <string>
 #include <vector>
 
+// Round 24: small text helpers shared with the window header in main.cpp.
+ImFont* AuroraFont(ImFont* font);
+float AuroraTextWidth(ImFont* font, float size, const char* text);
+
 // Shared preference state written by the Settings page and persisted by main.cpp.
 extern bool aurora_hover_sounds_enabled;
 extern int aurora_hover_sound_index;
