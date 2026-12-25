@@ -2464,6 +2464,10 @@ static void AuroraParseConfigStream(std::istream& file)
                 // that one slot to F4 so F1 is free. Other saved keys are kept.
                 if (configVersion < 13 && index == 1 && value == VK_F1)
                     value = VK_F4;
+                // Round 31: invalid saved hotkey codes become unbound instead of
+                // leaving an older default key active.
+                if (value < 0 || value > 254)
+                    value = 0;
                 AuroraDragMacroSetHotkey(index, value);
             }
             std::string ignored;
@@ -2488,6 +2492,9 @@ static void AuroraParseConfigStream(std::istream& file)
                 int value = 0;
                 if (!(file >> value))
                     break;
+                // Round 31: invalid saved hotkey codes become unbound.
+                if (value < 0 || value > 254)
+                    value = 0;
                 AuroraUtilitySetHotkey(index, value);
             }
         }
@@ -5270,8 +5277,8 @@ static int AuroraRunSelfTests()
         AuroraSequenceSetDelay(AuroraSeqDragEdit, 0, 123);
         const bool delayPushed = AuroraSequenceDelayMs(AuroraSeqDragEdit, 0) == 123
             && AuroraDragMacroDelayMs() == 123;
-        AuroraSequenceSetDelay(AuroraSeqDragEdit, 0, 9999);
-        SelfCheck(delayPushed && AuroraSequenceDelayMs(AuroraSeqDragEdit, 0) == 2000,
+        AuroraSequenceSetDelay(AuroraSeqPrefire, 0, 9999);
+        SelfCheck(delayPushed && AuroraSequenceDelayMs(AuroraSeqPrefire, 0) == 2000,
             "phase2 per-transition delay edits and pushes to engine");
 
         AuroraSequenceSetCondition(AuroraSeqPickup, 0, AuroraSeqAlways);
@@ -5629,6 +5636,18 @@ static int AuroraRunSelfTests()
         SelfCheck(pickupDelayClamped && pickupTriggerBad && AuroraUtilityPickupTrigger() == 150,
             "pickup delay and trigger clamp out of range values");
         AuroraUtilitySetPickupTrigger(0);
+        int savedDragHotkeys[kAuroraDragHotkeyCount] = {};
+        for (int i = 0; i < kAuroraDragHotkeyCount; ++i)
+            savedDragHotkeys[i] = AuroraDragMacroHotkey(i);
+        int savedUtilHotkey = AuroraUtilityHotkey(AuroraUtilityHotkeyRapidEdit);
+        std::istringstream badHotkeys("version 13\ndragHotkeys 999 999 999 999 999 999 999\nutilityHotkeys 999 999 999 999 999 999 999\n");
+        AuroraParseConfigStream(badHotkeys);
+        SelfCheck(AuroraDragMacroHotkey(0) == 0 && AuroraDragMacroHotkey(3) == 0
+                && AuroraUtilityHotkey(AuroraUtilityHotkeyRapidEdit) == 0,
+            "config hotkeys normalize invalid codes to unbound");
+        for (int i = 0; i < kAuroraDragHotkeyCount; ++i)
+            AuroraDragMacroSetHotkey(i, savedDragHotkeys[i]);
+        AuroraUtilitySetHotkey(AuroraUtilityHotkeyRapidEdit, savedUtilHotkey);
     }
 
     std::printf("selftest done: %d failure(s)\n", g_selfTestFailures);
@@ -6086,6 +6105,14 @@ int main(int, char**)
                 AuroraPrefireCancelKeyRecording();
                 AuroraCancelAllPageCaptures();
                 AuroraSetHotkeyCaptureActive(false);
+            }
+            // Round 31: a hidden Edit Style hotkey toggle requests a save; write
+            // it while hidden instead of waiting for the menu to reopen.
+            if (g_configDirty && !g_captureMode && !g_perfProbe)
+            {
+                AuroraAutoSaveConfig();
+                g_configDirty = false;
+                g_lastSaveTime = ImGui::GetTime();
             }
             AuroraCrosshairOverlayTick();
             AuroraPrefireOverlayTick();
