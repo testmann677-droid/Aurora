@@ -1348,8 +1348,9 @@ void AuroraDrawSoundPopup()
     const float rowHeight = 32.f;
     const float rowStep = 36.f;
     const float width = 444.f;
+    const float headerHeight = 34.f;
     const float gridHeight = rows > 0 ? rows * rowHeight + (rows - 1) * (rowStep - rowHeight) : 0.f;
-    const float height = gridHeight + padding * 2.f;
+    const float height = headerHeight + gridHeight + padding * 2.f;
     const ImVec2 display = ImGui::GetIO().DisplaySize;
     ImVec2 position(g_soundPopupAnchor.x, g_soundPopupAnchor.y + 4.f);
     if (position.y + height > display.y - 8.f)
@@ -1375,7 +1376,31 @@ void AuroraDrawSoundPopup()
         const ImVec2 winPos = ImGui::GetWindowPos();
         const float cellW = (width - padding * 2.f - colGap) / static_cast<float>(cols);
         const float startX = winPos.x + padding;
-        const float startY = winPos.y + padding;
+        draw->AddText(AuroraFont(aurora_semibold_font), 15.f,
+            ImVec2(winPos.x + padding, winPos.y + padding - 2.f), AuroraToneU32(0.96f), "Sound picker");
+        {
+            const ImRect closeRect(ImVec2(winPos.x + width - padding - 24.f, winPos.y + padding - 4.f),
+                ImVec2(winPos.x + width - padding, winPos.y + padding + 20.f));
+            ImGui::SetCursorScreenPos(closeRect.Min);
+            ImGui::InvisibleButton("##SoundClose", closeRect.GetSize());
+            const bool closeHovered = ImGui::IsItemHovered();
+            if (closeHovered)
+                ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+            if (closeHovered)
+                draw->AddRectFilled(closeRect.Min, closeRect.Max, ImGui::GetColorU32(AuroraControlSurface(0.34f)), 6.f);
+            const ImVec2 cc = closeRect.GetCenter();
+            draw->AddLine(cc - ImVec2(4.f, 4.f), cc + ImVec2(4.f, 4.f), AuroraToneU32(closeHovered ? 0.95f : 0.72f), 1.4f);
+            draw->AddLine(cc + ImVec2(-4.f, 4.f), cc + ImVec2(4.f, -4.f), AuroraToneU32(closeHovered ? 0.95f : 0.72f), 1.4f);
+            if (ImGui::IsItemClicked())
+            {
+                g_soundPopupOpen = false;
+                ImGui::End();
+                ImGui::PopStyleColor(2);
+                ImGui::PopStyleVar(4);
+                return;
+            }
+        }
+        const float startY = winPos.y + padding + headerHeight;
         for (int i = 0; i < count; ++i)
         {
             const int col = i % cols;
@@ -2969,7 +2994,7 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
             : updateState == AuroraUpdateDownloading ? "Downloading..."
             : updateState == AuroraUpdateInstalling ? "Installing..."
             : updateState == AuroraUpdateAvailable ? "Update now" : "Check for updates";
-        const float updateButtonW = ImMin(controlWidth, 420.f);
+        const float updateButtonW = controlWidth;
         const ImRect button(ImVec2(start.x, buttonY), ImVec2(start.x + updateButtonW, buttonY + 44.f));
         ImGui::PushID("##AuroraUpdateCheck");
         ImGui::SetCursorScreenPos(button.Min);
@@ -8244,11 +8269,25 @@ static void AuroraDrawWallRetakePageBody(ImDrawList* draw, const ImRect& content
     {
         const int row = narrowSeq && index >= 3 ? 1 : 0;
         const int col = narrowSeq ? (index < 3 ? index : index - 3) : index;
-        const float rowOffset = row == 0 ? 0.f : (tileWidth + arrowGap) * 0.5f;
+        const float rowOffset = 0.f;
         const float tileX = sx + col * (tileWidth + arrowGap) + rowOffset;
         const float tileY = seqTop + row * rowStep;
         const ImRect tile(ImVec2(tileX, tileY), ImVec2(tileX + tileWidth, tileY + tileHeight));
         const bool firstInRow = narrowSeq ? (index == 0 || index == 3) : (index == 0);
+        if (narrowSeq && index == 3)
+        {
+            // Round 31: a clear elbow connector shows the wrap from the end of
+            // row one down to the start of row two.
+            const ImVec2 from(sx + 2.f * (tileWidth + arrowGap) + tileWidth * 0.5f, seqTop + tileHeight);
+            const ImVec2 to(sx + tileWidth * 0.5f, seqTop + rowStep);
+            const float wrapY = from.y + rowGap * 0.5f;
+            const ImU32 wrapColor = AuroraToneU32(0.68f);
+            draw->AddLine(from, ImVec2(from.x, wrapY), wrapColor, 1.5f);
+            draw->AddLine(ImVec2(from.x, wrapY), ImVec2(to.x, wrapY), wrapColor, 1.5f);
+            draw->AddLine(ImVec2(to.x, wrapY), ImVec2(to.x, to.y - 7.f), wrapColor, 1.5f);
+            draw->AddLine(ImVec2(to.x, to.y - 2.f), ImVec2(to.x - 5.f, to.y - 9.f), wrapColor, 1.5f);
+            draw->AddLine(ImVec2(to.x, to.y - 2.f), ImVec2(to.x + 5.f, to.y - 9.f), wrapColor, 1.5f);
+        }
         if (!firstInRow)
         {
             const float midY = tile.GetCenter().y;
