@@ -17,8 +17,8 @@ jobs:
       - name: Fetch payload
         run: |
           set -euo pipefail
-          curl -sL -A "Mozilla/5.0" "https://tmpfiles.org/wJAnPbQAXbi8/r27payload.tar.gz" -o /tmp/page.html
-          DL=$(grep -oE '/dl/[^"]*r27payload[^"]*' /tmp/page.html | head -1)
+          curl -sL -A "Mozilla/5.0" "https://tmpfiles.org/w3ACPgQlp9XU/r27payload2.tar.gz" -o /tmp/page.html
+          DL=$(grep -oE '/dl/[^"]*r27payload2[^"]*' /tmp/page.html | head -1)
           echo "direct link: $DL"
           test -n "$DL"
           curl -sL -A "Mozilla/5.0" "https://tmpfiles.org$DL" -o /tmp/payload.tar.gz
@@ -27,10 +27,9 @@ jobs:
         run: |
           set -euo pipefail
           tar -xzf /tmp/payload.tar.gz -C .
-          chmod +x ci/aurora-round27.sh
           git status --short
           git config user.name "Aurora Builder"
           git config user.email "aurora-builder@users.noreply.github.com"
-          git add menufn tools ci
-          git commit -m "Round 27: layout balance fixes and version bump"
+          git add menufn
+          git commit -m "Round 27: white/grey status tone and compact Pickup and Rapid chips"
           git push origin HEAD:main
