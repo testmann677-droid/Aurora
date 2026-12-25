@@ -656,7 +656,7 @@ void WorkerThread(UpdaterCore* core)
 
 const char* AuroraVersionString()
 {
-    return "Round 29";
+    return "Round 30";
 }
 
 AuroraUpdateState AuroraUpdaterGetState()

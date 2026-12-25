@@ -25,8 +25,8 @@ $lines = @(
     "exe_size_bytes: " + $exeItem.Length,
     "exe_sha256: " + $hash,
     "resource_count: " + $resourceLines,
-    "build_number: 29",
-    "round_label: Round 29"
+    "build_number: 30",
+    "round_label: Round 30"
 )
 Set-Content -Path $OutFile -Value $lines -Encoding ASCII
 Get-Content $OutFile

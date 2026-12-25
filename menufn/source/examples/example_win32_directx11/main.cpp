@@ -6556,10 +6556,18 @@ int main(int, char**)
         ++g_presentsRendered;
         if (!g_captureMode)
         {
-            // Round 29: pace the visible menu by its real CPU cost per frame.
-            // The pacer aims at 78% process CPU (below the round 28 level)
+            static bool startupTrimmed = false;
+            if (!startupTrimmed && ImGui::GetTime() > 1.0)
+            {
+                startupTrimmed = true;
+                ::SetProcessWorkingSetSize(::GetCurrentProcess(), (SIZE_T)-1, (SIZE_T)-1);
+            }
+            // Round 30: pace the visible menu by its real CPU cost per frame.
+            // The pacer aims at 70% process CPU (below the round 29 level)
             // with a 45 fps cap and a 12 fps floor. The hidden fast path
-            // never reaches this loop.
+            // never reaches this loop. Once, one second after start, unused
+            // startup pages are trimmed so the menu keeps a smaller working
+            // set, the same way Windows trims a minimized window.
             static LARGE_INTEGER paceFreq = {};
             if (paceFreq.QuadPart == 0)
                 ::QueryPerformanceFrequency(&paceFreq);
@@ -6586,7 +6594,7 @@ int main(int, char**)
                 cpuPerFrame = cpuPerFrame > 0.0 ? cpuPerFrame * 0.75 + frameCpu * 0.25 : frameCpu;
             }
             prevCpu100ns = cpuNow100ns;
-            double target = cpuPerFrame > 0.0 ? cpuPerFrame / 0.78 : 0.0222;
+            double target = cpuPerFrame > 0.0 ? cpuPerFrame / 0.70 : 0.0222;
             if (target < 0.0222)
                 target = 0.0222;
             if (target > 0.080)

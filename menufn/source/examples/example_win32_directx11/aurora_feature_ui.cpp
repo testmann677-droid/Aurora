@@ -161,12 +161,13 @@ struct TransitionBadgeLayout
 // stay readable, and the whole column stays inside the sequence card.
 TransitionBadgeLayout LayoutTransitionBadges(const ImVec2& center, float gapWidth)
 {
-    const float width = std::clamp(gapWidth - 16.f, 30.f, 44.f);
+    // Round 30: a little wider and taller so "Always" is not cramped.
+    const float width = std::clamp(gapWidth - 12.f, 34.f, 52.f);
     TransitionBadgeLayout layout;
-    layout.delay = ImRect(ImVec2(center.x - width * 0.5f, center.y - 27.f),
-        ImVec2(center.x + width * 0.5f, center.y - 12.f));
-    layout.branch = ImRect(ImVec2(center.x - width * 0.5f, center.y + 12.f),
-        ImVec2(center.x + width * 0.5f, center.y + 27.f));
+    layout.delay = ImRect(ImVec2(center.x - width * 0.5f, center.y - 28.f),
+        ImVec2(center.x + width * 0.5f, center.y - 11.f));
+    layout.branch = ImRect(ImVec2(center.x - width * 0.5f, center.y + 11.f),
+        ImVec2(center.x + width * 0.5f, center.y + 28.f));
     return layout;
 }
 
@@ -187,9 +188,9 @@ void DrawArrowColumn(ImDrawList* draw, const ImVec2& center, const TransitionBad
     const float half = layout.delay.GetWidth() * 0.5f;
     const float x0 = center.x - half + 2.f;
     const float x1 = center.x + half - 5.f;
-    draw->AddLine(ImVec2(x0, center.y), ImVec2(x1, center.y), SeqTextU32(0.30f), 1.f);
+    draw->AddLine(ImVec2(x0, center.y), ImVec2(x1, center.y), SeqTextU32(0.52f), 1.f);
     draw->AddTriangleFilled(ImVec2(x1, center.y - 3.5f), ImVec2(x1, center.y + 3.5f),
-        ImVec2(center.x + half - 1.f, center.y), SeqTextU32(0.36f));
+        ImVec2(center.x + half - 1.f, center.y), SeqTextU32(0.62f));
 }
 
 void DrawDelayBadge(ImDrawList* draw, int feature, int transition, const ImRect& rect, bool active)
@@ -210,12 +211,12 @@ void DrawBranchBadge(ImDrawList* draw, int feature, int transition, const ImRect
     const bool conditional = condition != AuroraSeqAlways;
     const char* text = ShortConditionName(condition);
     draw->AddRectFilled(ImVec2(rect.Min.x, rect.Min.y + 1.f), ImVec2(rect.Max.x, rect.Max.y - 1.f),
-        SeqControlU32(conditional ? 0.42f : 0.32f), 5.f);
+        SeqControlU32(conditional ? 0.44f : 0.38f), 5.f);
     draw->AddRect(ImVec2(rect.Min.x, rect.Min.y + 1.f), ImVec2(rect.Max.x, rect.Max.y - 1.f),
-        conditional ? SeqAccentU32(0.34f) : SeqTextU32(0.09f), 5.f, 0, 1.f);
-    const std::string fitted = FitText(SeqFont(small_font), 13.f, text, rect.GetWidth() - 2.f);
+        conditional ? SeqAccentU32(0.36f) : SeqTextU32(0.14f), 5.f, 0, 1.f);
+    const std::string fitted = FitText(SeqFont(small_font), 13.f, text, rect.GetWidth() - 4.f);
     CenterText(draw, SeqFont(small_font), 13.f, rect,
-        SeqTextU32(conditional ? 1.f : 0.90f), fitted.c_str());
+        SeqTextU32(conditional ? 1.f : 0.94f), fitted.c_str());
 }
 
 void DrawTransitionPopup(int feature, int transition)
