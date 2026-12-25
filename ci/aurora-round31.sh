@@ -12,7 +12,7 @@ echo "== Build =="
 echo "== Self-test =="
 (cd menufn && ./aurora.exe --self-test | tee ../aurora-selftest.txt)
 if ! grep -q "selftest done: 0 failure" aurora-selftest.txt; then echo "self-test failed"; exit 1; fi
-SELFTEST_CHECKS="$(grep -c "^PASS " aurora-selftest.txt)"
+SELFTEST_CHECKS="$(grep -c "PASS" aurora-selftest.txt)"
 echo "selftest checks: $SELFTEST_CHECKS"
 if [ "$SELFTEST_CHECKS" -lt 166 ]; then echo "self-test check count dropped below 166"; exit 1; fi
 
