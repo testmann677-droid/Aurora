@@ -2,7 +2,7 @@
 
 ## Final exe hash
 Aurora final exe SHA-256:
-@EXE_SHA256@
+da02734b81a8dd957368ea0794884de96bb5d3bfcfcf38358342e9b0bf69d04b
 
 The workflow substitutes this placeholder with the SHA-256 of the final `aurora-round27.exe` after the build and captures finish, before the screenshot commit. The same hash is printed by `cmd.exe /c "call build_aurora.bat"`.
 
