@@ -6017,24 +6017,25 @@ int main(int, char**)
         // Round 26: the Edit Style hotkey works on every page, and a hidden
         // window only runs the overlay ticks before it waits again.
         AuroraEditStyleApplyPendingToggle();
+        static bool hiddenFastActive = false;
         if (::IsIconic(hwnd) || !::IsWindowVisible(hwnd))
         {
-            static bool hiddenBindsSynced = false;
-            if (!hiddenBindsSynced)
+            if (!hiddenFastActive)
             {
-                hiddenBindsSynced = true;
+                hiddenFastActive = true;
                 AuroraSyncDragMacroBinds();
                 AuroraSyncUtilityBinds();
+                AuroraAudioSetMuted(true);
+                AuroraSystemMonitorSetIdle(true);
+                AuroraUpdaterSetVisible(false);
             }
-            AuroraAudioSetMuted(true);
-            AuroraSystemMonitorSetIdle(true);
-            AuroraUpdaterSetVisible(false);
             AuroraCrosshairOverlayTick();
             AuroraPrefireOverlayTick();
             AuroraPrefireWallTick();
             ::MsgWaitForMultipleObjectsEx(0, nullptr, 1000, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
             continue;
         }
+        hiddenFastActive = false;
         AuroraUpdateWindowAnimation(hwnd);
         AuroraCrosshairOverlayTick();
         AuroraPrefireOverlayTick();
