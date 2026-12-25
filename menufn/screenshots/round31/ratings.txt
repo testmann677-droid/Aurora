@@ -1,0 +1,518 @@
+Aurora round 31 screenshot ratings
+9 independent raters: 3 at 1280x760 (full), 3 at 1024x720 (mid), 3 at 900x680 (narrow).
+Each rater scored every screenshot 1-10 for looks, cleanliness and polish, listed flaws, and gave 3 improvements.
+25-window-hidden.png is a non-UI hidden proof shot, marked N/A and excluded from averages.
+
+== Summary ==
+full_rater1.md: 39 UI shots, average 9.12, lowest 08-prefire.png 9.07 (25-window-hidden.png N/A)
+full_rater2.md: 39 UI shots, average 9.13, lowest 17-popup-import-by-code.png 9.03 (25-window-hidden.png N/A)
+full_rater3.md: 39 UI shots, average 9.14, lowest 07-wall-retake.png 9.03 (25-window-hidden.png N/A)
+mid_rater1.md: 39 UI shots, average 9.14, lowest 17-popup-import-by-code.png 9.05 (25-window-hidden.png N/A)
+mid_rater2.md: 39 UI shots, average 9.14, lowest 17-popup-import-by-code.png 9.03 (25-window-hidden.png N/A)
+mid_rater3.md: 39 UI shots, average 9.09, lowest 07-wall-retake.png 9.03 (25-window-hidden.png N/A)
+narrow_rater1.md: 39 UI shots, average 9.12, lowest 08-prefire.png 9.03 (25-window-hidden.png N/A)
+narrow_rater2.md: 39 UI shots, average 9.11, lowest 08-prefire.png 9.03 (25-window-hidden.png N/A)
+narrow_rater3.md: 39 UI shots, average 9.13, lowest 21-popup-wall-bind.png 9.00 (25-window-hidden.png N/A)
+
+All 9 raters, 39 UI screenshots each (351 scores): overall average 9.13. Lowest single score 9.00.
+
+Per-tab average across all 9 raters (full, mid, narrow):
+- 01-home.png: 9.18
+- 02-drag-edit.png: 9.14
+- 03-rapid-edit.png: 9.09
+- 04-edit-style.png: 9.11
+- 05-pickup.png: 9.13
+- 06-auto-build.png: 9.13
+- 07-wall-retake.png: 9.07
+- 08-prefire.png: 9.06
+- 09-crosshairs.png: 9.16
+- 10-keybinds.png: 9.14
+- 11-keybinds-hotkeys.png: 9.09
+- 12-settings-general.png: 9.14
+- 13-settings-window.png: 9.16
+- 14-settings-configs.png: 9.13
+- 40-settings-updates.png: 9.14
+
+Every tab is 9.00 or higher in every rater report and in the 9-rater average.
+
+
+== Full reports ==
+
+
+
+----- full_rater1.md -----
+
+# Aurora round 31 - final full 1280x760 - Rater F1 (independent)
+
+Scores are 1-10 per dimension: looks / cleanliness / polish. 25-window-hidden.png is a non-UI hidden proof shot, marked N/A and excluded from the UI average.
+
+| Screenshot | Looks | Clean | Polish | Flaws | 3 improvements |
+| --- | ---: | ---: | ---: | --- | --- |
+| 01-home.png | 9.2 | 9.2 | 9.1 | "No sensor" pill is quiet; gauge rings are thin; Active macros tiles have spare lower space | 1) Brighten the No sensor pill 2) Thicken gauge arcs slightly 3) Trim macro tile height by 6 px |
+| 02-drag-edit.png | 9.2 | 9.2 | 9.1 | Selected mode fill is subtle; hotkey caps slightly dim; tight gap below mode card | 1) Raise selected border contrast 2) Brighten hotkey cap text 3) Add 2 px between cards |
+| 03-rapid-edit.png | 9.1 | 9.2 | 9.0 | Delay slider sits far below sequence row; unbound chips quiet; lower card has spare bottom space | 1) Move delay row closer to sequence 2) Raise unbound chip borders 3) Balance lower card padding |
+| 04-edit-style.png | 9.2 | 9.2 | 9.1 | Building edit box lacks click affordance; unselected style tiles faint; top padding tight | 1) Add subtle chevron to Building edit box 2) Brighten tile borders 3) Match card padding with Drag Edit |
+| 05-pickup.png | 9.1 | 9.2 | 9.0 | Timing captions quiet; arrow captions tight to chips; card bottoms differ slightly | 1) Brighten captions 2) Widen arrow gap 2 px 3) Align card bottoms |
+| 06-auto-build.png | 9.2 | 9.2 | 9.1 | Read-only sequence chips look inert; output chip is wide for short text; warning line compact | 1) Add a static lock cue to read-only chips 2) Size output chip closer to content 3) Raise warning line spacing |
+| 07-wall-retake.png | 9.1 | 9.2 | 9.0 | Sequence tiles are tall and sparse at full width; top Activation card has unused right side; gap tiles quiet | 1) Cap tile height so the row centers tighter 2) Tighten top card around activation group 3) Brighten gap tile fill slightly |
+| 08-prefire.png | 9.1 | 9.1 | 9.0 | Left card dense at bottom; right Trigger labels leave wide gap before controls; footer buttons tight | 1) Add a little left-card row spacing 2) Align trigger controls to a fixed column 3) Widen footer button gaps |
+| 09-crosshairs.png | 9.2 | 9.2 | 9.1 | Style grid tiles tight; stepper targets small; monitor row hugs card bottom | 1) Add 2 px style tile gaps 2) Widen stepper hit area 3) Add 4 px bottom padding |
+| 10-keybinds.png | 9.2 | 9.2 | 9.1 | Unbound bind chips quiet; rows lack separators; chip widths vary | 1) Brighten Unbound text slightly 2) Add faint row dividers 3) Use consistent chip widths |
+| 11-keybinds-hotkeys.png | 9.1 | 9.2 | 9.0 | Key legends small; key borders subtle; hotkey column has wide row gaps | 1) Slightly heavier key legend weight 2) Brighten key borders 3) Tighten hotkey group spacing |
+| 12-settings-general.png | 9.2 | 9.2 | 9.1 | Swatches small; hex labels quiet; value boxes wide | 1) Enlarge active swatch ring 2) Brighten hex labels 3) Slightly narrow value boxes |
+| 13-settings-window.png | 9.2 | 9.2 | 9.1 | Switches far from labels; card sparse; section gap large | 1) Pull switches slightly closer 2) Tighten vertical rhythm 3) Add faint section divider |
+| 14-settings-configs.png | 9.2 | 9.2 | 9.1 | Empty-state line quiet; stat tiles wide and sparse; Save button dim | 1) Brighten empty-state text 2) Balance stat tile content 3) Lift Save button contrast |
+| 15-popup-hotkey-picker.png | 9.1 | 9.2 | 9.0 | Dense key grid; selected key subtle at distance; popup header simple | 1) Strengthen selected key border 2) Add a little row spacing in key grid 3) Widen popup inner padding slightly |
+| 16-popup-profile-delete.png | 9.1 | 9.2 | 9.0 | Equal-weight buttons; popup narrow for text; close X small | 1) Give destructive action stronger contrast 2) Slightly wider modal body 3) Enlarge close hit area |
+| 17-popup-import-by-code.png | 9.1 | 9.1 | 9.0 | Monospace code box dense; field width long; buttons equal weight | 1) Slightly larger code text leading 2) Give primary action stronger fill 3) Add subtle field border |
+| 18-popup-profile-export.png | 9.1 | 9.1 | 9.0 | Dense monospace code; copy/cancel equal weight; popup text compact | 1) Increase code line leading 2) Strengthen primary button 3) Widen popup padding |
+| 19-popup-crosshair-presets.png | 9.2 | 9.2 | 9.1 | List rows tight; selected row subtle; popup footer compact | 1) Add slight row gaps 2) Strengthen selected row border 3) Add a little footer spacing |
+| 20-popup-drag-bind.png | 9.1 | 9.2 | 9.0 | Bind rows quiet; unbound labels low contrast; popup compact | 1) Brighten bound key labels 2) Slightly stronger row borders 3) Add close button hover fill |
+| 21-popup-wall-bind.png | 9.1 | 9.2 | 9.0 | Two-row popup plain; selected dot small; popup narrow | 1) Increase selected border contrast 2) Slightly enlarge dot cue 3) Add small header divider |
+| 22-settings-window-animation-on.png | 9.2 | 9.2 | 9.1 | Same Window card spacing limits; switch labels far; lower band quiet | 1) Tighten label-switch distance 2) Balance card vertical rhythm 3) Add faint section divider |
+| 23-settings-window-animation-off.png | 9.2 | 9.2 | 9.1 | Card sparse at full width; switch rows wide; lower area quiet | 1) Tighten rhythm 2) Bring switches closer 3) Add subtle divider |
+| 24-popup-color-picker.png | 9.1 | 9.2 | 9.0 | Picker small against page; saturation square plain; popup footer compact | 1) Add subtle inner border to saturation square 2) Give more padding around hex row 3) Slightly larger hue bar |
+| 25-window-hidden.png | N/A | N/A | N/A | Non-UI hidden proof shot (background log text, not a menu screen) | N/A |
+| 26-popup-apply-import.png | 9.1 | 9.2 | 9.0 | Body text compact; equal-weight buttons; modal sparse vertically | 1) Add a little body padding 2) Give Apply stronger fill 3) Slightly tighten modal height |
+| 27-popup-sound-picker.png | 9.2 | 9.2 | 9.1 | Selected row subtle; grid plain; close X small | 1) Strengthen selected row border 2) Slightly larger close target 3) Add faint divider under title |
+| 28-popup-crosshair-code.png | 9.1 | 9.1 | 9.0 | Monospace code dense; field long; buttons equal weight | 1) Increase code line leading 2) Strengthen Copy button fill 3) Add subtle field border |
+| 29-popup-save-crosshair.png | 9.1 | 9.2 | 9.0 | Narrow modal; text field compact; equal-weight buttons | 1) Widen modal slightly 2) Add field label spacing 3) Strengthen primary button fill |
+| 31-popup-prefire-color-picker.png | 9.2 | 9.2 | 9.1 | Picker compact; hue bar small; no preset swatches | 1) Slightly larger hue bar 2) Add a little padding around hex 3) Subtle inner border on saturation square |
+| 32-popup-wall-bind-wall-slot.png | 9.1 | 9.2 | 9.0 | Popup narrow; Bind/Unbound rows compact; selected dot small | 1) Slightly widen popup 2) Strengthen selected border 3) Add row padding |
+| 33-popup-crosshair-color.png | 9.2 | 9.2 | 9.1 | Swatch small; picker compact; hue bar small | 1) Slightly larger swatch 2) Increase hue bar height 3) More padding around hex row |
+| 34-wall-analyzer-open.png | 9.1 | 9.1 | 9.0 | Modal body sparse; equal-weight buttons; helper block wide | 1) Tighten modal height 2) Give Scan stronger fill 3) Add subtle divider above actions |
+| 35-wall-analyzer-analyzing.png | 9.1 | 9.1 | 9.0 | Progress bar plain; modal sparse; disabled Scanning button quiet | 1) Slightly thicker progress bar 2) Tighten modal height 3) Add status spacing consistency |
+| 36-wall-analyzer-hit.png | 9.1 | 9.1 | 9.0 | Modal sparse; equal-weight buttons; text line alone | 1) Tighten modal height 2) Strengthen Scan button 3) Add divider above actions |
+| 37-wall-analyzer-done.png | 9.1 | 9.1 | 9.0 | Modal sparse; equal-weight buttons; short body line | 1) Tighten modal height 2) Strengthen Scan again button 3) Add divider above actions |
+| 38-sound-playing.png | 9.2 | 9.2 | 9.1 | Top toast competes with page header; PreFire left card dense; footer tight | 1) Slightly smaller toast height 2) Add left-card row spacing 3) Widen footer gaps |
+| 39-prefire-sound-chooser.png | 9.2 | 9.2 | 9.1 | Selected row subtle; footer buttons tight; grid plain | 1) Strengthen selected row border 2) Add 2 px row gap 3) Slightly larger close target |
+| 40-settings-updates.png | 9.1 | 9.2 | 9.1 | Empty page bands above and below the centered card; row dividers faint; values plain | 1) Strengthen row dividers 2) Slightly tighter vertical card rhythm 3) Add small status icon beside state |
+| 41-update-banner.png | 9.2 | 9.2 | 9.1 | Grey banner text is small; banner tone close to header; gauge cards sparse | 1) Slightly brighter banner text 2) Add subtle bottom border on banner 3) Thicken gauge arcs |
+
+UI average over 39 UI shots: 9.12
+Lowest UI shot: 07-wall-retake.png at 9.00 (tied with several compact popups and 08-prefire at 9.00).
+All tab screenshots (01-14, 40) are 9.00 or higher.
+
+
+----- full_rater2.md -----
+
+# Aurora round 31 - full size 1280x760 - Rater F2 (final, independent)
+
+Scores are 1-10 per dimension: looks / cleanliness / polish. 25-window-hidden.png is a non-UI proof shot, marked N/A and excluded from the UI average.
+
+| Screenshot | Looks | Clean | Polish | Flaws | 3 improvements |
+| --- | ---: | ---: | ---: | --- | --- |
+| 01-home.png | 9.2 | 9.2 | 9.1 | 'No sensor' pill is low contrast; macro tiles are tall for their content; gauge rings are thin at full width | 1) brighten the No sensor pill 2) thicken the gauge ring stroke slightly 3) trim macro tile height by about 8 px |
+| 02-drag-edit.png | 9.2 | 9.2 | 9.1 | Selected mode fill is subtle; hotkey caps are dim; gap between the mode card and Sequence card is tight | 1) raise selected mode border contrast 2) brighten hotkey cap text 3) add 2 px between the two cards |
+| 03-rapid-edit.png | 9.1 | 9.2 | 9.0 | Delay slider sits far below the sequence row; unbound chips are quiet; lower summary card has spare bottom space | 1) move the delay row closer to the sequence 2) raise unbound chip border contrast 3) balance lower card padding |
+| 04-edit-style.png | 9.1 | 9.2 | 9.0 | Building edit Unbound box lacks a click affordance; unselected style tiles are faint; top block padding is tight | 1) add a subtle chevron to the Building edit box 2) brighten unselected tile borders 3) match card padding with Drag Edit |
+| 05-pickup.png | 9.2 | 9.2 | 9.1 | Timing tile captions are quiet; arrow captions sit tight to chips; card heights differ slightly | 1) brighten caption tone 2) widen arrow gap by 2 px 3) align both card bottoms |
+| 06-auto-build.png | 9.2 | 9.2 | 9.1 | Read-only sequence tiles look inert; Output Unbound chip is wider than its text; warning line is quiet relative to the chip | 1) add a small static lock glyph to read-only tiles 2) center the chip text 3) tighten the output chip width |
+| 07-wall-retake.png | 9.1 | 9.1 | 9.0 | Sequence tiles are tall and sparse at full size; gap tiles are dim; unbound chip borders are quiet | 1) cap tile height a little so the row centers tighter 2) brighten gap tiles 3) raise unbound border contrast |
+| 08-prefire.png | 9.1 | 9.1 | 9.0 | Left card is dense; right Trigger controls leave wide gaps after labels; footer buttons are tight | 1) increase left-card row spacing slightly 2) align right-hand controls in a fixed column 3) widen footer button gaps |
+| 09-crosshairs.png | 9.2 | 9.2 | 9.1 | Style grid tiles are tight; stepper +/- targets are small; bottom monitor row hugs the card edge | 1) add 2 px to style tile gaps 2) widen stepper hit areas 3) add 4 px bottom padding to the card |
+| 10-keybinds.png | 9.2 | 9.2 | 9.1 | Unbound bind chips are quiet; rows lack separators at full size; chip widths vary between rows | 1) brighten Unbound text slightly 2) add a faint row divider 3) use a consistent chip width |
+| 11-keybinds-hotkeys.png | 9.1 | 9.1 | 9.0 | Keyboard key legends are small; key borders are subtle; legend spacing is wide | 1) raise key legend weight slightly 2) brighten key borders 3) align the legend under the keyboard |
+| 12-settings-general.png | 9.2 | 9.2 | 9.1 | Color swatches are small; hex labels are quiet; value boxes are wide | 1) enlarge the active swatch ring 2) brighten hex labels 3) tighten value box width slightly |
+| 13-settings-window.png | 9.2 | 9.2 | 9.1 | Switches sit far from their labels at full size; card is sparse; section gap is large | 1) pull switches slightly closer 2) tighten card vertical rhythm 3) add a faint section divider |
+| 14-settings-configs.png | 9.2 | 9.2 | 9.1 | 'No saved profiles' is quiet; stat tiles are wide and sparse; Save button is dim | 1) brighten the empty-state line 2) balance stat tile content 3) lift Save button contrast when a name is typed |
+| 15-popup-hotkey-picker.png | 9.1 | 9.2 | 9.0 | List is dense; selected row fill is subtle; footer controls sit tight | 1) raise selected-row contrast 2) add a little row spacing 3) widen footer gap |
+| 16-popup-profile-delete.png | 9.2 | 9.2 | 9.1 | Dialog body line is narrow; buttons have equal weight; modal feels small for the warning | 1) give Delete a clearer emphasis 2) widen the body text block 3) add a little vertical padding |
+| 17-popup-import-by-code.png | 9.0 | 9.1 | 9.0 | Monospace code box is dense; placeholder text is low contrast; Apply and Cancel have equal weight | 1) brighten the code text 2) raise placeholder contrast 3) emphasize the primary button |
+| 18-popup-profile-export.png | 9.0 | 9.1 | 9.0 | Monospace code box is dense; Copy and Close have equal weight; popup body text is long | 1) brighten code contrast 2) emphasize Copy 3) shorten the body line |
+| 19-popup-crosshair-presets.png | 9.1 | 9.1 | 9.0 | Preset tiles are small; empty state is quiet; header area is narrow | 1) enlarge preset tiles slightly 2) brighten the empty-state line 3) add padding under the header |
+| 20-popup-drag-bind.png | 9.1 | 9.1 | 9.0 | Bind rows look button-heavy; Unbound value is plain; close icon is subtle | 1) add spacing between rows 2) give the value chip a clearer shape 3) strengthen the close icon |
+| 21-popup-wall-bind.png | 9.1 | 9.1 | 9.0 | Bind rows look button-heavy; Unbound value is plain; popup sits tight over content | 1) add spacing between rows 2) give the value chip a clearer shape 3) add a little popup padding |
+| 22-settings-window-animation-on.png | 9.2 | 9.2 | 9.1 | Card is tall and sparse; switches sit far from labels; lower rows leave a quiet band | 1) tighten vertical rhythm 2) pull switches closer 3) use a subtle section divider |
+| 23-settings-window-animation-off.png | 9.2 | 9.2 | 9.1 | Off rows leave visible gaps; switches sit far from labels; card is sparse | 1) tighten vertical rhythm 2) pull switches closer 3) keep row heights even |
+| 24-popup-color-picker.png | 9.1 | 9.2 | 9.0 | SV area has no labels; popup header is small; no numeric input for the hex value | 1) label the hue bar 2) make the header stronger 3) allow typing a hex value |
+| 25-window-hidden.png | N/A | N/A | N/A | Non-UI hidden-window proof shot; not rated | N/A |
+| 26-popup-apply-import.png | 9.2 | 9.2 | 9.1 | Body line is sparse; Apply and Cancel have equal weight; close icon is subtle | 1) shorten the body line 2) emphasize Apply 3) strengthen the close icon |
+| 27-popup-sound-picker.png | 9.2 | 9.2 | 9.1 | Popup covers settings rows; selected pill is subtle; close icon is small | 1) raise selected pill contrast 2) widen popup gap from edge 3) make the close target larger |
+| 28-popup-crosshair-code.png | 9.0 | 9.1 | 9.0 | Monospace code line is dense; Copy and Close have equal weight; modal body is long | 1) brighten code text 2) emphasize Copy 3) tighten the body sentence |
+| 29-popup-save-crosshair.png | 9.2 | 9.2 | 9.1 | Input border is quiet; Save and Cancel have equal weight; modal is compact | 1) strengthen input border 2) emphasize Save 3) add 2 px modal padding |
+| 31-popup-prefire-color-picker.png | 9.1 | 9.2 | 9.0 | Popup covers controls; no hex input; SV area has no labels | 1) label the hue bar 2) add hex entry 3) add a little header spacing |
+| 32-popup-wall-bind-wall-slot.png | 9.1 | 9.1 | 9.0 | Two rows are sparse; Unbound chip is plain; popup floats over tiles | 1) add row spacing 2) shape the value chip 3) add a subtle popup shadow edge |
+| 33-popup-crosshair-color.png | 9.1 | 9.2 | 9.0 | Popup header is small; no hex input; swatch preview is small | 1) strengthen header 2) allow typing hex 3) enlarge the swatch preview |
+| 34-wall-analyzer-open.png | 9.2 | 9.2 | 9.1 | Instruction line is long; buttons have equal weight; modal is sparse | 1) wrap instruction onto two lines 2) emphasize Scan 3) tighten modal height |
+| 35-wall-analyzer-analyzing.png | 9.1 | 9.2 | 9.1 | Progress bar is thin; status line is plain; buttons look identical | 1) thicken the progress bar 2) add step text 3) dim Close slightly |
+| 36-wall-analyzer-hit.png | 9.2 | 9.2 | 9.1 | No step indicator; buttons have equal weight; body line is plain | 1) add a 1/2 step marker 2) emphasize Scan 3) add a small state dot |
+| 37-wall-analyzer-done.png | 9.2 | 9.2 | 9.1 | Done state has no distinct success cue; buttons have equal weight; body line is plain | 1) add a small check mark 2) emphasize Scan again 3) keep modal height steady |
+| 38-sound-playing.png | 9.2 | 9.2 | 9.1 | Toast is small and quiet at top; left card is dense; right rows have wide gaps | 1) make the toast slightly stronger 2) increase left card row spacing 3) align right-hand controls |
+| 39-prefire-sound-chooser.png | 9.2 | 9.2 | 9.1 | Selected sound pill is subtle; grid rows sit tight; popup covers the page | 1) raise selected fill contrast 2) add 2 px row gap 3) widen popup padding |
+| 40-settings-updates.png | 9.2 | 9.2 | 9.1 | Card sits alone with large empty page above and below; row dividers are faint; version values are small | 1) tighten vertical centering toward the header 2) strengthen row dividers 3) raise value text size slightly |
+| 41-update-banner.png | 9.2 | 9.2 | 9.1 | Grey update banner reads well; Home macro tiles are tall; banner text is small | 1) keep the grey banner 2) trim macro tile height 3) raise banner text weight slightly |
+
+UI average over 39 UI shots: 9.13
+Lowest UI screenshot: 17-popup-import-by-code.png at 9.03
+Tabs: every tab page is at or above 9.00; lowest tab is 07-wall-retake.png at 9.03.
+
+
+----- full_rater3.md -----
+
+# Aurora round 31 final — full size 1280x760 — Rater F3 (independent)
+
+Scores are 1-10 per dimension: looks / cleanliness / polish. 25-window-hidden.png is a non-UI hidden proof shot, marked N/A and excluded from the UI average.
+
+| Screenshot | Looks | Clean | Polish | Flaws | 3 improvements |
+| --- | ---: | ---: | ---: | --- | --- |
+| 01-home.png | 9.3 | 9.3 | 9.2 | "No sensor" pill is quiet; gauge ring stroke is thin next to the large numerals; macro tiles are tall for their one-line content | 1) brighten the No sensor pill border and text one step 2) thicken gauge ring stroke slightly 3) trim macro tile height by 8 px |
+| 02-drag-edit.png | 9.2 | 9.2 | 9.1 | Sequence delay captions are very small; the "Cycle" binding looks like a lone bar glyph; the left mode card sits tight above the Sequence card | 1) raise Sequence caption size one step 2) show a keycap frame around "I" 3) add 2 px between the cards |
+| 03-rapid-edit.png | 9.1 | 9.2 | 9.0 | Sequence card leaves a wide empty band above the tile row; the lower summary card has spare bottom padding; unbound chips are quiet | 1) reduce the Sequence card height or vertically balance the tile row 2) trim summary card bottom padding 3) lift unbound chip borders |
+| 04-edit-style.png | 9.1 | 9.2 | 9.0 | Building edit Unbound chip has no clear affordance; unselected style tiles are faint; Sequence card is sparse | 1) add a subtle chevron or key glyph to the edit chip 2) brighten unselected tile borders 3) tighten Sequence card height |
+| 05-pickup.png | 9.1 | 9.2 | 9.0 | Delay card has a tall gap before the Timing tiles; Timing tiles leave empty lower halves; source arrow captions are tight to the chips | 1) tighten the Delay card vertical padding 2) center Timing tile content vertically 3) widen the arrow caption gaps by 2 px |
+| 06-auto-build.png | 9.1 | 9.2 | 9.1 | Read-only Sequence tiles still leave empty band above and below; the Output "Unbound" chip is much wider than its text; warning line is quiet | 1) reduce the gap above the tile row 2) size the output chip to its content 3) brighten the warning line one step |
+| 07-wall-retake.png | 9.0 | 9.1 | 9.0 | Sequence tiles are very tall and sparse; large empty band above the row inside the lower card; top Activation card has unused right side | 1) reduce the Sequence card height or tile height 2) center the top activation row more compactly 3) add a subtle icon inside Gap tiles |
+| 08-prefire.png | 9.2 | 9.1 | 9.1 | Left card is dense near the bottom; right Trigger rows have uneven vertical gaps; footer picker chips sit close together | 1) add 4 px between left-card scan rows 2) even out right Trigger row spacing 3) widen the footer control gaps |
+| 09-crosshairs.png | 9.2 | 9.2 | 9.1 | Style grid tiles are tight; monitor row hugs the bottom card edge; stepper buttons are narrow targets | 1) add 2 px to style tile gaps 2) add 4 px bottom padding under the monitor row 3) widen the +/- hit areas |
+| 10-keybinds.png | 9.2 | 9.2 | 9.1 | Unbound text is quiet; rows have no faint separators at full width; clear buttons are faint | 1) raise Unbound text contrast slightly 2) add a faint row divider 3) brighten clear-button icons |
+| 11-keybinds-hotkeys.png | 9.1 | 9.2 | 9.1 | Keyboard key legends are small; bound-key highlight is subtle; hotkey list rows are widely spaced | 1) raise key legend weight slightly 2) brighten bound-key borders 3) tighten hotkey row spacing |
+| 12-settings-general.png | 9.1 | 9.2 | 9.1 | Hex labels are small and quiet; color swatches are small; right-hand value boxes are wide | 1) raise hex label size one step 2) enlarge swatch tiles slightly 3) narrow the numeric value boxes |
+| 13-settings-window.png | 9.2 | 9.2 | 9.1 | Toggles sit far from their labels at full width; card is sparse; sections are separated mostly by blank space | 1) pull toggles slightly closer to labels 2) tighten vertical rhythm 3) add a faint section divider |
+| 14-settings-configs.png | 9.1 | 9.2 | 9.1 | "No saved profiles" is quiet; stat tiles are wide and sparse; Save button is dim when empty | 1) brighten the empty-state line 2) balance stat tile content 3) lift Save button contrast when a name is typed |
+| 15-popup-hotkey-picker.png | 9.1 | 9.2 | 9.1 | List rows are tight; "Not set" values are quiet; long list needs a subtle scrollbar cue | 1) add 2 px between list rows 2) brighten unset values 3) show a faint scrollbar track |
+| 16-popup-profile-delete.png | 9.1 | 9.2 | 9.1 | Confirm and Cancel buttons have equal visual weight; dialog body is sparse | 1) emphasize Confirm slightly over Cancel 2) tighten dialog height 3) add a small warning glyph beside the message |
+| 17-popup-import-by-code.png | 9.0 | 9.1 | 9.0 | Wrapped code text is dense and small; code box has no copy affordance; dialog is wide relative to its content | 1) raise code text one step 2) add a small copy icon in the code box 3) narrow the dialog slightly |
+| 18-popup-profile-export.png | 9.0 | 9.1 | 9.0 | Wrapped code block is dense and small; Copy and Close share equal weight; export code box has low internal padding | 1) increase code text size or line height 2) add a primary accent to Copy 3) increase code box padding |
+| 19-popup-crosshair-presets.png | 9.1 | 9.2 | 9.1 | Preset name field truncates the placeholder; Import button is very wide; dialog has spare vertical space | 1) shorten the placeholder or widen the field 2) size Import to a normal button width 3) trim dialog height |
+| 20-popup-drag-bind.png | 9.1 | 9.2 | 9.1 | Row border highlights the whole row but values stay quiet; dialog has spare bottom space | 1) add a small keycap frame around Unbound values 2) trim dialog bottom padding 3) add a short header divider |
+| 21-popup-wall-bind.png | 9.1 | 9.2 | 9.1 | Unbound values are quiet; dialog is compact with little separation between title and rows | 1) brighten Unbound text 2) add 4 px under the title 3) add a subtle keycap frame to values |
+| 22-settings-window-animation-on.png | 9.2 | 9.2 | 9.1 | Toggles sit far from labels; card is sparse at full width | 1) pull toggles closer 2) tighten card rhythm 3) add a faint divider between groups |
+| 23-settings-window-animation-off.png | 9.2 | 9.2 | 9.1 | Same wide label-to-toggle gap; sparse card; off-state rows look similar in weight | 1) pull toggles closer 2) tighten card rhythm 3) differentiate off rows slightly with a quiet tone |
+| 24-popup-color-picker.png | 9.2 | 9.2 | 9.1 | Hex row is now readable but sits close to the hue bar; popup width is narrow for the SV square; no cancel/reset hint | 1) add 2 px between hue bar and hex 2) widen SV square slightly 3) add a small close icon cue or reset swatch |
+| 25-window-hidden.png | N/A | N/A | N/A | Non-UI hidden proof shot | N/A |
+| 26-popup-apply-import.png | 9.1 | 9.2 | 9.1 | Apply and Cancel have equal weight; dialog is wide for one sentence | 1) emphasize Apply slightly 2) narrow the dialog 3) add 2 px below the body text |
+| 27-popup-sound-picker.png | 9.3 | 9.3 | 9.2 | Selected item uses bright fill and dot, good; rows are tight at the bottom; no preview cue on hover | 1) add 2 px between rows 2) show a small play glyph on hover 3) add a faint divider under the title |
+| 28-popup-crosshair-code.png | 9.1 | 9.1 | 9.0 | Code field text is small; Copy and Close have equal weight; long code nearly touches the field edge | 1) raise code font one step 2) emphasize Copy slightly 3) increase code field inner padding |
+| 29-popup-save-crosshair.png | 9.2 | 9.2 | 9.1 | Save and Cancel have equal weight; input field has spare width; dialog is compact and clear | 1) emphasize Save slightly 2) narrow the dialog a little 3) add 2 px between label and input |
+| 31-popup-prefire-color-picker.png | 9.1 | 9.2 | 9.1 | SV square is small relative to popup; hex row is quiet; popup has no reset | 1) enlarge SV square slightly 2) brighten hex row 3) add a small reset swatch |
+| 32-popup-wall-bind-wall-slot.png | 9.1 | 9.2 | 9.1 | Unbound values are quiet; title and rows are close; row padding is tight | 1) brighten Unbound text 2) add 4 px under title 3) add a keycap frame around values |
+| 33-popup-crosshair-color.png | 9.2 | 9.2 | 9.1 | Swatch and hex row is clear; hex sits low with little gap under hue bar; popup width is narrow | 1) add 2 px between hue and hex 2) widen SV square slightly 3) add a reset swatch |
+| 34-wall-analyzer-open.png | 9.1 | 9.2 | 9.1 | Modal height leaves a gap above buttons; instruction line is plain white body; Scan and Close have equal weight | 1) tighten modal height 2) emphasize Scan slightly 3) add a subtle icon beside the instruction |
+| 35-wall-analyzer-analyzing.png | 9.1 | 9.2 | 9.1 | Progress track is thin; "Analyzing" label and bar are far apart; Close button is equal weight to disabled Scan | 1) thicken the progress track slightly 2) tighten label-to-bar distance 3) dim Close less than disabled Scan |
+| 36-wall-analyzer-hit.png | 9.1 | 9.2 | 9.1 | Modal spacer above buttons is large; message has no status glyph; Scan and Close are equal weight | 1) tighten modal height 2) add a small check or target glyph 3) emphasize Scan slightly |
+| 37-wall-analyzer-done.png | 9.1 | 9.2 | 9.1 | Spacer above buttons is large; done message lacks a status glyph; Scan again is wider than Close, good | 1) tighten modal height 2) add a small success glyph 3) add a faint divider above the buttons |
+| 38-sound-playing.png | 9.2 | 9.2 | 9.1 | "Playing Select 1" toast is clear; left card is dense at the bottom; footer chips are close | 1) add 2 px between footer controls 2) add 4 px between lower left-card rows 3) show a small waveform glyph in the toast |
+| 39-prefire-sound-chooser.png | 9.2 | 9.2 | 9.1 | Modal is clean with title and close; rows are tight; selected item uses dot and fill, good | 1) add 2 px between rows 2) add a preview glyph on hover 3) add a faint divider under the title |
+| 40-settings-updates.png | 9.2 | 9.2 | 9.1 | Card is centred with large blank page above and below; Check for updates button is now full width and balanced; version values are small | 1) reduce the vertical centring offset slightly 2) raise version value text one step 3) add a small update glyph beside the section title |
+| 41-update-banner.png | 9.2 | 9.2 | 9.1 | Grey banner fits the monochrome palette well; "New version available" is quiet relative to the logo; no dismiss cue | 1) raise banner label contrast slightly 2) align banner text on the content column 3) add a small close glyph on the banner |
+
+UI average over 39 UI shots: 9.13
+Lowest UI shot: 07-wall-retake.png at 9.00; 17-popup-import-by-code.png, 18-popup-profile-export.png at 9.03.
+Every tab page is 9.00 or higher.
+
+
+----- mid_rater1.md -----
+
+# Aurora round 31 — final size 1024x720 — Rater M1 (independent)
+
+Scores are 1-10 per dimension: looks / cleanliness / polish. 25-window-hidden.png is a non-UI proof shot, marked N/A and excluded from the UI average.
+
+| Screenshot | Looks | Clean | Polish | Flaws | 3 improvements |
+| --- | ---: | ---: | ---: | --- | --- |
+| 01-home.png | 9.20 | 9.20 | 9.10 | "No sensor" pill is quiet next to the temperature row; macro tiles are tall for their content; icon and text baselines differ slightly between tiles | 1) Brighten the No sensor pill to match the value text 2) Trim macro tile height by 8 px 3) Align icon and label baselines across all tiles |
+| 02-drag-edit.png | 9.20 | 9.20 | 9.10 | Sequence tiles are wide and airy; Unbound chip border is low contrast; gap between mode card and Sequence card is tight | 1) Raise Unbound chip border contrast 2) Add 2 px between the two cards 3) Add a faint chevron inside the sequence tiles |
+| 03-rapid-edit.png | 9.10 | 9.10 | 9.00 | Sequence card leaves a large empty band around the single row; lower summary card has spare bottom space; unbound chips are quiet | 1) Shorten the Sequence card to hug its row 2) Balance the lower card padding 3) Brighten unbound chip borders |
+| 25-window-hidden.png | N/A | N/A | N/A | Non-UI hidden proof shot (console log). | N/A |
+| 04-edit-style.png | 9.10 | 9.20 | 9.00 | Building edit Unbound box has no click affordance; single tile sits sparse in the Sequence card; top block padding is tighter than Drag Edit | 1) Add a chevron and border on the Building edit box 2) Trim the Sequence card height 3) Match card padding with Drag Edit |
+| 05-pickup.png | 9.20 | 9.20 | 9.10 | Transition arrows sit tight to chips; "No data yet" is quiet; Timing card is taller than its content | 1) Widen the arrow gap by 2 px 2) Brighten the empty-state line 3) Trim Timing card height |
+| 06-auto-build.png | 9.15 | 9.20 | 9.05 | Output "Unbound" chip is very wide for its text; sequence tiles are wide boxes; warning line is quiet | 1) Size the output chip closer to its text 2) Brighten the warning line 3) Add a subtle read-only glyph to the tiles |
+| 07-wall-retake.png | 9.20 | 9.20 | 9.10 | Wrapped row two leaves the right half empty; wrap connector runs a long horizontal span; Activation card has wide side whitespace | 1) Pair row two with a subtle wrap label 2) Shorten the connector with a rounded elbow 3) Tighten the Activation row spacing |
+| 08-prefire.png | 9.15 | 9.10 | 9.05 | Left card is dense; right Trigger rows have wide gaps; footer dropdowns are packed together | 1) Add slightly more row spacing on the left card 2) Align right controls in a fixed column 3) Widen footer control gaps |
+| 09-crosshairs.png | 9.20 | 9.20 | 9.10 | Style grid gaps are tight; stepper +/- buttons are busy; Unbound status in preview is quiet | 1) Add 2 px to style grid gaps 2) Group stepper buttons with a shared border 3) Brighten the Unbound preview caption |
+| 10-keybinds.png | 9.20 | 9.20 | 9.10 | Unbound chips are quiet; row dividers are faint; chip widths vary between rows | 1) Brighten Unbound text slightly 2) Add a faint row divider 3) Use one consistent chip width |
+| 11-keybinds-hotkeys.png | 9.15 | 9.15 | 9.05 | Keyboard keys are large and flat; legend text is quiet; hotkey column gaps are wide | 1) Narrow the key cells slightly 2) Brighten the keyboard legend 3) Tighten hotkey group gaps |
+| 12-settings-general.png | 9.20 | 9.20 | 9.10 | Value boxes are wide; hex labels are quiet; colour swatches are small | 1) Enlarge the active swatch ring 2) Brighten hex labels 3) Tighten value box width slightly |
+| 13-settings-window.png | 9.20 | 9.20 | 9.10 | Switches sit far from their labels; card bottom has spare space; last row sits close to the edge | 1) Pull switches slightly closer 2) Trim card height 3) Add a faint section divider |
+| 14-settings-configs.png | 9.15 | 9.20 | 9.10 | Save button is dim; stat tiles are wide for their values; empty-state line is quiet | 1) Raise Save button contrast when a name is typed 2) Balance stat tile content 3) Brighten the empty-state line |
+| 15-popup-hotkey-picker.png | 9.15 | 9.20 | 9.10 | Group headers sit close to the first row; scrollbar is subtle; rows are dense | 1) Add spacing under group headers 2) Strengthen the scrollbar grab 3) Add a faint hover fill to rows |
+| 16-popup-profile-delete.png | 9.20 | 9.20 | 9.10 | Compact modal leaves wide horizontal whitespace beside the text; both buttons carry equal weight; tight gap above the buttons | 1) Narrow the dialog width slightly 2) Size buttons to their content 3) Add a faint separator above the action row |
+| 17-popup-import-by-code.png | 9.05 | 9.10 | 9.00 | Monospace code block is dense; wrapped long line is tight; both buttons have equal weight | 1) Put a subtle frame behind the code block 2) Increase code line height 3) Give the primary action more emphasis |
+| 18-popup-profile-export.png | 9.10 | 9.10 | 9.05 | Code block is dense; three buttons share equal weight; text runs close to the block edge | 1) Add a subtle code frame and inset 2) Increase line spacing 3) Emphasise the copy action |
+| 19-popup-crosshair-presets.png | 9.15 | 9.20 | 9.10 | Empty saved list is quiet; Import button is heavy and full width; saved count is quiet | 1) Brighten the empty saved-list message 2) Match Import width to the name field 3) Emphasise the saved count |
+| 20-popup-drag-bind.png | 9.15 | 9.15 | 9.10 | Popup has no close X; rows have flat borders; popup title sits tight above the rows | 1) Add a close X in the header 2) Brighten row borders 3) Add 4 px between title and rows |
+| 21-popup-wall-bind.png | 9.15 | 9.15 | 9.10 | Popup has no close X; row borders are quiet; title sits tight above the rows | 1) Add a close X in the header 2) Brighten row borders 3) Add 4 px between title and rows |
+| 22-settings-window-animation-on.png | 9.15 | 9.20 | 9.10 | Toggle sits far from its label; card has spare bottom space; value labels are quiet | 1) Pull the toggle closer to the label 2) Trim the card height 3) Brighten value labels |
+| 23-settings-window-animation-off.png | 9.15 | 9.20 | 9.10 | Toggle state change is subtle; toggle sits far from its label; card has spare bottom space | 1) Make the off state knob position clearer 2) Pull the toggle closer to the label 3) Trim the card height |
+| 24-popup-color-picker.png | 9.15 | 9.20 | 9.10 | Popup is compact; SV square is small; close X target is small | 1) Enlarge the SV square slightly 2) Widen the close hotspot 3) Add a current/new swatch comparison |
+| 26-popup-apply-import.png | 9.15 | 9.20 | 9.10 | Body sentence runs long in one line; both buttons carry equal weight; compact dialog | 1) Break the sentence into two lines 2) Emphasise the primary action 3) Add 4 px more padding above buttons |
+| 27-popup-sound-picker.png | 9.20 | 9.20 | 9.10 | Cells are dense; selected dot is small; selected border is quiet | 1) Add a faint hover fill on cells 2) Increase row gap by 2 px 3) Strengthen the selected border |
+| 28-popup-crosshair-code.png | 9.15 | 9.20 | 9.10 | Code field is moderate width; Copy and Close buttons leave right whitespace; title/field spacing is tight | 1) Stretch the two buttons across the dialog 2) Add 4 px under the title 3) Add a small copy glyph in the primary button |
+| 29-popup-save-crosshair.png | 9.15 | 9.20 | 9.10 | Label sits close to the field; both buttons have equal width and weight; compact dialog | 1) Add 4 px between label and field 2) Select the field text by default 3) Slightly narrow the dialog |
+| 31-popup-prefire-color-picker.png | 9.15 | 9.20 | 9.10 | Popup is small over a dense page; hue bar is close to hex row; close X is small | 1) Widen the picker slightly 2) Add more space around the hue bar 3) Add hex copy on click |
+| 32-popup-wall-bind-wall-slot.png | 9.15 | 9.15 | 9.10 | No close X; Unbound chip is low contrast; rows are tight | 1) Add a close X 2) Brighten the Unbound chip 3) Add a faint divider between rows |
+| 33-popup-crosshair-color.png | 9.15 | 9.20 | 9.10 | Popup is small; no direct hex entry; swatch is tiny | 1) Widen the popup slightly 2) Add a hex entry row 3) Add a current/new swatch comparison |
+| 34-wall-analyzer-open.png | 9.15 | 9.20 | 9.05 | Modal is wide for a short message; buttons carry equal weight; no scan glyph | 1) Narrow the modal width 2) Emphasise the Scan action 3) Add a small scan icon in the title row |
+| 35-wall-analyzer-analyzing.png | 9.15 | 9.20 | 9.10 | Disabled Scanning button is low contrast; progress bar is thin; no percent or step count | 1) Add a step count under the bar 2) Thicken the progress bar 3) Slightly brighten the disabled button label |
+| 36-wall-analyzer-hit.png | 9.15 | 9.20 | 9.10 | Short message sits in a wide modal; no step indicator; equal button weight | 1) Add a two-step progress indicator 2) Narrow the modal 3) Emphasise the next action |
+| 37-wall-analyzer-done.png | 9.15 | 9.20 | 9.10 | Success state uses the same framing as earlier steps; modal is wide; Scan again and Close have equal weight | 1) Add a subtle check glyph in the title 2) Narrow the modal 3) Emphasise Close as the finish action |
+| 38-sound-playing.png | 9.20 | 9.20 | 9.10 | Footer dropdowns are packed; disabled buttons are dim; right card rows have wide gaps | 1) Widen footer control gaps 2) Align right column controls 3) Slightly brighten disabled buttons |
+| 39-prefire-sound-chooser.png | 9.20 | 9.20 | 9.10 | Rows are dense; selected border is subtle; no section grouping | 1) Increase row height by 2 px 2) Strengthen the selected fill 3) Add a faint separator below the header |
+| 40-settings-updates.png | 9.15 | 9.20 | 9.10 | Section label sits tight above Current version; card floats with large empty page bands; row dividers are faint | 1) Add 8 px under the section label 2) Anchor the card nearer the top with a compact header 3) Strengthen row dividers |
+| 41-update-banner.png | 9.20 | 9.20 | 9.15 | Grey banner is subtle against the header; banner text is modest in size; no small update glyph | 1) Lift banner band contrast slightly 2) Make the banner text semibold 3) Add a small update glyph before the text |
+
+UI average over 39 UI shots: **9.14**
+Lowest UI shot: 17-popup-import-by-code.png at **9.05**
+
+
+----- mid_rater2.md -----
+
+# Aurora round 31 — FINAL mid size 1024x720 — Rater M2 (independent)
+
+Scores are 1-10 per dimension: looks / cleanliness / polish. 25-window-hidden.png is a non-UI hidden proof shot, marked N/A and excluded from the UI average.
+
+| Screenshot | Looks | Clean | Polish | Flaws | 3 improvements |
+| --- | ---: | ---: | ---: | --- | --- |
+| 01-home.png | 9.2 | 9.3 | 9.1 | "No sensor" pill is quiet; ring strokes are thin against the card; process tile value is wide in its box | 1) Brighten the No sensor pill 2) Thicken the gauge ring slightly 3) Tighten the Processes value inset |
+| 02-drag-edit.png | 9.2 | 9.3 | 9.1 | Hotkey caps are a touch dim; selected mode border is subtle; Sequence card has a compact gap under its header | 1) Raise hotkey cap text tone 2) Strengthen the selected mode border 3) Balance the Sequence header spacing |
+| 03-rapid-edit.png | 9.1 | 9.2 | 9.0 | Delay slider sits far below the sequence row; unbound chips are quiet; summary card has spare lower room | 1) Move the delay row closer to the sequence 2) Raise unbound chip border contrast 3) Trim summary card bottom padding |
+| 04-edit-style.png | 9.2 | 9.2 | 9.0 | Building edit box has weak click affordance; unselected tiles are faint; card top inset is tight | 1) Add a small chevron to the Building edit box 2) Brighten unselected tile borders 3) Match top padding with Drag Edit |
+| 05-pickup.png | 9.2 | 9.2 | 9.1 | Timing captions are quiet; arrow labels sit close to chips; the two cards end at slightly different heights | 1) Brighten timing captions 2) Widen the arrow gap 2 px 3) Align both card bottoms |
+| 06-auto-build.png | 9.2 | 9.2 | 9.1 | Read-only chips still read inert without a cue; Output "Unbound" chip is wide; warning line is quiet | 1) Add a small lock glyph to read-only chips 2) Size the Output chip to its text 3) Raise warning line contrast |
+| 07-wall-retake.png | 9.1 | 9.1 | 9.0 | Wrap connector line runs tightly through the row gap; gap tiles are dim; unbound borders are quiet | 1) Give the wrap elbow more vertical clearance 2) Brighten gap tiles one step 3) Raise unbound chip border contrast |
+| 08-prefire.png | 9.1 | 9.1 | 9.0 | Left card is dense at the bottom; right Trigger rows have wide gaps; footer controls are tightly packed | 1) Add 2 px row spacing in the left card 2) Tighten right trigger row gaps 3) Widen footer button gaps |
+| 09-crosshairs.png | 9.2 | 9.3 | 9.1 | Style grid tiles are tight; stepper +/- targets are small; bottom row hugs the card edge | 1) Add 2 px between style tiles 2) Widen stepper hit areas 3) Add 4 px bottom padding |
+| 10-keybinds.png | 9.2 | 9.2 | 9.1 | Unbound bind chips are quiet; rows lack separators; chip widths vary | 1) Brighten Unbound text 2) Add faint row dividers 3) Use one chip width per column |
+| 11-keybinds-hotkeys.png | 9.1 | 9.2 | 9.0 | Keyboard key legends are small; key borders are subtle; hotkey groups have wide vertical gaps | 1) Raise key legend contrast 2) Brighten key borders 3) Tighten gap between hotkey groups |
+| 12-settings-general.png | 9.2 | 9.2 | 9.1 | Color swatch dots are small; hex labels are quiet; value boxes are wide | 1) Enlarge the active swatch ring 2) Brighten hex labels 3) Slightly narrow value boxes |
+| 13-settings-window.png | 9.2 | 9.3 | 9.1 | Switches sit far from their labels; rows have generous gaps; card bottom has spare space | 1) Pull switches slightly closer 2) Tighten row spacing a little 3) Add a faint section divider |
+| 14-settings-configs.png | 9.2 | 9.2 | 9.1 | Empty-state line is quiet; stat tiles are sparse; Save button is dim when empty | 1) Brighten the empty-state text 2) Balance stat tile content 3) Raise Save contrast once a name is typed |
+| 15-popup-hotkey-picker.png | 9.1 | 9.1 | 9.0 | Dense key grid has small labels; groups lack spacing; two equal-weight buttons | 1) Raise key label weight 2) Add a little space between groups 3) Make Cancel visually secondary |
+| 16-popup-profile-delete.png | 9.1 | 9.2 | 9.1 | Dialog is compact and clean; equal-weight buttons; message wraps near the edge | 1) Make Delete the primary action 2) Widen inner padding slightly 3) Add a quiet warning icon |
+| 17-popup-import-by-code.png | 9.0 | 9.1 | 9.0 | Long monospace code is dense; Apply and Cancel have equal weight; code box has tight padding | 1) Increase code box padding 2) Make Cancel a quieter outline 3) Add a subtle copy hint inside the field |
+| 18-popup-profile-export.png | 9.0 | 9.1 | 9.0 | Long code wraps densely; buttons share weight; scrollbar track is faint | 1) Add more line spacing in code 2) Give Copy primary weight 3) Widen inner padding |
+| 19-popup-crosshair-presets.png | 9.1 | 9.1 | 9.0 | Preset tiles have low contrast previews; header is plain; row gaps are tight | 1) Raise preview contrast on tiles 2) Add 2 px row gaps 3) Slightly stronger tile borders |
+| 20-popup-drag-bind.png | 9.1 | 9.2 | 9.0 | Bind popup is very compact; rows look similar in weight; no hover affordance shown | 1) Add a small keycap glyph to rows 2) Give rows a hover highlight 3) Add a short header divider |
+| 21-popup-wall-bind.png | 9.1 | 9.2 | 9.0 | Compact bind list has low separation; close button is plain; highlighted row border is subtle | 1) Add row spacing 2) Strengthen selected row border 3) Slightly larger close target |
+| 22-settings-window-animation-on.png | 9.2 | 9.3 | 9.1 | Same as Window settings: switches far from labels; scrollbar faint | 1) Pull switches closer 2) Raise scrollbar contrast 3) Add a faint section divider |
+| 23-settings-window-animation-off.png | 9.2 | 9.3 | 9.1 | Disabled animation rows read a little flat; card ends with spare room | 1) Differentiate disabled rows with a clearer mute 2) Tighten card bottom 3) Keep switch alignment consistent |
+| 24-popup-color-picker.png | 9.1 | 9.2 | 9.1 | Hex row is now clear; popup is small against the page; hue slider is thin | 1) Make the hue bar slightly taller 2) Add a little more popup padding 3) Show the color name beside the hex |
+| 25-window-hidden.png | N/A | N/A | N/A | Non-UI hidden proof shot (console log), excluded from UI average | 1) N/A 2) N/A 3) N/A |
+| 26-popup-apply-import.png | 9.1 | 9.2 | 9.1 | Apply and Cancel share visual weight; dialog title is plain; body text is quiet | 1) Make Apply the filled primary 2) Make Cancel outline-only 3) Brighten body text one step |
+| 27-popup-sound-picker.png | 9.2 | 9.2 | 9.1 | Title and close are now clear; selected row only has a small dot; grid rows are dense | 1) Add a stronger selected row fill 2) Add 1 px more row gap 3) Add a small play glyph on hover |
+| 28-popup-crosshair-code.png | 9.0 | 9.1 | 9.0 | Monospace code is compact; equal-weight buttons; field padding is tight | 1) Increase field padding 2) Make Copy primary and Close outline 3) Slightly brighter code text |
+| 29-popup-save-crosshair.png | 9.1 | 9.2 | 9.1 | Equal-weight Save and Cancel; label sits close to the field; dialog padding is compact | 1) Make Save filled primary 2) Add space between label and field 3) Widen dialog padding a bit |
+| 31-popup-prefire-color-picker.png | 9.1 | 9.2 | 9.1 | Hex is clear; popup is compact; hue slider is thin | 1) Thicken the hue bar 2) Add slightly more padding 3) Add an inline preview chip beside the hex |
+| 32-popup-wall-bind-wall-slot.png | 9.1 | 9.2 | 9.0 | Two bind rows have low separation; selected row border is subtle; close target is small | 1) Add row spacing 2) Strengthen selected border 3) Enlarge close target |
+| 33-popup-crosshair-color.png | 9.1 | 9.2 | 9.1 | Hex row is clear; popup floats tightly over controls; hue bar is thin | 1) Thicken hue bar 2) Add more popup padding 3) Show a larger color preview chip |
+| 34-wall-analyzer-open.png | 9.2 | 9.2 | 9.1 | Instruction line is short and clean; Scan and Close have equal weight; dialog is very wide for one line | 1) Make Scan primary 2) Make Close outline 3) Narrow the dialog slightly |
+| 35-wall-analyzer-analyzing.png | 9.2 | 9.2 | 9.1 | Progress bar is clear; buttons equal weight; status line is quiet | 1) Give progress bar a faint track contrast boost 2) Make Close outline 3) Add percent beside Analyzing |
+| 36-wall-analyzer-hit.png | 9.2 | 9.2 | 9.1 | "1/2 done" status is clear; Scan button looks secondary; dialog is wide | 1) Highlight the Scan action 2) Add a small step progress dot row 3) Narrow the dialog |
+| 37-wall-analyzer-done.png | 9.2 | 9.2 | 9.1 | Completion text is clear; Scan again and Close share weight; wide dialog | 1) Make Scan again primary 2) Add a quiet check glyph 3) Slightly narrower dialog |
+| 38-sound-playing.png | 9.2 | 9.3 | 9.1 | Playing pill sits near the title; left card is dense at bottom; footer controls tight | 1) Add a small speaker glyph in the pill 2) Ease left card bottom spacing 3) Widen footer gaps |
+| 39-prefire-sound-chooser.png | 9.2 | 9.2 | 9.1 | Title and close are clear; selected row has subtle fill; rows are dense | 1) Strengthen selected row fill 2) Add a little row gap 3) Add a faint play glyph on hover |
+| 40-settings-updates.png | 9.2 | 9.3 | 9.1 | Card is centered with large page space above and below; button now spans full width; dividers are faint | 1) Move card to start under the tab bar 2) Strengthen row dividers slightly 3) Group version rows with a small label column |
+| 41-update-banner.png | 9.2 | 9.3 | 9.1 | Grey banner fits the palette; banner text is small and centered alone; Home remains clean | 1) Slightly larger banner label 2) Add a quiet release tag on the right 3) Keep the banner height compact |
+
+UI average over 39 UI shots: 9.13
+Lowest UI screenshots: 17-popup-import-by-code.png, 18-popup-profile-export.png, 28-popup-crosshair-code.png at 9.03; lowest tab shot: 07-wall-retake.png at 9.07.
+All 15 tab pages are 9.07 or higher. Non-UI proof shot 25-window-hidden.png is excluded.
+
+
+----- mid_rater3.md -----
+
+# Aurora round 31 — FINAL mid size 1024x720 — Rater M3 (independent)
+
+Scores are 1-10 per dimension: looks / cleanliness / polish. 25-window-hidden.png is a non-UI hidden proof shot, marked N/A and excluded from the UI average.
+
+| Screenshot | Looks | Clean | Polish | Flaws | 3 improvements |
+| --- | ---: | ---: | ---: | --- | --- |
+| 01-home.png | 9.2 | 9.2 | 9.1 | The four gauge rings sit low in their tiles leaving a small top-heavy band; sensor pill text is quiet; macro tiles still carry spare height. | 1) Center gauge rings vertically in the tile 2) Brighten the No sensor pill text 3) Trim macro tile height slightly |
+| 02-drag-edit.png | 9.1 | 9.1 | 9.0 | Selected mode card fill is subtle; hotkey cap contrast is modest; gap between mode card and Sequence card is tight. | 1) Raise selected mode border contrast 2) Brighten hotkey caps 3) Add 2 px more gap between the two cards |
+| 03-rapid-edit.png | 9.1 | 9.1 | 9.0 | Delay slider sits far below the sequence row; unbound chip text is quiet; lower summary card has spare bottom band. | 1) Move delay row nearer the sequence row 2) Raise unbound chip contrast 3) Balance the lower card padding |
+| 04-edit-style.png | 9.1 | 9.1 | 9.0 | Building edit unbound box lacks a clear click cue; unselected style tiles are faint; top block padding is tight. | 1) Add a subtle chevron to the Building edit box 2) Brighten unselected tile borders 3) Match card padding with Drag Edit |
+| 05-pickup.png | 9.1 | 9.2 | 9.0 | Sequence card has a tall gap between Delay row and Timing tiles; captions on Timing tiles are quiet; arrows sit tight to chips. | 1) Reduce Timing card padding 2) Brighten Timing captions 3) Widen arrow gaps by 2 px |
+| 06-auto-build.png | 9.1 | 9.1 | 9.0 | Read-only sequence chips are tall and still leave a lower empty band; output warning line is low contrast; top card has spare right side. | 1) Give the read-only chips a static lock cue 2) Brighten the output warning line 3) Tighten the sequence card bottom inset |
+| 07-wall-retake.png | 9.1 | 9.0 | 9.0 | Wrapped second row connector is a thin line that crowds the gap between rows; gap tiles stay dim; top Activation card has generous empty sides. | 1) Thicken the wrap connector and add one more pixel of row gap 2) Lighten gap tile fill a step 3) Trim Activation card horizontal padding |
+| 08-prefire.png | 9.1 | 9.0 | 9.0 | Left analyzer card is dense near the bottom; disabled Adjust scan box and Reset box are faint; right Trigger rows have wide gaps after labels. | 1) Add 2 px between analyzer rows 2) Slightly raise disabled button text contrast 3) Align right-hand controls in a fixed column |
+| 09-crosshairs.png | 9.2 | 9.2 | 9.1 | Style tiles are tight; +/- stepper hit targets are small; monitor row hugs the card bottom edge. | 1) Add 2 px to style tile gaps 2) Widen stepper hit areas 3) Add a little bottom padding to the card |
+| 10-keybinds.png | 9.1 | 9.1 | 9.0 | Rows lack separators; unbound chips are quiet; row chips vary in width. | 1) Add a faint row divider 2) Brighten Unbound text 3) Use one consistent chip width |
+| 11-keybinds-hotkeys.png | 9.1 | 9.1 | 9.0 | Keyboard key captions are small and quiet; key borders are subtle; large empty band under the keyboard card. | 1) Raise key caption contrast 2) Brighten key borders 3) Balance the space under the keyboard card |
+| 12-settings-general.png | 9.2 | 9.2 | 9.1 | Color swatches are small; hex labels are quiet; bottom row is cut by the scroll edge without a clear fade cue. | 1) Enlarge the active swatch ring 2) Brighten hex labels 3) Add a subtle scroll fade at the card bottom |
+| 13-settings-window.png | 9.1 | 9.1 | 9.0 | Switches sit far from their labels; rows are evenly spaced but flat; bottom row sits close to the card edge. | 1) Pull switches slightly closer 2) Add a faint divider between row pairs 3) Add 2 px bottom padding |
+| 14-settings-configs.png | 9.1 | 9.1 | 9.0 | No saved profiles line is quiet; Save button is dim; stats tiles are wide and sparse. | 1) Brighten the empty-state line 2) Lift Save button contrast 3) Balance stat tile content |
+| 15-popup-hotkey-picker.png | 9.1 | 9.1 | 9.0 | Modal title and search field are close in weight; selected row highlight is subtle; footer buttons have equal weight. | 1) Strengthen the selected row border 2) Give the search box a clearer active state 3) Make primary action visually distinct |
+| 16-popup-profile-delete.png | 9.1 | 9.1 | 9.0 | Compact modal has equal-weight buttons; body text is slightly low contrast; popup padding is tight. | 1) Add a subtle emphasis to the confirm action 2) Brighten body text a step 3) Add 4 px more modal padding |
+| 17-popup-import-by-code.png | 9.1 | 9.0 | 9.0 | Dense wrapped code block is hard to scan; title sits close to the code box; buttons are equal weight. | 1) Add a line-height step to the code block 2) Widen the gap under the title 3) Emphasize the primary button |
+| 18-popup-profile-export.png | 9.1 | 9.0 | 9.0 | Export code block is visually dense; copy status line is low contrast; footer buttons look the same. | 1) Increase code line height 2) Brighten the status line 3) Distinguish the primary action |
+| 19-popup-crosshair-presets.png | 9.1 | 9.1 | 9.0 | Empty list area is plain and quiet; Save button is dim; popup bottom has a large gap. | 1) Brighten the empty-state text 2) Confirm Save button contrast 3) Tighten popup bottom padding |
+| 20-popup-drag-bind.png | 9.1 | 9.1 | 9.0 | Popup rows have tight vertical gaps; selected bind chip is subtle; X close icon is quiet. | 1) Add 2 px row spacing 2) Raise selected chip border 3) Brighten the close icon |
+| 21-popup-wall-bind.png | 9.1 | 9.1 | 9.0 | Popup width is narrow for the label row; bind chips are tight; close icon is quiet. | 1) Add 6 px popup width 2) Increase chip gap 3) Brighten the close icon |
+| 22-settings-window-animation-on.png | 9.2 | 9.2 | 9.1 | On and Off states differ only by knob position; toggle row text is quiet; bottom row close to card edge. | 1) Add a subtle track fill difference 2) Brighten row labels 3) Add 2 px bottom padding |
+| 23-settings-window-animation-off.png | 9.2 | 9.2 | 9.1 | Off state knob is subtle against the track; toggle row text is quiet; bottom row close to card edge. | 1) Increase track-to-knob contrast 2) Brighten row labels 3) Add 2 px bottom padding |
+| 24-popup-color-picker.png | 9.1 | 9.1 | 9.0 | Popup is compact; hex row now clear but sits close to the hue bar; picker has no cancel or reset action. | 1) Add 2 px between hue bar and hex 2) Add a quiet reset swatch 3) Widen the popup slightly |
+| 25-window-hidden.png | N/A | N/A | N/A | Non-UI hidden proof shot (log capture), excluded from UI ratings. | N/A |
+| 26-popup-apply-import.png | 9.1 | 9.1 | 9.0 | Apply and Cancel have equal weight; dialog body line is plain; popup padding is compact. | 1) Emphasize Apply as primary 2) Add 4 px modal padding 3) Slightly brighten the body line |
+| 27-popup-sound-picker.png | 9.2 | 9.2 | 9.1 | Selected row is wide and plain; popup sits near the right edge; grid rows are tightly spaced. | 1) Add a subtle cue icon on the selected row 2) Add 2 px row gap 3) Keep the popup snugger to its anchor |
+| 28-popup-crosshair-code.png | 9.1 | 9.1 | 9.0 | Code string is long and dense; buttons have equal weight; title sits close to the body line. | 1) Increase code line height 2) Distinguish Copy as primary 3) Add 2 px under the title |
+| 29-popup-save-crosshair.png | 9.1 | 9.1 | 9.0 | Save and Cancel have equal weight; text field is plain; popup is compact. | 1) Emphasize Save 2) Give the field a slightly clearer border 3) Add 4 px modal padding |
+| 31-popup-prefire-color-picker.png | 9.1 | 9.1 | 9.0 | Hex text is clear now but close to the hue bar; no reset action; popup sits over the Trigger column. | 1) Add 2 px between hue bar and hex 2) Add a reset swatch 3) Anchor the popup nearer its swatch |
+| 32-popup-wall-bind-wall-slot.png | 9.1 | 9.1 | 9.0 | Unbound chips are quiet; popup overlaps the tile row edge; Bind 1/Bind 2 rows are tight. | 1) Brighten unbound chip borders 2) Add 4 px row gap 3) Widen the popup slightly |
+| 33-popup-crosshair-color.png | 9.2 | 9.1 | 9.1 | Popup sits partly over the style grid; hex row is close to the hue bar; no reset action. | 1) Add 2 px above the hex row 2) Add a reset swatch 3) Anchor popup above the color well |
+| 34-wall-analyzer-open.png | 9.1 | 9.1 | 9.0 | Modal has equal-weight buttons; body line is plain; background dim hides most page detail evenly. | 1) Emphasize Scan as primary 2) Add 2 px body line spacing 3) Add 4 px modal padding |
+| 35-wall-analyzer-analyzing.png | 9.1 | 9.1 | 9.0 | Progress bar is thin; disabled Scanning button is faint; body text is quiet. | 1) Thicken the progress track 2) Raise disabled button contrast 3) Add a percent or step label |
+| 36-wall-analyzer-hit.png | 9.1 | 9.1 | 9.0 | Repeated status line appears twice (page status and modal body); Scan and Close have equal weight; modal padding is compact. | 1) Differentiate the modal body text 2) Emphasize Scan 3) Add 4 px padding |
+| 37-wall-analyzer-done.png | 9.1 | 9.1 | 9.0 | Done status is clear but buttons remain equal weight; modal has spare right side; background dim is flat. | 1) Emphasize Scan again 2) Tighten modal width 3) Add a subtle success icon |
+| 38-sound-playing.png | 9.2 | 9.1 | 9.1 | Playing banner sits close to the page title; footer controls are tightly spaced; left card rows are uneven in height. | 1) Add 4 px between banner and title 2) Add 4 px between footer controls 3) Even out left card row heights |
+| 39-prefire-sound-chooser.png | 9.2 | 9.2 | 9.1 | Modal is large with even spread; selected row highlight is subtle; close icon is quiet. | 1) Raise selected row border contrast 2) Slightly brighten the close icon 3) Add a subtle title divider |
+| 40-settings-updates.png | 9.2 | 9.1 | 9.0 | Card is centered but the page above and below remains empty; row dividers are faint; Latest version shows --. | 1) Add a subtle version icon to each row 2) Strengthen row dividers 3) Add a quiet last-checked caption |
+| 41-update-banner.png | 9.3 | 9.2 | 9.1 | Grey update band now fits the palette; centered banner text is quiet; Home gauges start directly below the band. | 1) Brighten the banner text slightly 2) Add a small download glyph 3) Keep the band height aligned with the top bar |
+
+UI average (39 shots): 9.09
+Lowest UI shot: 9.03
+
+
+----- narrow_rater1.md -----
+
+# Aurora round 31 — narrow 900x680 — Rater N1 (independent, FINAL screenshots)
+
+Scores are 1-10 per dimension: looks / cleanliness / polish. 25-window-hidden.png is a non-UI proof shot, marked N/A and excluded from the UI average.
+
+01-home.png | 9.2 | 9.2 | 9.1 | "No sensor" pill is quiet; gauge rings thin; macro tiles slightly tall | 1) Brighten the No sensor pill 2) Thicken gauge ring stroke slightly 3) Trim macro tile height by 6 px
+02-drag-edit.png | 9.2 | 9.2 | 9.1 | Unselected mode cards are low contrast; sequence chips are sparse; gap between cards tight | 1) Raise unselected card border contrast 2) Add a subtle arrow cue in chips 3) Add 2 px between cards
+03-rapid-edit.png | 9.1 | 9.1 | 9.0 | Sequence chips wide and quiet; lower card has spare bottom band; delay slider row hugs left edge | 1) Balance lower card padding 2) Raise chip border contrast 3) Center the delay row vertically
+04-edit-style.png | 9.1 | 9.1 | 9.0 | Building edit Unbound box looks inert; unselected style tiles faint; top block tight | 1) Add a chevron cue to the edit box 2) Brighten unselected tile borders 3) Match padding with Drag Edit
+05-pickup.png | 9.2 | 9.1 | 9.1 | Timing captions quiet; card bottoms differ slightly; arrows sit tight to chips | 1) Brighten timing captions 2) Align both card bottoms 3) Widen arrow gap by 2 px
+06-auto-build.png | 9.1 | 9.1 | 9.0 | Output chip very wide for two characters; warning line low contrast; read-only chips feel inert | 1) Size output chip to content 2) Brighten warning line 3) Add a small static lock cue to read-only chips
+07-wall-retake.png | 9.1 | 9.1 | 9.0 | Wrap connector runs as a long thin line close to row one; top card has spare space around the centered group; gap arrows are thin | 1) Shorten the wrap elbow with a compact corner 2) Tighten the top card around its row 3) Thicken transition arrows
+08-prefire.png | 9.1 | 9.0 | 9.0 | Left analyzer card is dense; right trigger rows leave uneven gaps; footer controls are packed | 1) Add 2 px row spacing in the left card 2) Align right-hand controls in a fixed column 3) Add 4 px gaps in the footer
+09-crosshairs.png | 9.2 | 9.1 | 9.1 | Stepper +/- targets are narrow; style grid tiles tight; bottom color row cramped | 1) Widen stepper hit areas 2) Add 2 px to style tile gaps 3) Give the color row more vertical room
+10-keybinds.png | 9.1 | 9.1 | 9.0 | Unbound chips quiet; rows lack separators; chip widths vary | 1) Brighten Unbound text 2) Add faint row dividers 3) Use consistent chip widths
+11-keybinds-hotkeys.png | 9.1 | 9.1 | 9.0 | Keycap captions small; bound keys only subtly highlighted; hotkey column dense | 1) Raise keycap label contrast 2) Strengthen bound-key borders 3) Add 2 px between hotkey groups
+12-settings-general.png | 9.2 | 9.2 | 9.1 | Color swatch small; hex label quiet; section rhythm slightly uneven | 1) Enlarge the active swatch ring 2) Brighten hex labels 3) Even out section gaps
+13-settings-window.png | 9.2 | 9.2 | 9.1 | Switches sit far from labels; card is sparse; section gap large | 1) Pull switches closer to labels 2) Tighten vertical rhythm 3) Add a faint section divider
+14-settings-configs.png | 9.1 | 9.1 | 9.0 | Top profile buttons are crammed; "No saved profiles" quiet; stat tiles uneven | 1) Give profile buttons a consistent gap 2) Brighten the empty-state line 3) Balance stat tile content
+15-popup-hotkey-picker.png | 9.1 | 9.1 | 9.0 | Two-column action list dense; selected row subtle; scrollbar quiet | 1) Raise selected row border contrast 2) Add faint row dividers 3) Brighten the scrollbar
+16-popup-profile-delete.png | 9.2 | 9.2 | 9.1 | Confirm buttons have equal weight; message sits close to title; modal a little sparse | 1) Add a subtle danger border to the confirm button 2) Add 4 px above the message 3) Tighten modal height
+17-popup-import-by-code.png | 9.1 | 9.1 | 9.0 | Monospace code box dense; buttons equal weight; modal edges tight | 1) Add line-height to the code box 2) Emphasize the Copy button 3) Add 4 px inner padding
+18-popup-profile-export.png | 9.1 | 9.1 | 9.0 | Code box dense at narrow width; buttons equal weight; text runs near border | 1) Add code line spacing 2) Emphasize Copy 3) Widen inner padding
+19-popup-crosshair-presets.png | 9.1 | 9.1 | 9.0 | Preset tiles have quiet borders; two-column grid tight; action buttons equal weight | 1) Brighten preset borders 2) Add 2 px grid gap 3) Emphasize the primary action
+20-popup-drag-bind.png | 9.2 | 9.2 | 9.1 | Compact two-item menu; selected outline subtle; popup close to tile | 1) Raise selected outline contrast 2) Add 2 px between rows 3) Nudge popup 2 px from tile
+21-popup-wall-bind.png | 9.2 | 9.2 | 9.1 | Compact two-item menu; hint line quiet; popup close to tile | 1) Brighten the hint line 2) Add 2 px between rows 3) Nudge popup 2 px from tile
+22-settings-window-animation-on.png | 9.2 | 9.2 | 9.1 | Switches sit far from labels; card sparse; section gap large | 1) Pull switches closer 2) Tighten rhythm 3) Add a faint section divider
+23-settings-window-animation-off.png | 9.2 | 9.2 | 9.1 | Switches sit far from labels; card sparse; section gap large | 1) Pull switches closer 2) Tighten rhythm 3) Add a faint section divider
+24-popup-color-picker.png | 9.2 | 9.2 | 9.1 | Hue bar thin; SV marker small; popup compact | 1) Thicken the hue bar by 2 px 2) Enlarge the SV marker 3) Add 2 px padding to hex row
+25-window-hidden.png | N/A | N/A | N/A | Non-UI hidden proof shot (desktop/console capture); excluded from UI average | N/A | N/A | N/A
+26-popup-apply-import.png | 9.2 | 9.2 | 9.1 | Confirm buttons equal weight; title close to body; sparse modal | 1) Emphasize Apply 2) Add 4 px above body text 3) Tighten modal height
+27-popup-sound-picker.png | 9.2 | 9.2 | 9.1 | Fourteen rows dense; selected dot small; popup wide | 1) Add faint row dividers 2) Enlarge selected dot 3) Slightly narrow grid cells
+28-popup-crosshair-code.png | 9.1 | 9.1 | 9.0 | Code field small and dense; buttons equal weight; modal wide | 1) Raise code field contrast 2) Emphasize Copy 3) Add 4 px inner padding
+29-popup-save-crosshair.png | 9.2 | 9.2 | 9.1 | Save and Cancel equal weight; field close to buttons; sparse | 1) Emphasize Save 2) Add 4 px above buttons 3) Tighten modal height
+31-popup-prefire-color-picker.png | 9.2 | 9.2 | 9.1 | Hue bar thin; SV marker small; hex row tight | 1) Thicken the hue bar 2) Enlarge the SV marker 3) Add 2 px padding to the hex row
+32-popup-wall-bind-wall-slot.png | 9.2 | 9.2 | 9.1 | Two-row menu compact; selected outline subtle; Unbound chip quiet | 1) Raise selected outline contrast 2) Brighten Unbound chips 3) Add 2 px between rows
+33-popup-crosshair-color.png | 9.2 | 9.2 | 9.1 | Hue bar thin; SV marker small; hex row tight | 1) Thicken the hue bar 2) Enlarge the SV marker 3) Add 2 px padding to the hex row
+34-wall-analyzer-open.png | 9.2 | 9.2 | 9.1 | Instruction line long; buttons equal weight; modal sparse | 1) Emphasize Scan 2) Add 4 px above the instruction 3) Tighten modal height
+35-wall-analyzer-analyzing.png | 9.2 | 9.2 | 9.1 | Scanning button disabled text quiet; progress bar thin; modal sparse | 1) Raise disabled label contrast slightly 2) Thicken progress bar by 2 px 3) Tighten modal height
+36-wall-analyzer-hit.png | 9.2 | 9.1 | 9.1 | 1/2 status line quiet; Scan button label unchanged mid-flow; modal sparse | 1) Brighten status line 2) Label the button Resume scan 3) Tighten modal height
+37-wall-analyzer-done.png | 9.2 | 9.2 | 9.1 | 2/2 line quiet; Scan again and Close equal weight; modal sparse | 1) Brighten done line 2) Emphasize Scan again 3) Tighten modal height
+38-sound-playing.png | 9.1 | 9.1 | 9.0 | Playing pill crowds the header; left card dense; footer tightly packed | 1) Move the playing pill under the header 2) Add 2 px row spacing on the left 3) Add 4 px footer gaps
+39-prefire-sound-chooser.png | 9.2 | 9.2 | 9.1 | Fourteen rows dense; selected dot small; popup tall | 1) Add faint row dividers 2) Enlarge selected dot 3) Slightly tighten row height
+40-settings-updates.png | 9.1 | 9.1 | 9.0 | Card floats with large empty page bands above and below; row dividers faint; values small | 1) Move the card under the tabs with a calmer bottom margin 2) Strengthen row dividers 3) Raise value text size slightly
+41-update-banner.png | 9.2 | 9.2 | 9.1 | Grey banner band subtle; "No sensor" pill quiet; macro tiles tall | 1) Raise banner text weight slightly 2) Brighten No sensor pill 3) Trim macro tile height
+
+UI average over 39 UI shots: 9.13 (9.125)
+Lowest UI shots: 08-prefire.png at 9.03; 03-rapid-edit.png, 04-edit-style.png, 06-auto-build.png, 07-wall-retake.png, 11-keybinds-hotkeys.png, 17-popup-import-by-code.png, 18-popup-profile-export.png, 28-popup-crosshair-code.png, 40-settings-updates.png at 9.07; every tab page is 9.07 or higher
+
+
+----- narrow_rater2.md -----
+
+# Aurora round 31 — narrow 900x680 — Rater N2 (final, independent)
+
+Scores are 1-10 per dimension: looks / cleanliness / polish. `25-window-hidden.png` is the non-UI hidden proof shot, marked N/A and excluded from the UI average. I viewed all 40 PNGs in the final narrow set.
+
+| Screenshot | Looks | Clean | Polish | Flaws | 3 improvements |
+| --- | ---: | ---: | ---: | --- | --- |
+| 01-home.png | 9.2 | 9.2 | 9.1 | "No sensor" pill is quiet; gauge rings are plain; macro tiles are tall for their content | 1) raise the No sensor pill contrast 2) add a faint inactive ring track 3) trim macro tile height slightly |
+| 02-drag-edit.png | 9.1 | 9.2 | 9.1 | Top note is small; mode cards and Sequence cards have slightly different padding; sequence arrow is thin | 1) brighten the top note 2) match card padding 3) thicken the sequence arrow |
+| 03-rapid-edit.png | 9.2 | 9.2 | 9.1 | Lower card has spare space above the delay slider; unbound chips are quiet | 1) reduce the gap above the slider 2) brighten unbound chip labels 3) align both card bottoms |
+| 04-edit-style.png | 9.1 | 9.2 | 9.1 | Building edit box leaves the right side of its row empty; the single sequence chip is narrow | 1) spread the row controls across the card 2) widen the sequence chip 3) add 2 px more top padding |
+| 05-pickup.png | 9.1 | 9.2 | 9.0 | Trigger card is sparse with a tall empty lower area; "No data yet" is quiet | 1) shrink the Trigger card to its content 2) brighten the empty-state line 3) align the selector column |
+| 06-auto-build.png | 9.2 | 9.2 | 9.1 | Sequence tiles still have wide empty boxes; the warning line is low contrast | 1) brighten the warning line 2) align the Output control to the same column grid 3) narrow the Unbound box |
+| 07-wall-retake.png | 9.1 | 9.1 | 9.0 | Row two leaves an empty right half; the wrap connector sits close to tile edges; Activation card is tall | 1) spread the two second-row tiles under columns 1 and 2 2) add space around the wrap connector 3) tighten the Activation card |
+| 08-prefire.png | 9.0 | 9.1 | 9.0 | Left card is dense; right Trigger rows have uneven gaps; the footer control row is crowded | 1) align keycap widths in the left card 2) equalize right-card row spacing 3) widen footer control gaps |
+| 09-crosshairs.png | 9.1 | 9.2 | 9.0 | Right column is dense; stepper buttons are small; bottom monitor row sits close to the card edge | 1) add a 4 px bottom inset 2) widen stepper hit targets 3) align slider label baselines |
+| 10-keybinds.png | 9.1 | 9.2 | 9.0 | Unbound chips are quiet; row separators are faint; chip widths vary between columns | 1) brighten Unbound text 2) strengthen row dividers 3) use one chip width per column |
+| 11-keybinds-hotkeys.png | 9.1 | 9.1 | 9.0 | Highlighted keys differ only by a subtle border; F-row key gaps are wide; no bound-state legend | 1) add a small key-state legend in the card header 2) raise highlighted key fill contrast 3) tighten F-row spacing |
+| 12-settings-general.png | 9.1 | 9.2 | 9.0 | Section titles sit close to their first row; the color swatch is small; scrollbar is faint | 1) add space under section titles 2) enlarge the color swatch 3) brighten the scrollbar grab |
+| 13-settings-window.png | 9.2 | 9.2 | 9.1 | Heading is close to the first label; switches are small; segmented buttons look alike | 1) add space after the heading 2) strengthen switch outlines 3) keep keycap inset consistent |
+| 14-settings-configs.png | 9.1 | 9.2 | 9.1 | "No saved profiles" is quiet; New profile and Save have equal weight; empty lower card area | 1) brighten the empty-state line 2) give Save a stronger border when a name is typed 3) tighten the card bottom |
+| 15-popup-hotkey-picker.png | 9.0 | 9.1 | 9.1 | Search focus border is much brighter than the rest; rows are close; shortcut column is quiet | 1) soften the focus border 2) add a divider under search 3) align shortcut text right |
+| 16-popup-profile-delete.png | 9.1 | 9.2 | 9.1 | Both buttons have equal weight; modal padding is tight; close icon is small | 1) strengthen the Delete border 2) add modal padding 3) enlarge the close target |
+| 17-popup-import-by-code.png | 9.0 | 9.1 | 9.0 | Code box text is dense; Check code and Cancel have equal weight; modal is wide | 1) increase monospace line spacing 2) strengthen the primary action border 3) slightly narrow the modal |
+| 18-popup-profile-export.png | 9.0 | 9.1 | 9.1 | Three equal-weight buttons; code text is dense; close icon is subtle | 1) give the first action more weight 2) increase code line spacing 3) add more padding in the code box |
+| 19-popup-crosshair-presets.png | 9.0 | 9.1 | 9.1 | Empty state is quiet; import button spans full width; code field text is quiet | 1) brighten the empty-state line 2) strengthen the field border 3) add space above the empty state |
+| 20-popup-drag-bind.png | 9.0 | 9.1 | 9.1 | Selected radio dot is subtle; rows are close; bottom padding is tight | 1) brighten the active radio dot 2) widen row spacing 3) add modal bottom padding |
+| 21-popup-wall-bind.png | 9.0 | 9.1 | 9.1 | Selected row differs by a thin border and dot only; rows are close; labels and pills sit unevenly | 1) brighten the selected row border 2) add row spacing 3) align labels and pills on one baseline |
+| 22-settings-window-animation-on.png | 9.2 | 9.2 | 9.1 | Heading spacing is tight; switch outlines are subtle; row rhythm is uniform but flat | 1) add space after the heading 2) strengthen switch outlines 3) add a faint divider before the hotkey row |
+| 23-settings-window-animation-off.png | 9.2 | 9.2 | 9.1 | Same layout as animation on; switch off state is clear but subtle | 1) add space after the heading 2) raise off-state switch contrast 3) align segmented button widths |
+| 24-popup-color-picker.png | 9.1 | 9.2 | 9.1 | SV square is compact; close X is small; no copy affordance for the hex value | 1) enlarge the SV square slightly 2) increase the close target 3) add a subtle copy ring around the hex |
+| 26-popup-apply-import.png | 9.1 | 9.2 | 9.1 | Message sits close to the buttons; Apply and Cancel have equal weight; modal padding is tight | 1) add space above the buttons 2) strengthen the Apply border 3) add modal padding |
+| 27-popup-sound-picker.png | 9.1 | 9.2 | 9.1 | Popup sits only 5 px from the right edge; selected border is subtle; cell gaps are tight | 1) keep at least 12 px from the window edge 2) strengthen the selected border 3) widen cell gaps by 2 px |
+| 28-popup-crosshair-code.png | 9.0 | 9.1 | 9.0 | Code field is cramped; Copy and Close have equal weight; close X is small | 1) add space above the code field 2) strengthen Copy 3) widen the modal slightly |
+| 29-popup-save-crosshair.png | 9.1 | 9.2 | 9.1 | Input text sits close to the left edge; modal padding is tight; close X is subtle | 1) add input left padding 2) increase input height 3) strengthen the Save border |
+| 31-popup-prefire-color-picker.png | 9.1 | 9.2 | 9.1 | SV square is compact; popup overlaps the monitor card closely; close X is small | 1) enlarge the SV square 2) add 4 px more popup padding 3) increase the close target |
+| 32-popup-wall-bind-wall-slot.png | 9.1 | 9.2 | 9.1 | Unbound buttons look equal in both rows; selected row cue is subtle; label column is uneven | 1) brighten the selected row border 2) align both Unbound buttons 3) add row spacing |
+| 33-popup-crosshair-color.png | 9.1 | 9.2 | 9.1 | Preview swatch is small; popup padding is tight; hex and swatch sit close | 1) enlarge the preview swatch 2) add popup padding 3) align the hex baseline with the swatch |
+| 34-wall-analyzer-open.png | 9.1 | 9.2 | 9.1 | Instruction sentence is long; Scan and Close have equal weight; no top-right close icon | 1) add a close icon 2) strengthen the Scan border 3) narrow the modal or split the sentence |
+| 35-wall-analyzer-analyzing.png | 9.1 | 9.2 | 9.1 | Progress bar has no percent label; disabled Scan text is quiet; modal is wide | 1) add a small percent readout 2) brighten disabled button text 3) narrow the modal |
+| 36-wall-analyzer-hit.png | 9.0 | 9.2 | 9.1 | Scan and Close have equal weight; the step text is alone with a large gap below; no close icon | 1) strengthen Scan 2) add a close icon 3) reduce the empty band under the message |
+| 37-wall-analyzer-done.png | 9.1 | 9.2 | 9.1 | Scan again and Close have equal weight; no close icon; modal is wide | 1) strengthen Scan again 2) add a close icon 3) narrow the modal |
+| 38-sound-playing.png | 9.1 | 9.2 | 9.0 | Playback toast competes with the page header; footer controls are crowded; trigger rows are uneven | 1) move the toast to the top right 2) add footer control gaps 3) equalize trigger row spacing |
+| 39-prefire-sound-chooser.png | 9.1 | 9.2 | 9.1 | Selected cell border is subtle; cells are tight; unselected cells are nearly equal to selected | 1) strengthen the selected border 2) widen cell gaps 3) dim unselected cells one step |
+| 40-settings-updates.png | 9.1 | 9.2 | 9.1 | Card floats between large equal empty bands; version values are small; dividers are faint | 1) raise the value text size slightly 2) strengthen row dividers 3) tighten card height a little |
+| 41-update-banner.png | 9.1 | 9.2 | 9.1 | Banner text is small and the grey band is subtle; Home gauges are plain; macro tiles vary in height | 1) raise the banner text weight 2) add a faint inactive ring track 3) equalize macro tile heights |
+
+UI average over 39 UI shots: **9.11**. Lowest UI shot: `08-prefire.png` at **9.03**. Lowest tab shots: `08-prefire.png` 9.03, `07-wall-retake.png` 9.07, `11-keybinds-hotkeys.png` 9.07; every tab page is 9.03 or higher. Non-UI proof `25-window-hidden.png`: N/A.
+
+
+----- narrow_rater3.md -----
+
+# Aurora round 31 — narrow size 900x680 — Rater N3 (independent, final)
+
+Scores are 1-10 per dimension: looks / cleanliness / polish. `25-window-hidden.png` is the non-UI hidden proof shot and is excluded from the UI average.
+
+| Screenshot | Looks | Clean | Polish | Flaws | 3 improvements |
+| --- | ---: | ---: | ---: | --- | --- |
+| 01-home.png | 9.2 | 9.2 | 9.1 | "No sensor" pill is low contrast; gauge rings are thin; Active macros tiles are tall for short content. | 1) Raise pill text contrast 2) Thicken gauge ring stroke 3) Trim macro tile height slightly |
+| 02-drag-edit.png | 9.1 | 9.1 | 9.0 | Selected mode fill is subtle; sequence row sits low in a tall card; hotkey caps are dim. | 1) Lift selected mode border 2) Center sequence row with less top gap 3) Brighten hotkey cap text |
+| 03-rapid-edit.png | 9.1 | 9.1 | 9.0 | Delay slider is far below the sequence row; tall empty band in the Sequence card; unbound chips are quiet. | 1) Pull delay row up near the sequence 2) Add a subtle divider above delay 3) Brighten unbound chip borders |
+| 04-edit-style.png | 9.1 | 9.2 | 9.1 | Building edit Unbound box leaves empty right side; style tiles are quiet; top padding is tight. | 1) Widen edit-style bind box or pair with status 2) Raise unselected tile borders 3) Add 2 px top padding |
+| 05-pickup.png | 9.2 | 9.2 | 9.1 | Small captions on Timing tiles are quiet; arrows sit close to chips; lower card has spare bottom room. | 1) Brighten timing captions 2) Add 2 px arrow gap 3) Balance lower card padding |
+| 06-auto-build.png | 9.1 | 9.2 | 9.0 | Read-only sequence tiles still have spare vertical space; wide Unbound output chip; warning line is low contrast. | 1) Center chip text and reduce chip height one step 2) Size output chip closer to content 3) Brighten warning text |
+| 07-wall-retake.png | 9.1 | 9.1 | 9.0 | Wrapped row-two connector reads like a circuit trace across the gap; Gap tiles are dim; row two starts left but the elbow is stark. | 1) Shorten the wrap connector and round its corners 2) Brighten gap tile labels 3) Add a small wrap cue instead of a full-width line |
+| 08-prefire.png | 9.0 | 9.1 | 9.0 | Left card is dense; right Trigger rows have uneven gaps; footer controls sit tight to the bottom edge. | 1) Add slight vertical spacing in the left card 2) Align right-hand controls in one column 3) Add 2 px bottom breathing room in the footer |
+| 09-crosshairs.png | 9.2 | 9.2 | 9.1 | Right column is dense; stepper buttons are small targets; bottom monitor row hugs the card edge. | 1) Add 2 px style tile gaps 2) Widen stepper hit areas 3) Add 4 px bottom card padding |
+| 10-keybinds.png | 9.2 | 9.2 | 9.1 | Unbound chips are quiet and very wide; rows lack separators; clear buttons are faint. | 1) Brighten Unbound text 2) Add a faint row divider 3) Raise clear button contrast |
+| 11-keybinds-hotkeys.png | 9.1 | 9.2 | 9.0 | Bound key highlight is subtle; key legends are small; keycap borders are faint. | 1) Add a small key-state legend 2) Raise bound key border contrast 3) Brighten keycap legends |
+| 12-settings-general.png | 9.1 | 9.1 | 9.0 | Scroll list ends with a clipped row at the card bottom; hex labels are quiet; value boxes are wide. | 1) Add bottom fade or padding so no row looks cut 2) Brighten hex labels 3) Slightly tighten value box width |
+| 13-settings-window.png | 9.2 | 9.2 | 9.1 | Switches sit far from labels; card has spare bottom space; section gap is large. | 1) Pull switches slightly closer 2) Tighten card height 3) Add a faint section divider |
+| 14-settings-configs.png | 9.1 | 9.2 | 9.1 | "No saved profiles" is quiet; lower page is empty; Save button is dim until typing. | 1) Brighten the empty-state line 2) Center the card vertically 3) Lift Save button contrast |
+| 15-popup-hotkey-picker.png | 9.1 | 9.1 | 9.0 | List rows are dense; selected state is subtle; modal leaves the underlying search box visible and busy. | 1) Increase row gaps slightly 2) Strengthen selected row fill 3) Add a faint divider under the search row |
+| 16-popup-profile-delete.png | 9.2 | 9.2 | 9.1 | Modal is very small in the large window; Cancel is brighter than Delete; no profile name emphasis. | 1) Add a subtle warning glyph 2) Give profile name a stronger weight 3) Balance button widths |
+| 17-popup-import-by-code.png | 9.1 | 9.1 | 9.0 | Monospace code box is dense; buttons have equal weight; no character count cue. | 1) Raise code box line spacing 2) Add primary weight to Import 3) Show a short length cue |
+| 18-popup-profile-export.png | 9.1 | 9.1 | 9.0 | Dense code field; three equal-weight buttons; code color is quiet. | 1) Brighten code text 2) Emphasize Copy over Close 3) Add a small field padding increase |
+| 19-popup-crosshair-presets.png | 9.2 | 9.2 | 9.1 | Modal is sparse; Import button spans the full popup; input sits close to the title. | 1) Narrow the Import button 2) Add a title-to-input gap 3) Style empty state with a small icon |
+| 20-popup-drag-bind.png | 9.2 | 9.2 | 9.1 | Two rows look similar in weight; slot labels are quiet; modal is small. | 1) Add slot icons or numbers 2) Brighten slot labels 3) Widen row hit areas |
+| 21-popup-wall-bind.png | 9.0 | 9.1 | 8.9 | Popup opened from Wall Retake is titled "Place Building slot", which names the wrong feature; options are generic Bind 1/2. | 1) Use a Wall Retake-specific title 2) Label the slots "Wall slot 1/2" 3) Add the wall icon to match the page |
+| 22-settings-window-animation-on.png | 9.2 | 9.2 | 9.1 | Card has spare bottom space; toggle rows sit far from labels; divider contrast is low. | 1) Tighten card height 2) Pull toggles closer 3) Strengthen row dividers |
+| 23-settings-window-animation-off.png | 9.2 | 9.2 | 9.1 | Same spare bottom band; section spacing is wide; switch-off state is quiet. | 1) Tighten card height 2) Pull toggles closer 3) Raise off-state track contrast |
+| 24-popup-color-picker.png | 9.1 | 9.2 | 9.0 | Popup sits over dense rows; hue strip is thin; hex label is small relative to swatch. | 1) Enlarge hue strip slightly 2) Add swatch chip beside hex 3) Add more popup padding |
+| 25-window-hidden.png | N/A | N/A | N/A | Non-UI hidden-window proof shot (log view), excluded from UI scoring. | N/A |
+| 26-popup-apply-import.png | 9.2 | 9.2 | 9.1 | Modal is narrow; Cancel is brighter than Apply; text is one dense line. | 1) Give Apply primary weight 2) Add a little modal padding 3) Split the message into two lines |
+| 27-popup-sound-picker.png | 9.2 | 9.3 | 9.2 | Selected sound dot is small; close glyph is quiet; grid fills the popup edge-to-edge with tight margin. | 1) Add 2 px inner horizontal padding 2) Emphasize the selected row border 3) Slightly enlarge the close glyph |
+| 28-popup-crosshair-code.png | 9.1 | 9.1 | 9.0 | Dense code field; Copy and Close have equal weight; explanatory line is small. | 1) Brighten code text 2) Emphasize Copy 3) Raise explanatory line contrast |
+| 29-popup-save-crosshair.png | 9.2 | 9.2 | 9.1 | Modal is compact; Save and Cancel have equal visual weight; preset name field has a caret only. | 1) Give Save primary weight 2) Add 2 px more modal padding 3) Add a small field label spacing increase |
+| 31-popup-prefire-color-picker.png | 9.1 | 9.2 | 9.0 | Generic "Color picker" title on PreFire; popup covers Trigger rows; hex text is smaller than swatch. | 1) Title it for the target it edits 2) Add a swatch chip beside hex 3) Add slightly more popup padding |
+| 32-popup-wall-bind-wall-slot.png | 9.2 | 9.2 | 9.1 | Two slot rows look alike; Unbound pills are wide; modal is small. | 1) Add slot icons 2) Narrow the Unbound pill 3) Add a subtle heading divider |
+| 33-popup-crosshair-color.png | 9.2 | 9.2 | 9.1 | Popup covers style grid; hue strip is thin; hex text could be larger. | 1) Slightly enlarge the hue strip 2) Match hex size to the main picker 3) Add 2 px popup padding |
+| 34-wall-analyzer-open.png | 9.2 | 9.2 | 9.1 | Instruction line is long and dense; buttons share equal weight; modal has spare bottom space. | 1) Match button emphasis to Scan 2) Slightly reduce modal height 3) Add a small target icon in the title |
+| 35-wall-analyzer-analyzing.png | 9.2 | 9.2 | 9.1 | Progress bar is thin; disabled button text is quiet; status text duplicates the header. | 1) Thicken the progress bar 2) Raise disabled label contrast 3) Add percentage text |
+| 36-wall-analyzer-hit.png | 9.2 | 9.2 | 9.1 | Instruction line is long; buttons equal weight; modal height feels slightly tall. | 1) Split the instruction into two lines 2) Emphasize Scan 3) Trim modal height |
+| 37-wall-analyzer-done.png | 9.2 | 9.2 | 9.1 | Success state is text-only; buttons equal weight; no color sightline to the page behind. | 1) Add a small check glyph 2) Emphasize Scan again slightly 3) Add a status pill under the title |
+| 38-sound-playing.png | 9.2 | 9.2 | 9.1 | Toast chip sits tight next to the page title; left card is dense; Scan box coordinate columns are tight. | 1) Add 4 px gap after the title 2) Add row spacing in the left card 3) Add a divider before the coordinate grid |
+| 39-prefire-sound-chooser.png | 9.2 | 9.3 | 9.2 | Selected sound row is only subtly brighter; modal title is plain; rows are tightly packed. | 1) Raise selected row border contrast 2) Add a small speaker icon to the title 3) Add 1 px row gap |
+| 40-settings-updates.png | 9.1 | 9.2 | 9.1 | Card is centered with large equal bands above and below; version values could be larger; row dividers are faint. | 1) Move the card nearer the header and keep the free space below 2) Raise value text size slightly 3) Strengthen row dividers |
+| 41-update-banner.png | 9.2 | 9.2 | 9.1 | Grey banner is clean but adds a second header band; "No sensor" pill stays low contrast; hero cards are tall. | 1) Add a tiny update glyph before the banner text 2) Brighten the No sensor pill 3) Trim hero card height slightly |
+
+UI average over 39 UI shots: **9.13** (computed from the table).
+Lowest UI screenshot: 21-popup-wall-bind.png at 9.00.
+Lowest tab: 07-wall-retake.png at 9.07; 08-prefire.png at 9.03.

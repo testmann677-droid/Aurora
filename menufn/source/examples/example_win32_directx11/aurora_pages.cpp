@@ -8022,7 +8022,7 @@ static void AuroraDrawWallBindMenu(const ImRect& content)
         ImDrawList* menuDraw = ImGui::GetWindowDrawList();
         const ImVec2 origin = ImGui::GetWindowPos();
         menuDraw->AddText(AuroraFont(aurora_tiny_font), aurora_font_caption, origin + ImVec2(14.f, 11.f),
-            AuroraToneU32(0.84f), g_wallBindMenu == 0 ? "Place Building slot" : "Wall slot");
+            AuroraToneU32(0.84f), g_wallBindMenu == 0 ? "Wall Retake build key" : "Wall Retake wall key");
         for (int slot = 0; slot < 2; ++slot)
         {
             const int code = aurora_keybind_codes[row][slot];
