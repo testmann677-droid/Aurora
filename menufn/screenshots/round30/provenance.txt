@@ -1,0 +1,31 @@
+Aurora build provenance
+timestamp_utc: 
+2026-12-25T08:02:20Z
+computer: 
+runnervm8z2it
+windows: 
+Microsoft Windows Server 2025 Datacenter
+ 
+10.0.26100
+runner_image: 
+win25-vs2026
+ 
+20261213.340.1
+git_commit: 
+c001e01c1348df53f45ec8fcbbf94787b40af984
+git_run: 
+https://github.com
+/
+testmann677-droid/Aurora
+/actions/runs/
+51751747073
+exe_path: 
+D:\a\Aurora\Aurora\menufn\aurora.exe
+exe_size_bytes: 
+1612288
+exe_sha256: 
+827384564d981968d500922c15725d04ed1c57aa466d47168b261ba6a4402f0a
+resource_count: 
+17
+build_number: 30
+round_label: Round 30
