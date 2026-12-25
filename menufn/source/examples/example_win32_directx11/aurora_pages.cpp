@@ -7806,7 +7806,6 @@ static void AuroraDrawAutoBuildPageBody(ImDrawList* draw, const ImRect& content)
     const float pad = 20.f;
     const float top = content.Min.y + kAuroraStatusHeaderHeight + 16.f;
     const float gapC = 16.f;
-    const bool narrow = content.GetWidth() < 860.f;
     const bool triggerWarning = trigger <= 0;
     const bool outputWarning = !triggerWarning && outputMissing;
     const bool conflictWarning = !triggerWarning && !outputWarning
@@ -8071,9 +8070,18 @@ static void AuroraDrawWallRetakePageBody(ImDrawList* draw, const ImRect& content
         else
         {
             int captured = 0;
+            const bool mouseInsidePage = content.Contains(ImGui::GetIO().MousePos);
             for (int button = 0; button < 3 && captured == 0; ++button)
-                if (ImGui::IsMouseClicked(button))
-                    captured = button == 0 ? VK_LBUTTON : button == 1 ? VK_RBUTTON : VK_MBUTTON;
+            {
+                if (!ImGui::IsMouseClicked(button))
+                    continue;
+                if (!mouseInsidePage)
+                {
+                    g_wallCapture = 0;
+                    break;
+                }
+                captured = button == 0 ? VK_LBUTTON : button == 1 ? VK_RBUTTON : VK_MBUTTON;
+            }
             for (int key = ImGuiKey_NamedKey_BEGIN; key < ImGuiKey_GamepadStart && captured == 0; ++key)
             {
                 if (key == ImGuiKey_Escape || !ImGui::IsKeyPressed(static_cast<ImGuiKey>(key), false))
@@ -8225,7 +8233,7 @@ static void AuroraDrawWallRetakePageBody(ImDrawList* draw, const ImRect& content
     const std::string labels[5] = {
         b.wallBuild > 0 ? AuroraUtilityBindName(b.wallBuild) : "Click to set key",
         "Gap",
-        shootCode > 0 ? AuroraUtilityBindName(shootCode) : "Click to set key",
+        g_wallCapture == 2 ? "Press a key..." : (shootCode > 0 ? AuroraUtilityBindName(shootCode) : "Click to set key"),
         "Gap",
         b.wallWall > 0 ? AuroraUtilityBindName(b.wallWall) : "Click to set key"
     };
@@ -8285,9 +8293,10 @@ static void AuroraDrawWallRetakePageBody(ImDrawList* draw, const ImRect& content
         draw->AddRect(tile.Min, tile.Max,
             tileConflict ? ImGui::GetColorU32(ImVec4(0.6f, 0.6f, 0.6f, 0.60f + 0.26f * AuroraPulse(3.6f)))
                 : !interactive[index] ? AuroraToneU32(0.10f)
+                : index == 2 && g_wallCapture == 2 ? AuroraAccentColorU32(0.55f)
                 : missing[index] ? AuroraToneU32(0.20f + hover * 0.10f)
                 : AuroraAccentColorU32(0.24f + hover * 0.14f),
-            12.f, 0, tileConflict ? 1.4f : 1.f);
+            12.f, 0, tileConflict || (index == 2 && g_wallCapture == 2) ? 1.4f : 1.f);
         const std::string fitted = AuroraCrosshairFitText(AuroraFont(small_font), 18.f,
             labels[index], tile.GetWidth() - 16.f);
         const float labelWidth = AuroraTextWidth(AuroraFont(small_font), 18.f, fitted.c_str());

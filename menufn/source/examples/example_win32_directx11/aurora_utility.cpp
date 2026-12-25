@@ -1131,7 +1131,13 @@ void AuroraUtilitySetPickupDelayTenths(int tenthMilliseconds)
 {
     // Round 24: a zero delay made the held worker spin with no wait; keep at
     // least one tenth of a millisecond between taps.
-    g_pickupDelayTenths.store(std::clamp(tenthMilliseconds, 1, 2500), std::memory_order_relaxed);
+    // Round 31: a changed delay makes the old measured interval stale.
+    const int clamped = std::clamp(tenthMilliseconds, 1, 2500);
+    if (g_pickupDelayTenths.exchange(clamped, std::memory_order_relaxed) != clamped)
+    {
+        g_pickupMeasuredTenths.store(-1, std::memory_order_relaxed);
+        g_pickupMeasuredMs.store(-1, std::memory_order_relaxed);
+    }
 }
 
 int AuroraUtilityPickupDelayTenths()

@@ -1807,6 +1807,7 @@ void AuroraAcceptDragHotkey(int vk)
     }
     AuroraClearHotkeyConflicts(vk, AuroraHotkeyKindDrag, index);
     AuroraDragMacroSetHotkey(index, vk);
+    AuroraRequestConfigSave();
 }
 
 void AuroraCancelHotkeyRecording()
@@ -5618,6 +5619,16 @@ static int AuroraRunSelfTests()
         SelfCheck(aurora_keybind_codes[0][0] == maxKey && aurora_keybind_codes[0][1] == 0,
             "config keybind codes clamp to the ImGui key range");
         aurora_keybind_codes[0][0] = savedKb;
+        const int savedPickupDelay = AuroraUtilityPickupDelayTenths();
+        AuroraUtilitySetPickupDelayMs(2147483647);
+        const bool pickupDelayClamped = AuroraUtilityPickupDelayTenths() == 2500;
+        AuroraUtilitySetPickupDelayTenths(savedPickupDelay);
+        AuroraUtilitySetPickupTrigger(999);
+        const bool pickupTriggerBad = AuroraUtilityPickupTrigger() == 0;
+        AuroraUtilitySetPickupTrigger(150);
+        SelfCheck(pickupDelayClamped && pickupTriggerBad && AuroraUtilityPickupTrigger() == 150,
+            "pickup delay and trigger clamp out of range values");
+        AuroraUtilitySetPickupTrigger(0);
     }
 
     std::printf("selftest done: %d failure(s)\n", g_selfTestFailures);
@@ -6613,11 +6624,12 @@ int main(int, char**)
                 ::SetProcessWorkingSetSize(::GetCurrentProcess(), (SIZE_T)-1, (SIZE_T)-1);
             }
             // Round 31: pace the visible menu by its real CPU cost per frame.
-            // The pacer aims at 55% process CPU (below the round 30 level)
-            // with a 45 fps cap and a 12 fps floor. The hidden fast path
-            // never reaches this loop. One second after start, and once more
-            // at five seconds, unused pages are trimmed so the menu keeps a
-            // small working set, the same way Windows trims a minimized window.
+            // The pacer aims at 60% process CPU and never runs faster than one
+            // frame each 44.6 ms (about 112 frames in five seconds); the 12.5
+            // fps floor still applies when a frame is expensive. The hidden
+            // fast path never reaches this loop. One second after start, and
+            // once more at five seconds, unused pages are trimmed so the menu
+            // keeps a small working set, the same way Windows trims a window.
             static LARGE_INTEGER paceFreq = {};
             if (paceFreq.QuadPart == 0)
                 ::QueryPerformanceFrequency(&paceFreq);
@@ -6644,9 +6656,9 @@ int main(int, char**)
                 cpuPerFrame = cpuPerFrame > 0.0 ? cpuPerFrame * 0.75 + frameCpu * 0.25 : frameCpu;
             }
             prevCpu100ns = cpuNow100ns;
-            double target = cpuPerFrame > 0.0 ? cpuPerFrame / 0.55 : 0.0222;
-            if (target < 0.0222)
-                target = 0.0222;
+            double target = cpuPerFrame > 0.0 ? cpuPerFrame / 0.60 : 0.0446;
+            if (target < 0.0446)
+                target = 0.0446;
             if (target > 0.080)
                 target = 0.080;
             const double spare = target - frameElapsed;
