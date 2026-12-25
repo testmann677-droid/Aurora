@@ -1,4 +1,4 @@
-name: Aurora round 31 backup tag
+name: Aurora round 31 fresh backup tag
 
 on:
   workflow_dispatch:
@@ -17,6 +17,6 @@ jobs:
       - name: Tag pre-change main and push
         run: |
           set -euo pipefail
-          git tag backup-2026-12-25-0829 84909f8
-          git push origin backup-2026-12-25-0829
-          git ls-remote --tags origin backup-2026-12-25-0829
+          git tag backup-2026-12-25-2107 32cc679
+          git push origin backup-2026-12-25-2107
+          git ls-remote --tags origin backup-2026-12-25-2107
