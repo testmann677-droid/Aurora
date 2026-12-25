@@ -451,12 +451,9 @@ namespace
             if (g_autoBuildPulse.exchange(0, std::memory_order_relaxed) > 0)
                 ToggleAutoHold();
 
-            const int rapidEditKey = (g_rapidEditSlot.load(std::memory_order_relaxed) == 1
-                ? g_rapidEditAlt : g_rapidEdit).load(std::memory_order_relaxed);
-            const int rapidSelectKey = (g_rapidSelectSlot.load(std::memory_order_relaxed) == 1
-                ? g_rapidSelectAlt : g_rapidSelect).load(std::memory_order_relaxed);
             if (g_rapidEditPulse.exchange(0, std::memory_order_relaxed) > 0)
-                TwoStepCycle(rapidEditKey, rapidSelectKey,
+                TwoStepCycle(g_rapidEdit.load(std::memory_order_relaxed),
+                    g_rapidSelect.load(std::memory_order_relaxed),
                     g_rapidDelayMs.load(std::memory_order_relaxed), nullptr, 1);
 
             if (g_rapidResetPulse.exchange(0, std::memory_order_relaxed) > 0)
@@ -469,7 +466,8 @@ namespace
                     std::max(1, (g_pickupDelayTenths.load(std::memory_order_relaxed) + 5) / 10));
 
             if (g_rapidHeld.load(std::memory_order_relaxed))
-                TwoStepCycle(rapidEditKey, rapidSelectKey,
+                TwoStepCycle(g_rapidEdit.load(std::memory_order_relaxed),
+                    g_rapidSelect.load(std::memory_order_relaxed),
                     g_rapidDelayMs.load(std::memory_order_relaxed), &g_rapidHeld, 1);
 
             if (g_rapidResetHeld.load(std::memory_order_relaxed))
