@@ -15,6 +15,7 @@
 #include "aurora_sharecode.h"
 #include "aurora_sequence.h"
 #include "aurora_perf.h"
+#include "aurora_updater.h"
 #include "KeyUtils.h"
 #include "ColorMatcher.h"
 
@@ -918,11 +919,17 @@ static unsigned long long AuroraBindStamp()
     }
     mix(AuroraDragMacroTriggerSlot());
     mix(AuroraDragMacroConfirmSlot());
+    mix(AuroraDragMacroPrefixSlot());
+    mix(AuroraDragMacroEditStyleMode() ? 1 : 0);
     mix(AuroraUtilityRapidEditSlot());
     mix(AuroraUtilityRapidSelectSlot());
     mix(AuroraUtilityRapidResetEditSlot());
     mix(AuroraUtilityRapidResetSelectSlot());
     mix(AuroraUtilityAutoBuildSlot());
+    mix(AuroraUtilityWallRetakeBuildSlot());
+    mix(AuroraUtilityWallRetakeWallSlot());
+    for (int slot = 0; slot < kAuroraWeaponSlotCount; ++slot)
+        mix(aurora_weapon_types[slot]);
     return hash;
 }
 
@@ -995,7 +1002,7 @@ static void AuroraSyncUtilityBinds()
     bindings.rapidSelectAlt = engineCode(resolve(5, rapidSelectSlot ^ 1, false));
     // Rapid Reset is activated by the first Reset Building Edit bind and uses
     // the slot picks shown on its two sequence chips.
-    bindings.rapidResetTrigger = engineCode(resolve(6, AuroraUtilityRapidEditSlot(), false));
+    bindings.rapidResetTrigger = engineCode(resolve(7, 0, false));
     bindings.rapidResetEdit = engineCode(resolve(6, AuroraUtilityRapidResetEditSlot(), false));
     bindings.rapidSelectFirst = engineCode(resolve(5, AuroraUtilityRapidResetSelectSlot(), false));
     // Prefer a holdable Interact bind. Wheel binds are one-shot only, so if the
@@ -1522,6 +1529,18 @@ void AuroraClearHotkeyConflicts(int virtualKey, int keepKind, int keepIndex)
         && !(keepKind == AuroraHotkeyKindPrefireBox && keepIndex == 0))
     {
         aurora_prefire_box_hotkey_vk = 0;
+        changed = true;
+    }
+    if (virtualKey == aurora_suspend_hotkey_vk
+        && !(keepKind == AuroraHotkeyKindSuspend && keepIndex == 0))
+    {
+        aurora_suspend_hotkey_vk = 0;
+        changed = true;
+    }
+    if (virtualKey == aurora_prefire_overlay_hotkey_vk
+        && !(keepKind == AuroraHotkeyKindPrefireOverlay && keepIndex == 0))
+    {
+        aurora_prefire_overlay_hotkey_vk = 0;
         changed = true;
     }
     if (virtualKey == aurora_wall_analyzer_hotkey_vk
@@ -2329,6 +2348,12 @@ static void AuroraParseConfigStream(std::istream& file)
             if (!(file >> value)) break;
             aurora_pause_when_menu_open = value != 0;
         }
+        else if (key == "tempSensor")
+        {
+            int value = 0;
+            if (!(file >> value)) break;
+            AuroraSetHomeTempSensor(value);
+        }
         else if (key == "hotkey")
         {
             int vk = VK_F8, mods = 0;
@@ -2379,6 +2404,19 @@ static void AuroraParseConfigStream(std::istream& file)
                 AuroraDragMacroSetConfirmSlot(value);
                 dragConfirmSlotLoaded = true;
             }
+        }
+        else if (key == "editStyle")
+        {
+            int value = 0;
+            if (!(file >> value)) break;
+            AuroraDragMacroSetEditStyleMode(value != 0);
+            AuroraSyncEditStyleFromEngine();
+        }
+        else if (key == "dragPrefixSlot")
+        {
+            int value = 0;
+            if (!(file >> value)) break;
+            AuroraDragMacroSetPrefixSlot(value);
         }
         else if (key == "dragPrefixDelay" || key == "dragCycleEnabled" || key == "dragCycleCount")
         {
@@ -2843,6 +2881,7 @@ static std::string AuroraSerializeConfig()
     out << "tips " << (aurora_tips_enabled ? 1 : 0) << '\n';
     out << "pauseMenu " << (aurora_pause_when_menu_open ? 1 : 0) << '\n';
     out << "homeHighlight " << (aurora_home_highlight ? 1 : 0) << '\n';
+    out << "tempSensor " << AuroraHomeTempSensor() << '\n';
     out << "hotkey " << aurora_hotkey_vk << ' ' << aurora_hotkey_mods << '\n';
     out << "suspendHotkey " << aurora_suspend_hotkey_vk << '\n';
     out << "wallHotkey " << aurora_wall_analyzer_hotkey_vk << '\n';
@@ -2860,6 +2899,8 @@ static std::string AuroraSerializeConfig()
     out << '\n';
     out << "dragTriggerSlot " << AuroraDragMacroTriggerSlot() << '\n';
     out << "dragConfirmSlot " << AuroraDragMacroConfirmSlot() << '\n';
+    out << "editStyle " << (AuroraDragMacroEditStyleMode() ? 1 : 0) << '\n';
+    out << "dragPrefixSlot " << AuroraDragMacroPrefixSlot() << '\n';
     out << "dragHotkeys";
     for (int index = 0; index < kAuroraDragHotkeyCount; ++index)
         out << ' ' << AuroraDragMacroHotkey(index);
@@ -2943,6 +2984,14 @@ static std::string AuroraSerializeConfig()
     for (int row = 0; row < kAuroraKeybindCount; ++row)
         for (int slot = 0; slot < 2; ++slot)
             out << ' ' << aurora_keybind_codes[row][slot];
+    out << '\n';
+    out << "weaponTypes";
+    for (int slot = 0; slot < kAuroraWeaponSlotCount; ++slot)
+        out << ' ' << aurora_weapon_types[slot];
+    out << '\n';
+    out << "weaponNamed";
+    for (int slot = 0; slot < kAuroraWeaponSlotCount; ++slot)
+        out << ' ' << aurora_weapon_named[slot];
     out << '\n';
     out << "crosshairActive " << aurora_crosshair_active_slot << '\n';
     out << "crosshairOverlay " << (aurora_crosshair_overlay_enabled ? 1 : 0) << '\n';
@@ -3472,6 +3521,18 @@ static void AuroraDrawHeader(ImDrawList* draw, const ImVec2& origin, float width
     AuroraDrawLogoMark(draw, origin + ImVec2(18.f, 8.f), origin + ImVec2(56.f, 46.f), 1.f);
     const float wordWidth = AuroraWordmarkWidth("AURORA", 34.f, 5.6f);
     AuroraDrawWordmark(draw, origin.x + 66.f + wordWidth * 0.5f, origin.y + 8.f, "AURORA", 34.f, 5.6f, 1.f);
+    if (AuroraUpdaterBannerActive())
+    {
+        const AuroraUpdateState updateState = AuroraUpdaterGetState();
+        const char* banner = updateState == AuroraUpdateDownloading ? "New version available   |   downloading update"
+            : updateState == AuroraUpdateInstalling ? "New version available   |   installing update"
+            : "New version available";
+        ImFont* bannerFont = AuroraFont(aurora_semibold_font);
+        const float bannerWidth = AuroraTextWidth(bannerFont, 16.f, banner);
+        draw->AddText(bannerFont, 16.f,
+            ImVec2(origin.x + width * 0.5f - bannerWidth * 0.5f, origin.y + 17.f),
+            ImGui::GetColorU32(ImVec4(1.f, 1.f, 1.f, 0.98f)), banner);
+    }
     draw->AddLine(origin + ImVec2(0.f, 52.5f), origin + ImVec2(width, 52.5f), AuroraAccentColorU32(0.11f), 1.f);
 }
 
@@ -3530,6 +3591,7 @@ struct AuroraCaptureScene
     int keybindsView;
     int popup = AuroraCapturePopupNone;
     int windowAnim = -1;
+    int updatePreview = 0;
 };
 
 static const AuroraCaptureScene kCaptureScenes[] = {
@@ -3571,6 +3633,8 @@ static const AuroraCaptureScene kCaptureScenes[] = {
     { L"37-wall-analyzer-done.png", AuroraTabPrefire, -1, 0, AuroraCapturePopupWallAnalyzerDone },
     { L"38-sound-playing.png", AuroraTabPrefire, -1, 0, AuroraCapturePopupSoundPlaying },
     { L"39-prefire-sound-chooser.png", AuroraTabPrefire, -1, 0, AuroraCapturePopupPrefireSoundChooser },
+    { L"40-settings-updates.png", AuroraTabSettings, 3, 0 },
+    { L"41-update-banner.png", AuroraTabHome, -1, 0, AuroraCapturePopupNone, -1, 1 },
 };
 static constexpr int kCaptureSceneCount = IM_ARRAYSIZE(kCaptureScenes);
 
@@ -5466,6 +5530,45 @@ static int AuroraRunSelfTests()
         AuroraHotkeysSetSuspended(false);
     }
 
+    // Round 24: silent auto updater helpers. These prove the release picker,
+    // version compare, checksum parsing and the safe offline state without
+    // touching the network; the CI update test proves the real replace.
+    {
+        const std::string json = R"json({"assets":[
+            {"name":"aurora-round23.exe","browser_download_url":"https://example.test/aurora-round23.exe"},
+            {"name":"aurora-round23.exe.sha256","browser_download_url":"https://example.test/aurora-round23.exe.sha256"},
+            {"name":"aurora-round25.exe","browser_download_url":"https://example.test/aurora-round25.exe"},
+            {"name":"aurora-round25.exe.sha256","browser_download_url":"https://example.test/aurora-round25.exe.sha256"}
+        ]})json";
+        const AuroraUpdateAsset asset = AuroraUpdaterPickAsset(json);
+        SelfCheck(asset.version == 25 && asset.exeName == "aurora-round25.exe"
+                && asset.exeUrl == "https://example.test/aurora-round25.exe"
+                && asset.shaUrl == "https://example.test/aurora-round25.exe.sha256",
+            "updater picks the newest round asset and its checksum");
+        SelfCheck(AuroraUpdaterIsNewerVersion(25, 24) && !AuroraUpdaterIsNewerVersion(24, 24)
+                && !AuroraUpdaterIsNewerVersion(23, 24) && !AuroraUpdaterIsNewerVersion(0, 24),
+            "updater only accepts a newer round");
+        SelfCheck(AuroraUpdaterVersionFromAssetName("aurora-round24.exe") == 24
+                && AuroraUpdaterVersionFromAssetName("aurora-round24.exe.sha256") == 0
+                && AuroraUpdaterVersionFromAssetName("notes-round99.exe") == 0,
+            "updater parses round numbers safely");
+        SelfCheck(AuroraUpdaterPickAsset("{}").version == 0 && AuroraUpdaterPickAsset("not json").version == 0,
+            "updater handles empty or broken release data");
+        SelfCheck(AuroraUpdaterSha256Hex("abc", 3) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+            "updater sha256 matches the standard vector");
+        SelfCheck(AuroraUpdaterParseSha256("BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD  aurora-round25.exe\n")
+                    == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+                && AuroraUpdaterParseSha256("no hash here").empty(),
+            "updater reads checksum files");
+        wchar_t selfPath[MAX_PATH] = {};
+        const DWORD selfLength = ::GetModuleFileNameW(nullptr, selfPath, MAX_PATH);
+        const bool exeLooksRight = selfLength > 0
+            && AuroraUpdaterLooksLikeExe(std::filesystem::path(std::wstring(selfPath, selfLength)).u8string());
+        SelfCheck(exeLooksRight, "updater sees a real exe header");
+        SelfCheck(!AuroraUpdaterBannerActive() && AuroraUpdaterGetState() == AuroraUpdateDisabled,
+            "updater stays off in self-test mode");
+    }
+
     AuroraRunHiddenFireTests();
 
     std::printf("selftest done: %d failure(s)\n", g_selfTestFailures);
@@ -5490,10 +5593,31 @@ int main(int, char**)
     bool perfProbeRequested = false;
     int forcedWidth = 0;
     int forcedHeight = 0;
+    bool updatedLaunch = false;
+    bool updateVerify = false;
+    std::wstring updateVerifyPath;
+    bool updateTest = false;
+    std::wstring updateTestApi;
+    std::wstring updateTestTarget;
+    std::wstring updateTestMarker;
     for (int i = 1; wargv && i < wargc; ++i)
     {
         const std::wstring arg = wargv[i];
-        if (arg == L"--self-test")
+        if (arg == L"--updated")
+            updatedLaunch = true;
+        else if (arg == L"--update-verify" && i + 1 < wargc)
+        {
+            updateVerify = true;
+            updateVerifyPath = wargv[++i];
+        }
+        else if (arg == L"--update-test" && i + 3 < wargc)
+        {
+            updateTest = true;
+            updateTestApi = wargv[++i];
+            updateTestTarget = wargv[++i];
+            updateTestMarker = wargv[++i];
+        }
+        else if (arg == L"--self-test")
             selfTest = true;
         else if (arg == L"--list-resources")
             listResources = true;
@@ -5522,6 +5646,22 @@ int main(int, char**)
     }
     if (wargv)
         ::LocalFree(wargv);
+    if (updateVerify)
+    {
+        // Round 24: the relaunched exe proves it started by writing its version.
+        HANDLE marker = ::CreateFileW(updateVerifyPath.c_str(), GENERIC_WRITE, 0, nullptr,
+            CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (marker == INVALID_HANDLE_VALUE)
+            return 5;
+        const std::string markerText = std::string("Aurora ") + AuroraVersionString()
+            + "\nbuild " + std::to_string(kAuroraBuildNumber) + "\n";
+        DWORD written = 0;
+        const BOOL wrote = ::WriteFile(marker, markerText.data(), static_cast<DWORD>(markerText.size()), &written, nullptr);
+        ::CloseHandle(marker);
+        return wrote && written == markerText.size() ? 0 : 5;
+    }
+    if (updateTest)
+        return AuroraUpdaterRunTest(updateTestApi, updateTestTarget, updateTestMarker);
     if (listResources)
     {
         std::printf("Aurora embedded resources\n");
@@ -5647,6 +5787,11 @@ int main(int, char**)
     AuroraPrefireStart(hwnd);
     AuroraRegisterPrefireHotkey(hwnd);
     AuroraRegisterPrefireBoxHotkey(hwnd);
+    // Round 24: the suspend, overlay and wall analyzer hotkeys are registered
+    // at startup too, so they work before any hotkey capture ends.
+    AuroraRegisterPrefireOverlayHotkey(hwnd);
+    AuroraRegisterWallHotkey(hwnd);
+    AuroraRegisterSuspendHotkey(hwnd);
 
 
     ImFontConfig uiConfig;
@@ -5745,6 +5890,12 @@ int main(int, char**)
     else
         ::ShowWindow(hwnd, SW_SHOWNORMAL);
     ::UpdateWindow(hwnd);
+    // Round 24: silent auto updater. One check at startup on a worker thread;
+    // capture and perf runs stay offline so shots and numbers repeat exactly.
+    if (g_captureMode)
+        AuroraUpdaterInit(true, false);
+    else if (!g_perfProbe)
+        AuroraUpdaterInit(true, true);
     if (g_perfProbe)
     {
         if (!AuroraPerfStateIsVisible(perfState))
@@ -5778,8 +5929,10 @@ int main(int, char**)
         iTabs = kCaptureScenes[0].tab;
         g_previousTab = iTabs;
         g_pageTransition = 1.f;
+        AuroraUpdaterCapturePreview(kCaptureScenes[0].updatePreview);
     }
 
+    bool showUpdatedToast = updatedLaunch;
     bool probeStarted = false;
     bool probeMeasuring = false;
     ULONGLONG probeWarmupStart = 0;
@@ -5863,9 +6016,13 @@ int main(int, char**)
         }
         AuroraDragMacroTick();
         AuroraUtilityTick();
+        // Round 24: typing in any field or popup, and the wall analyzer key
+        // capture, suspend the hooks so letters like V or I never fire macros.
         AuroraSetHotkeyCaptureActive(aurora_hotkey_recording || aurora_crosshair_hotkey_recording
             || aurora_prefire_hotkey_recording || aurora_drag_hotkey_recording >= 0
-            || AuroraKeybindIsCapturing() || AuroraPageHotkeyCaptureActive());
+            || AuroraKeybindIsCapturing() || AuroraPageHotkeyCaptureActive()
+            || AuroraWallCaptureActive() || AuroraAnyPopupOpen()
+            || (ImGui::GetIO().WantTextInput && ::IsWindowVisible(hwnd)));
 
         const int taskbarSetting = aurora_hide_from_taskbar ? 1 : 0;
         if (taskbarSetting != appliedTaskbar)
@@ -5891,6 +6048,7 @@ int main(int, char**)
         {
             AuroraAudioSetMuted(true);
             AuroraSystemMonitorSetIdle(true);
+            AuroraUpdaterSetVisible(false);
             // Hidden: sleep until the next window message (a hotkey or a tray
             // click) or 500 ms, so the loop does not spin while the game runs.
             ::MsgWaitForMultipleObjectsEx(0, nullptr, 500, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
@@ -5899,9 +6057,16 @@ int main(int, char**)
 
         AuroraAudioSetMuted(g_captureMode);
         AuroraSystemMonitorSetIdle(false);
+        AuroraUpdaterSetVisible(true);
+        AuroraUpdaterTick();
         ImGui_ImplDX11_NewFrame();
         ImGui_ImplWin32_NewFrame();
         ImGui::NewFrame();
+        if (showUpdatedToast)
+        {
+            showUpdatedToast = false;
+            AuroraShowToast("Aurora updated to the newest version", 2.6);
+        }
         // Reduced motion snaps every widget interpolation as well as the page
         // and window transitions.
         anim_speed = aurora_reduced_motion ? 1.f : ImGui::GetIO().DeltaTime * 12.f;
@@ -5954,6 +6119,24 @@ int main(int, char**)
             draw->AddRectFilledMultiColor(origin, origin + ImVec2(width, 53.f),
                 ImGui::GetColorU32(topTone), ImGui::GetColorU32(topTone),
                 ImGui::GetColorU32(bottomTone), ImGui::GetColorU32(bottomTone));
+            {
+                // Round 24: while a newer build is on its way the menu top turns
+                // red. The fade is one exponential step per drawn frame, so it
+                // costs nothing while the menu is hidden.
+                static float s_updateBannerFade = 0.f;
+                const float bannerTarget = AuroraUpdaterBannerActive() ? 1.f : 0.f;
+                if (aurora_reduced_motion)
+                    s_updateBannerFade = bannerTarget;
+                else
+                    s_updateBannerFade += (bannerTarget - s_updateBannerFade) * (1.f - std::exp(-io.DeltaTime * 12.f));
+                if (s_updateBannerFade > 0.004f)
+                {
+                    const float fade = ImClamp(s_updateBannerFade, 0.f, 1.f);
+                    const ImU32 bannerTop = ImGui::GetColorU32(ImVec4(0.72f, 0.12f, 0.12f, fade));
+                    const ImU32 bannerBottom = ImGui::GetColorU32(ImVec4(0.55f, 0.08f, 0.08f, fade));
+                    draw->AddRectFilledMultiColor(origin, origin + ImVec2(width, 53.f), bannerTop, bannerTop, bannerBottom, bannerBottom);
+                }
+            }
             draw->AddLine(origin + ImVec2(0.f, 0.5f), origin + ImVec2(width, 0.5f),
                 AuroraAccentColorU32(0.045f), 1.f);
             const float pageAmbienceScale = (iTabs == AuroraTabSettings) ? 0.55f : 1.f;
@@ -6089,6 +6272,8 @@ int main(int, char**)
                 g_pageSlideDir = iTabs > g_previousTab ? 1.f : -1.f;
                 g_previousTab = iTabs;
                 g_pageTransition = 0.f;
+                AuroraCancelHotkeyRecording();
+                AuroraCancelCrosshairHotkeyRecording();
                 AuroraCancelDragHotkeyRecording();
                 AuroraCloseDragBindMenu();
                 AuroraCancelPrefireHotkeyRecording();
@@ -6317,6 +6502,7 @@ int main(int, char**)
                     if (next.windowAnim >= 0)
                         aurora_window_anim_enabled = next.windowAnim != 0;
                     AuroraCaptureOpenPopup(next.popup);
+                    AuroraUpdaterCapturePreview(next.updatePreview);
                     if (next.popup != 0)
                     {
                         std::printf("scene %d popup %d\n", captureIndex + 1, next.popup);
@@ -6329,6 +6515,8 @@ int main(int, char**)
         ++g_framesRendered;
         g_pSwapChain->Present(1, 0);
         ++g_presentsRendered;
+        if (!g_captureMode && !g_perfProbe && AuroraUpdaterShouldExitNow())
+            done = true;
         if (done)
             break;
     }
@@ -6336,6 +6524,7 @@ int main(int, char**)
     if (!g_captureMode && !g_perfProbe)
         AuroraAutoSaveConfig();
     AuroraFlushConfigSave();
+    AuroraUpdaterShutdown();
     AuroraSystemMonitorStop();
     AuroraAudioShutdown();
     ImGui_ImplDX11_Shutdown();

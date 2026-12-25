@@ -9,6 +9,7 @@
 #include "aurora_suspend.h"
 #include "aurora_sequence.h"
 #include "aurora_feature_ui.h"
+#include "aurora_updater.h"
 
 #include <windows.h>
 
@@ -295,8 +296,10 @@ float AuroraPageStatusHeader(ImDrawList* draw, const ImRect& content, const char
     const float clearWidth = 36.f;
     const ImRect clearRect(ImVec2(content.Max.x - clearWidth, rowTop),
         ImVec2(content.Max.x, rowTop + rowH));
-    const ImRect chip(ImVec2(clearRect.Min.x - gap - pillWidth, rowTop),
-        ImVec2(clearRect.Min.x - gap, rowTop + rowH));
+    // Round 24: the hotkey pill sits flush with the card edge whether or not
+    // the hover-only clear button is shown; the clear zone is its right end.
+    const ImRect chip(ImVec2(content.Max.x - pillWidth, rowTop),
+        ImVec2(content.Max.x, rowTop + rowH));
 
     const ImVec4 stateTone = stateKind == 1 ? AuroraRunningTone()
         : stateKind == 2 ? AuroraPausedTone()
@@ -497,6 +500,16 @@ const char* PercentText(char* buffer, size_t size, float value, bool valid)
 static int g_tempSensor = 0;
 bool aurora_ram_show_bytes = false;
 
+void AuroraSetHomeTempSensor(int sensor)
+{
+    g_tempSensor = sensor != 0 ? 1 : 0;
+}
+
+int AuroraHomeTempSensor()
+{
+    return g_tempSensor;
+}
+
 static void AuroraTempSensorToggle(ImDrawList* draw, const ImRect& outer, int* sensor)
 {
     ImGui::PushID("##AuroraTempSensorToggle");
@@ -524,7 +537,10 @@ static void AuroraTempSensorToggle(ImDrawList* draw, const ImRect& outer, int* s
             ImVec2(segment.GetCenter().x - width * 0.5f, segment.GetCenter().y - 7.f),
             AuroraToneU32(selected ? 0.96f : hovered ? 0.90f : 0.84f), labels[i]);
         if (ImGui::IsItemClicked())
+        {
             *sensor = i;
+            AuroraRequestConfigSave();
+        }
     }
     ImGui::PopID();
 }
@@ -562,6 +578,11 @@ static std::string AuroraDragKeyLabel(int virtualKey);
 static std::string AuroraCrosshairFitText(ImFont* font, float size, const std::string& text, float maxWidth);
 
 static bool g_editStyleActive = false;
+
+void AuroraSyncEditStyleFromEngine()
+{
+    g_editStyleActive = AuroraDragMacroEditStyleMode();
+}
 
 void AuroraDrawHomePage(ImDrawList* draw, const ImRect& content, const AuroraSystemStats& stats)
 {
@@ -925,7 +946,7 @@ void AuroraDrawHomePage(ImDrawList* draw, const ImRect& content, const AuroraSys
 
     const ImRect grid(macrosBar.Min + ImVec2(pad, 48.f), macrosBar.Max - ImVec2(pad, pad));
     const float tileGap = 8.f;
-    const float tileHeight = ImMax(macroTileHeight, (grid.GetHeight() - tileGap) * 0.5f);
+    const float tileHeight = ImClamp((grid.GetHeight() - tileGap) * 0.5f, macroTileHeight, 104.f);
     const float tileWidth = ImMax(40.f, (grid.GetWidth() - tileGap * 3.f) / 4.f);
     for (int index = 0; index < 8; ++index)
     {
@@ -1432,7 +1453,7 @@ int AuroraSettingsSection()
 
 void AuroraSetSettingsSection(int section)
 {
-    g_settingsSection = ImClamp(section, 0, 2);
+    g_settingsSection = ImClamp(section, 0, 3);
 }
 
 static bool AuroraSettingsQueryEmpty()
@@ -1557,11 +1578,11 @@ static void AuroraSettingsSliderRow(ImDrawList* draw, const char* id, const char
 
 static void AuroraSettingsSectionTabs(ImDrawList* draw, const ImRect& content)
 {
-    const ImRect outer(ImVec2(content.Max.x - 268.f, content.Min.y + 2.f), ImVec2(content.Max.x, content.Min.y + 40.f));
+    const ImRect outer(ImVec2(content.Max.x - 344.f, content.Min.y + 2.f), ImVec2(content.Max.x, content.Min.y + 40.f));
     draw->AddRectFilled(outer.Min, outer.Max, ImGui::GetColorU32(AuroraControlSurface(0.30f)), 10.f);
     draw->AddRect(outer.Min, outer.Max, AuroraToneU32(0.10f), 10.f, 0, 1.f);
-    static const char* labels[3] = { "General", "Window", "Configs" };
-    const float segmentWidth = (outer.GetWidth() - 4.f) / 3.f;
+    static const char* labels[4] = { "General", "Window", "Configs", "Updates" };
+    const float segmentWidth = (outer.GetWidth() - 4.f) / 4.f;
     ImGui::PushID("##AuroraSettingsTabs");
     const float selection = AuroraAnimatedValue(ImGui::GetID("##selection"), static_cast<float>(g_settingsSection), 14.f);
     const float thumbX = outer.Min.x + 2.f + selection * segmentWidth;
@@ -1569,7 +1590,7 @@ static void AuroraSettingsSectionTabs(ImDrawList* draw, const ImRect& content)
         ImVec2(thumbX + segmentWidth - 1.f, outer.Max.y - 2.f), AuroraAccentColorU32(0.09f), aurora_radius_control);
     draw->AddRect(ImVec2(thumbX, outer.Min.y + 2.f),
         ImVec2(thumbX + segmentWidth - 1.f, outer.Max.y - 2.f), AuroraAccentColorU32(0.20f), aurora_radius_control, 0, 1.f);
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < 4; ++i)
     {
         const ImRect segment(ImVec2(outer.Min.x + 2.f + i * segmentWidth, outer.Min.y + 2.f),
             ImVec2(outer.Min.x + 2.f + (i + 1) * segmentWidth - 1.f, outer.Max.y - 2.f));
@@ -1586,7 +1607,11 @@ static void AuroraSettingsSectionTabs(ImDrawList* draw, const ImRect& content)
             ImVec2(segment.GetCenter().x - width * 0.5f, segment.GetCenter().y - 8.f),
             AuroraToneU32(0.80f + closeness * 0.20f + (hovered ? 0.04f : 0.f)), labels[i]);
         if (ImGui::IsItemClicked())
+        {
+            if (g_settingsSection != i)
+                AuroraCancelAllPageCaptures();
             g_settingsSection = i;
+        }
     }
     ImGui::PopID();
 }
@@ -1763,7 +1788,7 @@ static char g_profileNameInput[48] = {};
 static bool g_profileFocusName = false;
 static char g_profileRenameInput[48] = {};
 static std::string g_profileRenamingPath;
-static char g_profileImportCode[2048] = {};
+static char g_profileImportCode[8192] = {};
 static char g_profileMessage[128] = {};
 static double g_profileMessageUntil = 0.0;
 static std::string g_profilePendingText;
@@ -1771,7 +1796,7 @@ static bool g_profileConfirmOpen = false;
 static bool g_profileImportCodeOpen = false;
 static bool g_profileExportOpen = false;
 static std::string g_profileExportText;
-static char g_profileExportCode[4096] = {};
+static char g_profileExportCode[8192] = {};
 static char g_profileExportName[64] = {};
 static std::string g_profileUndoText;
 static double g_profileUndoUntil = 0.0;
@@ -2477,7 +2502,7 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
 
     // Search stays outside the scrolling child, so it remains fixed at the
     // top of the card while the settings list moves underneath it.
-    if (g_settingsSection != 2)
+    if (g_settingsSection != 2 && g_settingsSection != 3)
     {
     const ImRect searchRect(ImVec2(card.Min.x + 20.f, card.Min.y + 14.f),
         ImVec2(card.Max.x - 20.f, card.Min.y + 50.f));
@@ -2526,7 +2551,7 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
     ImGui::PopID();
     }
 
-    const float childTop = g_settingsSection == 2 ? 18.f : 58.f;
+    const float childTop = (g_settingsSection == 2 || g_settingsSection == 3) ? 18.f : 58.f;
     const ImRect childRect(ImVec2(card.Min.x + 4.f, card.Min.y + childTop),
         ImVec2(card.Max.x - 4.f, card.Max.y - 12.f));
     ImGui::SetCursorScreenPos(childRect.Min);
@@ -2540,7 +2565,8 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
     ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, ImVec4(1.f, 1.f, 1.f, 0.44f));
     ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, ImVec4(1.f, 1.f, 1.f, 0.58f));
     const char* settingsChildId = g_settingsSection == 0 ? "##AuroraSettingsGeneral"
-        : g_settingsSection == 1 ? "##AuroraSettingsWindow" : "##AuroraSettingsConfigs";
+        : g_settingsSection == 1 ? "##AuroraSettingsWindow"
+        : g_settingsSection == 2 ? "##AuroraSettingsConfigs" : "##AuroraSettingsUpdates";
     // The built-in child scrollbar is hidden; the custom bar is drawn outside
     // the card edge on the parent draw list below.
     ImGui::BeginChild(settingsChildId,
@@ -2624,6 +2650,7 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
         {
             AuroraDragMacroSetPauseWhenMenuOpen(aurora_pause_when_menu_open);
             AuroraPrefireSetPauseWhenMenuOpen(aurora_pause_when_menu_open);
+            AuroraUtilitySetPauseWhenMenuOpen(aurora_pause_when_menu_open);
         }
 
         if (showAppearanceSection)
@@ -2843,6 +2870,65 @@ void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content)
     else if (g_settingsSection == 2)
     {
         AuroraDrawConfigsSection(draw, childRect);
+    }
+    else if (g_settingsSection == 3)
+    {
+        // Round 24: Updates section. Shows the current version, the newest
+        // release seen, the silent updater status and one manual check button.
+        section("Updates");
+        const ImVec2 start = ImGui::GetCursorScreenPos();
+        auto infoRow = [&](float y, const char* label, const std::string& value)
+        {
+            draw->AddText(AuroraFont(small_font), aurora_font_body, ImVec2(start.x, y + 2.f),
+                AuroraToneU32(0.84f), label);
+            float fontSize = aurora_font_body;
+            const float maxWidth = ImMax(60.f, controlWidth - 170.f);
+            while (fontSize > aurora_font_caption
+                && AuroraTextWidth(AuroraFont(aurora_semibold_font), fontSize, value.c_str()) > maxWidth)
+                fontSize -= 0.5f;
+            const float valueWidth = AuroraTextWidth(AuroraFont(aurora_semibold_font), fontSize, value.c_str());
+            draw->AddText(AuroraFont(aurora_semibold_font), fontSize,
+                ImVec2(start.x + controlWidth - valueWidth, y), AuroraToneU32(0.96f), value.c_str());
+            draw->AddLine(ImVec2(start.x, y + 36.f), ImVec2(start.x + controlWidth, y + 36.f),
+                AuroraToneU32(0.07f), 1.f);
+        };
+        const AuroraUpdateState updateState = AuroraUpdaterGetState();
+        const std::string latest = AuroraUpdaterLatestLabel();
+        infoRow(start.y, "Current version", AuroraVersionString());
+        infoRow(start.y + 44.f, "Latest version", latest.empty() ? "--" : latest);
+        infoRow(start.y + 88.f, "Status", AuroraUpdaterStatusText());
+
+        const float buttonY = start.y + 88.f + 56.f;
+        const bool busy = updateState == AuroraUpdateChecking || updateState == AuroraUpdateDownloading
+            || updateState == AuroraUpdateInstalling;
+        const char* buttonLabel = updateState == AuroraUpdateChecking ? "Checking..."
+            : updateState == AuroraUpdateDownloading ? "Downloading..."
+            : updateState == AuroraUpdateInstalling ? "Installing..."
+            : updateState == AuroraUpdateAvailable ? "Update now" : "Check for updates";
+        const ImRect button(ImVec2(start.x, buttonY), ImVec2(start.x + 220.f, buttonY + 44.f));
+        ImGui::PushID("##AuroraUpdateCheck");
+        ImGui::SetCursorScreenPos(button.Min);
+        ImGui::InvisibleButton("##updateCheck", button.GetSize());
+        const bool hovered = ImGui::IsItemHovered();
+        const bool held = ImGui::IsItemActive();
+        if (hovered && !busy)
+            ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+        const float hover = AuroraHoverBlend("##updateCheckHover", hovered && !busy);
+        if (ImGui::IsItemClicked() && !busy)
+            AuroraUpdaterCheckNow();
+        ImGui::PopID();
+        const ImVec4 buttonFill = busy ? AuroraControlSurface(0.26f)
+            : ImLerp(AuroraControlSurface(0.46f), AuroraControlSurface(0.62f),
+                ImClamp(hover + (held ? 0.2f : 0.f), 0.f, 1.f));
+        draw->AddRectFilled(button.Min, button.Max, ImGui::GetColorU32(buttonFill), aurora_radius_control);
+        draw->AddRect(button.Min, button.Max, AuroraToneU32(busy ? 0.08f : 0.16f + hover * 0.10f),
+            aurora_radius_control, 0, 1.f);
+        const float labelW = AuroraTextWidth(AuroraFont(small_font), 15.f, buttonLabel);
+        draw->AddText(AuroraFont(small_font), 15.f,
+            ImVec2(button.GetCenter().x - labelW * 0.5f, button.GetCenter().y - 10.f),
+            AuroraToneU32(busy ? 0.62f : 0.94f), buttonLabel);
+        ImGui::SetCursorScreenPos(ImVec2(start.x, buttonY + 44.f));
+        ImGui::Dummy(ImVec2(controlWidth, 20.f));
     }
     else if (!showWindowSection)
     {
@@ -4865,15 +4951,6 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
         aurora_crosshair_overlay_enabled = !aurora_crosshair_overlay_enabled;
         AuroraRequestConfigSave();
     }
-    const ImRect overlayPower(ImVec2(content.Min.x, content.Min.y + 26.f),
-        ImVec2(content.Min.x + 190.f, content.Min.y + 58.f));
-    ImGui::SetCursorScreenPos(overlayPower.Min);
-    ImGui::InvisibleButton("##CrosshairPower", overlayPower.GetSize());
-    if (ImGui::IsItemClicked())
-    {
-        aurora_crosshair_overlay_enabled = !aurora_crosshair_overlay_enabled;
-        AuroraRequestConfigSave();
-    }
     if (hotkeyClicked)
     {
         if (aurora_crosshair_hotkey_recording)
@@ -5102,16 +5179,14 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
     y += 20.f;
     const float tileGap = 5.f;
     const float tileWidth4 = (width - tileGap * 3.f) / 4.f;
-    const float tileWidth3 = (width - tileGap * 2.f) / 3.f;
-    const float tileHeight = 46.f;
+    const float tileHeight = 50.f;
+    // Round 24: all 12 styles show in a 4 x 3 grid; Plus dot (style 2) was
+    // skipped before, so one style could not be picked.
     for (int style = 0; style < kAuroraCrosshairStyleCount; ++style)
     {
-        if (style == 2)
-            continue;
-        const int gridIndex = style < 2 ? style : style - 1;
-        const int row = gridIndex / 4;
-        const int column = gridIndex - row * 4;
-        const float tileWidth = row >= 2 ? tileWidth3 : tileWidth4;
+        const int row = style / 4;
+        const int column = style - row * 4;
+        const float tileWidth = tileWidth4;
         const ImRect tile(
             ImVec2(x + column * (tileWidth + tileGap), y + row * (tileHeight + tileGap)),
             ImVec2(x + column * (tileWidth + tileGap) + tileWidth,
@@ -5157,7 +5232,7 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
         const char* label = AuroraCrosshairStyleName(style);
         const float labelWidth = AuroraTextWidth(AuroraFont(aurora_tiny_font), aurora_font_caption, label);
         draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_caption,
-            ImVec2(tile.GetCenter().x - labelWidth * 0.5f, tile.Max.y - 15.f),
+            ImVec2(tile.GetCenter().x - labelWidth * 0.5f, tile.Max.y - 18.f),
             AuroraToneU32(selected ? 1.f : 0.80f), label);
         ImGui::PopID();
     }
@@ -5981,7 +6056,7 @@ static void AuroraDrawEditStylePageBody(ImDrawList* draw, const ImRect& content)
         const float nodesAvail = ImMax(seqChipH, (seqCard.Max.y - pad) - nodesTop);
         // Round 23: the sequence chips grow with the card, so the tall wide
         // card at 1280x760 has no large dead band above or below the row.
-        const float chipH = ImClamp(nodesAvail * 0.62f, seqChipH, 200.f);
+        const float chipH = ImClamp(nodesAvail * 0.62f, seqChipH, 96.f);
         const float nodesY = nodesTop + ImMax(0.f, (nodesAvail - chipH) * 0.5f);
         float cursorX = sx;
         ImRect previous;
@@ -6156,20 +6231,6 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
     if (hotkeyCleared)
     {
         AuroraDragMacroSetHotkey(kAuroraDragHotkeyToggle, 0);
-        AuroraRequestConfigSave();
-    }
-    const ImRect powerRect(ImVec2(content.Min.x, content.Min.y + 26.f),
-        ImVec2(content.Min.x + 190.f, content.Min.y + 58.f));
-    ImGui::SetCursorScreenPos(powerRect.Min);
-    ImGui::InvisibleButton("##DragPower", powerRect.GetSize());
-    if (ImGui::IsItemHovered())
-    {
-        ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
-        AuroraSetTip("Click the status to turn Drag Edit on or off.");
-    }
-    if (ImGui::IsItemClicked())
-    {
-        AuroraDragMacroSetEnabled(!enabled);
         AuroraRequestConfigSave();
     }
 
@@ -6368,7 +6429,7 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
         modeSteps.push_back(missingTriggerBind ? "Click to set key" : AuroraDragBindDisplay(AuroraDragMacroTriggerCode()));
         modeSteps.push_back(missingConfirmBind ? "Click to set key" : AuroraDragBindDisplay(AuroraDragMacroConfirmCode()));
         const float stepH = 40.f;
-        const float arrowGap = 56.f;
+        float arrowGap = 56.f;
         const float chainTop = modeRect.Max.y + 8.f + 68.f + 10.f;
         const float chainMidY = chainTop + stepH * 0.5f;
         const float dividerY = chainTop + stepH + 14.f;
@@ -6383,6 +6444,20 @@ static void AuroraDrawDragEditPageBody(ImDrawList* draw, const ImRect& content)
             totalStepW += stepWidths[index];
         }
         totalStepW += arrowGap * (stepCount - 1);
+        if (totalStepW > w && stepCount > 1)
+        {
+            // Round 24: a three-step chain must stay inside the card at 900 px.
+            const float widthsOnly = ImMax(1.f, totalStepW - arrowGap * (stepCount - 1));
+            arrowGap = ImClamp((w - widthsOnly) / static_cast<float>(stepCount - 1), 24.f, arrowGap);
+            const float fit = ImClamp((w - arrowGap * (stepCount - 1)) / widthsOnly, 0.4f, 1.f);
+            totalStepW = 0.f;
+            for (int index = 0; index < stepCount; ++index)
+            {
+                stepWidths[index] *= fit;
+                totalStepW += stepWidths[index];
+            }
+            totalStepW += arrowGap * (stepCount - 1);
+        }
         float stepX = x + ImMax(0.f, (w - totalStepW) * 0.5f);
         ImRect prevStep;
         for (int index = 0; index < stepCount; ++index)
@@ -7122,31 +7197,6 @@ static void AuroraDrawRapidEditPageBody(ImDrawList* draw, const ImRect& content)
         AuroraUtilitySetHotkey(AuroraUtilityHotkeyRapidEdit, 0);
         AuroraRequestConfigSave();
     }
-    const ImRect powerRect(ImVec2(content.Min.x, content.Min.y + 26.f),
-        ImVec2(content.Min.x + 190.f, content.Min.y + 58.f));
-    ImGui::SetCursorScreenPos(powerRect.Min);
-    ImGui::InvisibleButton("##RapidPower", powerRect.GetSize());
-    if (ImGui::IsItemHovered())
-        ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
-    if (ImGui::IsItemClicked())
-    {
-        if (active)
-        {
-            AuroraUtilitySetRapidEnabled(false);
-            AuroraUtilitySetRapidResetEnabled(false);
-        }
-        else if (selectedMode == 0)
-        {
-            AuroraUtilitySetRapidEnabled(true);
-            AuroraUtilitySetRapidResetEnabled(false);
-        }
-        else
-        {
-            AuroraUtilitySetRapidResetEnabled(true);
-            AuroraUtilitySetRapidEnabled(false);
-        }
-        AuroraRequestConfigSave();
-    }
 
     const AuroraUtilityBindings b = AuroraUtilityGetBindings();
     const float pad = 20.f;
@@ -7464,7 +7514,7 @@ static void AuroraDrawPickupPageBody(ImDrawList* draw, const ImRect& content)
     const float chipTop = y;
     const float sliderY = card.Max.y - pad - 54.f;
     const float tileAvail = ImMax(104.f, sliderY - 14.f - chipTop);
-    const float chipH = ImClamp(tileAvail * 0.75f, 104.f, 210.f);
+    const float chipH = ImClamp(tileAvail * 0.75f, 104.f, 144.f);
     const float tileTop = chipTop + (tileAvail - chipH) * 0.5f;
     const float chipGap = narrow ? 56.f : 64.f;
     const float chipW = ImMax(48.f, (w - chipGap * (visibleSteps - 1)) / visibleSteps);
@@ -7650,7 +7700,7 @@ static void AuroraDrawAutoBuildPageBody(ImDrawList* draw, const ImRect& content)
     y = restTop + ImMax(0.f, (card.Max.y - pad - restTop - restBlockH) * 0.5f);
 
     const float labelCol = ImClamp(w * 0.42f, 128.f, 176.f);
-    const ImRect chip(ImVec2(x + labelCol, y), ImVec2(x + ImMin(w, labelCol + 420.f), y + 56.f));
+    const ImRect chip(ImVec2(x + labelCol, y), ImVec2(x + w, y + 56.f));
     draw->AddText(AuroraFont(small_font), aurora_font_body,
         ImVec2(x, chip.GetCenter().y - 9.f), AuroraToneU32(0.88f), "Place building output");
     ImGui::PushID("##autoOutput");
@@ -7758,6 +7808,19 @@ void AuroraCancelAllPageCaptures()
     g_dragBindMenu = -1;
     g_soundPopupOpen = false;
     g_utilityEscapeTarget = -1;
+    // Round 24: leaving a tab or settings section closes every dialog and
+    // clears its state, so no dark scrim is left behind without a dialog.
+    g_profileConfirmOpen = false;
+    g_profileImportCodeOpen = false;
+    g_profileExportOpen = false;
+    g_profileDeleteOpen = false;
+    g_profilePendingText.clear();
+    g_hotkeyPickerOpen = false;
+    g_crosshairColorOpen = false;
+    g_crosshairPresetsOpen = false;
+    g_crosshairSaveOpen = false;
+    g_crosshairExportOpen = false;
+    g_crosshairImportPrompt = false;
 }
 
 bool AuroraWallCaptureActive()
@@ -8015,7 +8078,7 @@ static void AuroraDrawWallRetakePageBody(ImDrawList* draw, const ImRect& content
     {
         // Round 23: one row of taller tiles centered in the card, so no big
         // dead band above or below the row.
-        tileHeight = ImClamp(areaH * 0.72f, 104.f, 190.f);
+        tileHeight = ImClamp(areaH * 0.72f, 104.f, 140.f);
         seqTop = areaTop + ImMax(0.f, (areaH - tileHeight) * 0.5f);
     }
 
@@ -8576,20 +8639,6 @@ static void AuroraDrawPrefirePageBody(ImDrawList* draw, const ImRect& content)
     }
     if (hotkeyCleared)
         AuroraPrefireHotkeyClear();
-    const ImRect powerRect(ImVec2(content.Min.x, content.Min.y + 26.f),
-        ImVec2(content.Min.x + 190.f, content.Min.y + 58.f));
-    ImGui::SetCursorScreenPos(powerRect.Min);
-    ImGui::InvisibleButton("##PrefirePower", powerRect.GetSize());
-    if (ImGui::IsItemHovered())
-    {
-        ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
-        AuroraSetTip("Click the status to turn Prefire on or off.");
-    }
-    if (ImGui::IsItemClicked())
-    {
-        AuroraPrefireSetEnabled(!status.enabled);
-        AuroraRequestConfigSave();
-    }
 
     const float gap = 14.f;
     const bool compactPrefire = content.GetWidth() < 860.f;

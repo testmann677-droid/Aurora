@@ -105,6 +105,9 @@ float AuroraPageStatusHeader(ImDrawList* draw, const ImRect& content, const char
     bool* hotkeyClicked, bool* clearClicked, const char* tip, bool* stateClicked = nullptr);
 
 void AuroraDrawHomePage(ImDrawList* draw, const ImRect& content, const AuroraSystemStats& stats);
+void AuroraSetHomeTempSensor(int sensor);
+int AuroraHomeTempSensor();
+void AuroraSyncEditStyleFromEngine();
 void AuroraDrawSettingsPage(ImDrawList* draw, const ImRect& content);
 void AuroraDrawKeybindsPage(ImDrawList* draw, const ImRect& content);
 void AuroraDrawHotkeyPopupOverlay();

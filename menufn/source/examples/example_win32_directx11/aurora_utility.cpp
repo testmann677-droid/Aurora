@@ -922,6 +922,7 @@ void AuroraUtilityTick()
 
     ClearHeldStates();
     ReleaseAutoHold();
+    ReleaseWallHold();
     WakeWorker();
 }
 
@@ -1101,7 +1102,9 @@ bool AuroraUtilityPickupEnabled()
 
 void AuroraUtilitySetPickupDelayTenths(int tenthMilliseconds)
 {
-    g_pickupDelayTenths.store(std::clamp(tenthMilliseconds, 0, 2500), std::memory_order_relaxed);
+    // Round 24: a zero delay made the held worker spin with no wait; keep at
+    // least one tenth of a millisecond between taps.
+    g_pickupDelayTenths.store(std::clamp(tenthMilliseconds, 1, 2500), std::memory_order_relaxed);
 }
 
 int AuroraUtilityPickupDelayTenths()
@@ -1111,7 +1114,7 @@ int AuroraUtilityPickupDelayTenths()
 
 void AuroraUtilitySetPickupDelayMs(int milliseconds)
 {
-    g_pickupDelayTenths.store(std::clamp(milliseconds, 0, 250) * 10, std::memory_order_relaxed);
+    g_pickupDelayTenths.store(std::clamp(milliseconds * 10, 1, 2500), std::memory_order_relaxed);
 }
 
 int AuroraUtilityPickupDelayMs()
@@ -1230,6 +1233,10 @@ void AuroraUtilitySetHotkey(int index, int virtualKey)
 {
     if (index < 0 || index >= AuroraUtilityHotkeyCount || virtualKey < 0 || virtualKey > 254)
         return;
+    // Round 24: the Auto Build entry in the Hotkeys view drives the same
+    // trigger the hold engine reads, instead of a second dead copy.
+    if (index == AuroraUtilityHotkeyAutoBuild)
+        g_autoBuildTrigger.store(virtualKey, std::memory_order_relaxed);
     g_hotkeys[index].store(static_cast<UINT>(virtualKey), std::memory_order_relaxed);
 }
 
@@ -1237,6 +1244,8 @@ int AuroraUtilityHotkey(int index)
 {
     if (index < 0 || index >= AuroraUtilityHotkeyCount)
         return 0;
+    if (index == AuroraUtilityHotkeyAutoBuild)
+        return g_autoBuildTrigger.load(std::memory_order_relaxed);
     return static_cast<int>(g_hotkeys[index].load(std::memory_order_relaxed));
 }
 

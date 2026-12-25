@@ -22,7 +22,7 @@ rc /nologo /fo obj\aurora.res aurora.rc
 if errorlevel 1 goto :fail
 cl /nologo /MD /O2 /std:c++17 /EHsc /DNOMINMAX /DUNICODE /D_UNICODE /I..\.. /I..\..\backends ^
     main.cpp aurora_pages.cpp aurora_crosshair.cpp aurora_sharecode.cpp aurora_audio.cpp aurora_system.cpp aurora_suspend.cpp aurora_dragmacro.cpp aurora_prefire.cpp aurora_utility.cpp ^
-    aurora_sequence.cpp aurora_feature_ui.cpp aurora_perf.cpp ^
+    aurora_sequence.cpp aurora_feature_ui.cpp aurora_perf.cpp aurora_updater.cpp ^
     KeyUtils.cpp ColorMatcher.cpp ScreenCapture.cpp DxgiSnapshot.cpp InputSimulator.cpp ^
     MacroEngine.cpp ScanBoxOverlay.cpp ScanBoxEditor.cpp PrefireStatusOverlay.cpp ScreenColorPicker.cpp ^
     obj\aurora.res ^
