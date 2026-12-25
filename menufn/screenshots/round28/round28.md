@@ -2,7 +2,7 @@
 
 ## Final exe hash
 Aurora final exe SHA-256:
-@EXE_SHA256@
+adae83764616b909db60f92ba38db386a5ab440972ed310c7227bbc919669f0b
 
 The pipeline substitutes this placeholder with the SHA-256 of the final `aurora-round28.exe` after the build and captures finish, before the screenshot commit. The same hash is printed by `tools/aurora-provenance.ps1` in `provenance.txt` and by `aurora-round28.exe.sha256` on the release.
 
