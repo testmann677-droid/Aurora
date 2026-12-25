@@ -9,7 +9,7 @@
 #include <cstddef>
 #include <string>
 
-constexpr int kAuroraBuildNumber = 25;
+constexpr int kAuroraBuildNumber = 26;
 
 const char* AuroraVersionString();
 

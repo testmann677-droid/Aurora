@@ -451,9 +451,12 @@ namespace
             if (g_autoBuildPulse.exchange(0, std::memory_order_relaxed) > 0)
                 ToggleAutoHold();
 
+            const int rapidEditKey = (g_rapidEditSlot.load(std::memory_order_relaxed) == 1
+                ? g_rapidEditAlt : g_rapidEdit).load(std::memory_order_relaxed);
+            const int rapidSelectKey = (g_rapidSelectSlot.load(std::memory_order_relaxed) == 1
+                ? g_rapidSelectAlt : g_rapidSelect).load(std::memory_order_relaxed);
             if (g_rapidEditPulse.exchange(0, std::memory_order_relaxed) > 0)
-                TwoStepCycle(g_rapidEdit.load(std::memory_order_relaxed),
-                    g_rapidSelect.load(std::memory_order_relaxed),
+                TwoStepCycle(rapidEditKey, rapidSelectKey,
                     g_rapidDelayMs.load(std::memory_order_relaxed), nullptr, 1);
 
             if (g_rapidResetPulse.exchange(0, std::memory_order_relaxed) > 0)
@@ -466,8 +469,7 @@ namespace
                     std::max(1, (g_pickupDelayTenths.load(std::memory_order_relaxed) + 5) / 10));
 
             if (g_rapidHeld.load(std::memory_order_relaxed))
-                TwoStepCycle(g_rapidEdit.load(std::memory_order_relaxed),
-                    g_rapidSelect.load(std::memory_order_relaxed),
+                TwoStepCycle(rapidEditKey, rapidSelectKey,
                     g_rapidDelayMs.load(std::memory_order_relaxed), &g_rapidHeld, 1);
 
             if (g_rapidResetHeld.load(std::memory_order_relaxed))
@@ -536,7 +538,8 @@ namespace
         }
 
         if (g_rapidEnabled.load(std::memory_order_relaxed)
-            && vk == g_rapidEdit.load(std::memory_order_relaxed))
+            && (vk == g_rapidEdit.load(std::memory_order_relaxed)
+                || vk == g_rapidEditAlt.load(std::memory_order_relaxed)))
         {
             if (down)
             {
@@ -686,6 +689,9 @@ namespace
             return 1;
         if (wallResult < 0)
             return ::CallNextHookEx(g_hook, code, wParam, lParam);
+        // Round 26: the keyboard Shoot bind reaches the Wall Retake engine.
+        if (HandleWallShoot(static_cast<int>(key->vkCode), down, up))
+            return ::CallNextHookEx(g_hook, code, wParam, lParam);
 
         // Feature hotkeys work even while the menu is open and while the
         // macros themselves are paused.
@@ -766,6 +772,15 @@ namespace
 
         if (HandleWallShoot(static_cast<int>(vk), down, up))
             return ::CallNextHookEx(g_mouseHook, code, wParam, lParam);
+        // Round 26: the mouse Activation bind reaches the Wall Retake toggle.
+        if (wParam != WM_MOUSEWHEEL)
+        {
+            const int wallKeyResult = HandleWallActivationKey(static_cast<int>(vk), down, up);
+            if (wallKeyResult > 0)
+                return 1;
+            if (wallKeyResult < 0)
+                return ::CallNextHookEx(g_mouseHook, code, wParam, lParam);
+        }
 
         if (wParam == WM_MOUSEWHEEL)
         {
@@ -776,7 +791,8 @@ namespace
 
             bool handled = false;
             if (g_rapidEnabled.load(std::memory_order_relaxed)
-                && vk == g_rapidEdit.load(std::memory_order_relaxed))
+                && (vk == g_rapidEdit.load(std::memory_order_relaxed)
+                    || vk == g_rapidEditAlt.load(std::memory_order_relaxed)))
             {
                 g_rapidEditPulse.fetch_add(1, std::memory_order_relaxed);
                 handled = true;

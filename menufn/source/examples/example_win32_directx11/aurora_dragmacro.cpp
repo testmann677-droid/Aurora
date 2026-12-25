@@ -565,7 +565,7 @@ namespace
             const UINT cycleKey = g_hotkeys[kAuroraDragHotkeyCycle].load(std::memory_order_relaxed);
             if (cycleKey != 0 && vk == cycleKey)
             {
-                if (edge(vk))
+                if (edge(vk) && AuroraDragMacroCycleEnabled())
                     AuroraDragMacroCycleStep();
                 return 1;
             }

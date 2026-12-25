@@ -464,8 +464,6 @@ void AuroraDrawFeatureSoundBar(ImDrawList* draw, const ImRect& rect, int feature
         dl->AddRectFilled(wp + ImVec2(20.f, 22.f), wp + ImVec2(24.f, 42.f), AuroraAccentColorU32(0.84f), 2.f);
         dl->AddText(SeqFont(aurora_semibold_font), 20.f, wp + ImVec2(34.f, 21.f),
             SeqTextU32(0.97f), slot == 0 ? "On sound" : "Off sound");
-        dl->AddText(SeqFont(aurora_tiny_font), aurora_font_caption, wp + ImVec2(34.f, 48.f),
-            SeqTextU32(0.62f), slot == 0 ? "Plays higher when Prefire turns on." : "Plays lower when Prefire turns off.");
         // Close button (X) in the title row.
         const ImRect closeRect(ImVec2(wp.x + ws.x - 46.f, wp.y + 14.f), ImVec2(wp.x + ws.x - 14.f, wp.y + 46.f));
         ImGui::SetCursorScreenPos(closeRect.Min);
@@ -553,6 +551,8 @@ void AuroraDrawSequenceTransition(ImDrawList* draw, int feature, int transition,
     static int activeTransition[AuroraSeqCount] = {};
     const bool active = activeTransition[feature] == transition;
     DrawArrowColumn(draw, arrowCenter, layout);
+    if (feature == AuroraSeqPickup || feature == AuroraSeqWallRetake)
+        return;
     DrawDelayBadge(draw, feature, transition, layout.delay, active);
     DrawBranchBadge(draw, feature, transition, layout.branch);
 
@@ -584,6 +584,7 @@ void AuroraDrawSequenceEditorCard(ImDrawList* draw, const ImRect& rect, int feat
         return;
     stepCount = std::clamp(stepCount, 1, kAuroraSequenceMaxSteps);
     const int transitions = stepCount - 1;
+    const bool readOnly = feature == AuroraSeqAutoBuild;
     static int selectedTransition[AuroraSeqCount] = {};
     static int activeFocus[AuroraSeqCount] = {};
 
@@ -619,11 +620,16 @@ void AuroraDrawSequenceEditorCard(ImDrawList* draw, const ImRect& rect, int feat
         const std::string label = FitText(SeqFont(small_font), 13.f, source, chip.GetWidth() - 12.f);
 
         ImGui::PushID(feature * 50 + step);
-        ImGui::SetCursorScreenPos(chip.Min);
-        const bool clicked = ImGui::InvisibleButton("##seqStep", chip.GetSize());
-        const bool hovered = ImGui::IsItemHovered();
-        if (hovered)
-            ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+        bool clicked = false;
+        bool hovered = false;
+        if (!readOnly)
+        {
+            ImGui::SetCursorScreenPos(chip.Min);
+            clicked = ImGui::InvisibleButton("##seqStep", chip.GetSize());
+            hovered = ImGui::IsItemHovered();
+            if (hovered)
+                ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+        }
         ImGui::PopID();
         draw->AddRectFilled(chip.Min, chip.Max,
             SeqControlU32(activeFocus[feature] == step ? 0.50f : hovered ? 0.44f : 0.38f), aurora_radius_control);
@@ -648,6 +654,11 @@ void AuroraDrawSequenceEditorCard(ImDrawList* draw, const ImRect& rect, int feat
             const TransitionBadgeLayout layout = LayoutTransitionBadges(ImVec2(midX, rowCenterY), arrowGap);
             const bool selected = selectedTransition[feature] == step;
             DrawArrowColumn(draw, ImVec2(midX, rowCenterY), layout);
+            if (readOnly)
+            {
+                cursorX = chip.Max.x + arrowGap;
+                continue;
+            }
             DrawDelayBadge(draw, feature, step, layout.delay, selected);
             DrawBranchBadge(draw, feature, step, layout.branch);
 
@@ -670,7 +681,7 @@ void AuroraDrawSequenceEditorCard(ImDrawList* draw, const ImRect& rect, int feat
         cursorX = chip.Max.x + arrowGap;
     }
 
-    if (transitions <= 0)
+    if (transitions <= 0 || readOnly)
         return;
     const int transition = std::clamp(selectedTransition[feature], 0, transitions - 1);
     const float footerH = 24.f;

@@ -2249,11 +2249,11 @@ static void AuroraDrawConfigsSection(ImDrawList* draw, const ImRect& content)
         g_profileFocusName = false;
     }
     AuroraProfileInput("##profileName", g_profileNameInput, sizeof(g_profileNameInput), "Profile name", inputWidth);
-    const bool canSave = g_profileNameInput[0] != 0;
+    const bool canSave = g_profileNameInput[0] != 0 && !AuroraSanitizeProfileName(g_profileNameInput).empty();
     ImGui::SameLine(0.f, 8.f);
     if (AuroraProfileButton("Save", saveWidth, true, canSave))
     {
-        const std::string raw = g_profileNameInput[0] ? g_profileNameInput : "Profile";
+        const std::string raw = g_profileNameInput[0] ? g_profileNameInput : "";
         if (AuroraSanitizeProfileName(raw).empty())
         {
             AuroraProfileNotify("Enter a profile name");
@@ -3461,15 +3461,18 @@ const AuroraHotkeySlotDef kAuroraHotkeySlots[] = {
     { "Drag Edit: Pickaxe mode", AuroraHotkeyKindDrag, 2 },
     { "Drag Edit: Shotgun mode", AuroraHotkeyKindDrag, 3 },
     { "Drag Edit: Edit Style", AuroraHotkeyKindDrag, 4 },
+    { "Drag Edit: Sprint mode", AuroraHotkeyKindDrag, 5 },
+    { "Drag Edit: Cycle count", AuroraHotkeyKindDrag, 6 },
     { "Rapid Edit: Toggle", AuroraHotkeyKindUtility, AuroraUtilityHotkeyRapidEdit },
     { "Rapid Reset: Toggle", AuroraHotkeyKindUtility, AuroraUtilityHotkeyRapidReset },
     { "Pickup: Trigger", AuroraHotkeyKindUtility, AuroraUtilityHotkeyPickup },
     { "Auto Build: Trigger", AuroraHotkeyKindUtility, AuroraUtilityHotkeyAutoBuild },
     { "Wall Retake: Activation", kHotkeyKindWallActivation, 0 },
+    { "Wall Analyzer: Scan", AuroraHotkeyKindWall, 0 },
     { "Prefire: Toggle", AuroraHotkeyKindPrefire, 0 },
     { "Prefire: Scan box", AuroraHotkeyKindPrefireBox, 0 },
     { "Prefire: Status overlay", AuroraHotkeyKindPrefireOverlay, 0 },
-    { "Crosshair: Next preset", AuroraHotkeyKindCrosshair, 0 },
+    { "Crosshair: Overlay", AuroraHotkeyKindCrosshair, 0 },
     { "Menu: Open / close", AuroraHotkeyKindMenu, 0 },
     { "Suspend hotkeys", AuroraHotkeyKindSuspend, 0 },
 };
@@ -3733,7 +3736,7 @@ static void AuroraDrawHotkeysView(ImDrawList* draw, const ImRect& panel)
             const int state = useCount == 0 ? 0 : (useCount == 1 ? 1 : 2);
             const float anim = AuroraAnimatedValue(ImGui::GetID("##keyState"), static_cast<float>(state), 12.f);
             const float hover = AuroraHoverBlend("##keyHover", hovered);
-            const ImVec4 green = AuroraRunningTone();
+            const ImVec4 green(0.93f, 0.93f, 0.93f, 1.f);
             const ImVec4 red(0.95f, 0.40f, 0.40f, 1.f);
             ImVec4 fill = AuroraControlSurface(0.24f + hover * 0.16f);
             ImVec4 border = AuroraTone(0.09f + hover * 0.10f);
@@ -5188,7 +5191,7 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
     y += 20.f;
     const float tileGap = 5.f;
     const float tileWidth4 = (width - tileGap * 3.f) / 4.f;
-    const float tileHeight = 50.f;
+    const float tileHeight = 44.f;
     // Round 24: all 12 styles show in a 4 x 3 grid; Plus dot (style 2) was
     // skipped before, so one style could not be picked.
     for (int style = 0; style < kAuroraCrosshairStyleCount; ++style)
@@ -5251,7 +5254,7 @@ void AuroraDrawCrosshairsPage(ImDrawList* draw, const ImRect& content)
         const char* format, const char* tip, float step)
     {
         AuroraCrosshairSliderRow(draw, id, label, value, minValue, maxValue, format, x, y, width, tip, step);
-        y += 50.f;
+        y += 38.f;
     };
 
     slider("##Thickness", "Thickness", &preset.thickness, 0.5f, 16.f, "%.1f px",
@@ -5813,6 +5816,31 @@ static void AuroraDrawUtilityChip(ImDrawList* draw, const ImRect& chip, const st
     bool warning, bool accent);
 
 
+void AuroraEditStyleApplyPendingToggle()
+{
+    if (!AuroraDragMacroConsumeEditStyleToggle())
+        return;
+    if (g_editStyleActive)
+    {
+        g_editStyleActive = false; AuroraDragMacroSetEditStyleMode(false);
+        AuroraAudioSetCuesSuppressed(true);
+        AuroraDragMacroSetEnabled(false);
+        AuroraAudioSetCuesSuppressed(false);
+        AuroraAudioCue(AuroraSoundFeatureEditStyle, false);
+    }
+    else
+    {
+        g_editStyleActive = true; AuroraDragMacroSetEditStyleMode(true);
+        if (AuroraDragMacroMode() < 2)
+            AuroraDragMacroSetMode(2);
+        AuroraAudioSetCuesSuppressed(true);
+        AuroraDragMacroSetEnabled(true);
+        AuroraAudioSetCuesSuppressed(false);
+        AuroraAudioCue(AuroraSoundFeatureEditStyle, true);
+    }
+    AuroraRequestConfigSave();
+}
+
 static ImVec4 AuroraSoftGreen()
 {
     // Selected styles, active toggles and highlights follow the live accent.
@@ -5821,28 +5849,7 @@ static ImVec4 AuroraSoftGreen()
 
 static void AuroraDrawEditStylePageBody(ImDrawList* draw, const ImRect& content)
 {
-    if (AuroraDragMacroConsumeEditStyleToggle())
-    {
-        if (g_editStyleActive)
-        {
-            g_editStyleActive = false; AuroraDragMacroSetEditStyleMode(false);
-            AuroraAudioSetCuesSuppressed(true);
-            AuroraDragMacroSetEnabled(false);
-            AuroraAudioSetCuesSuppressed(false);
-            AuroraAudioCue(AuroraSoundFeatureEditStyle, false);
-        }
-        else
-        {
-            g_editStyleActive = true; AuroraDragMacroSetEditStyleMode(true);
-            if (AuroraDragMacroMode() < 2)
-                AuroraDragMacroSetMode(2);
-            AuroraAudioSetCuesSuppressed(true);
-            AuroraDragMacroSetEnabled(true);
-            AuroraAudioSetCuesSuppressed(false);
-            AuroraAudioCue(AuroraSoundFeatureEditStyle, true);
-        }
-        AuroraRequestConfigSave();
-    }
+    AuroraEditStyleApplyPendingToggle();
 
     const bool enabled = AuroraDragMacroEnabled() && g_editStyleActive;
     const int mode = AuroraDragMacroMode();
@@ -7198,6 +7205,7 @@ static void AuroraDrawRapidEditPageBody(ImDrawList* draw, const ImRect& content)
 
     auto modeCard = [&](const ImRect& card, int mode, const char* title, int selectCode, bool enabledForMode)
     {
+        const int modeEdit = mode == 1 ? b.rapidResetEdit : b.rapidEdit;
         AuroraCard(draw, card, 0.74f, 16.f);
         ImGui::PushID(mode);
         ImGui::SetCursorScreenPos(card.Min);
@@ -7243,8 +7251,8 @@ static void AuroraDrawRapidEditPageBody(ImDrawList* draw, const ImRect& content)
             card.Min + ImVec2(pad, pad + 28.f), AuroraToneU32(0.88f), "Building Edit");
         draw->AddText(AuroraFont(small_font), aurora_font_body,
             card.Min + ImVec2(pad + 118.f, pad + 28.f),
-            b.rapidEdit > 0 ? AuroraToneU32(0.88f) : AuroraToneU32(0.80f),
-            b.rapidEdit > 0 ? AuroraUtilityBindName(b.rapidEdit).c_str() : "Click to set key");
+            modeEdit > 0 ? AuroraToneU32(0.88f) : AuroraToneU32(0.80f),
+            modeEdit > 0 ? AuroraUtilityBindName(modeEdit).c_str() : "Click to set key");
         draw->AddText(AuroraFont(small_font), aurora_font_body,
             card.Min + ImVec2(pad, pad + 52.f), AuroraToneU32(0.88f), "Select");
         draw->AddText(AuroraFont(small_font), aurora_font_body,
@@ -7270,8 +7278,11 @@ static void AuroraDrawRapidEditPageBody(ImDrawList* draw, const ImRect& content)
 
     const int selectSlot = selectedMode == 0 ? AuroraUtilityRapidSelectSlot()
         : AuroraUtilityRapidResetSelectSlot();
+    const int editSlot = selectedMode == 0 ? AuroraUtilityRapidEditSlot()
+        : AuroraUtilityRapidResetEditSlot();
     const int selectCode = selectedMode == 0 ? b.rapidSelect : b.rapidSelectFirst;
-    const std::string firstLabel = b.rapidEdit > 0 ? AuroraUtilityBindName(b.rapidEdit) : "Click to set key";
+    const int editCode = selectedMode == 0 ? b.rapidEdit : b.rapidResetEdit;
+    const std::string firstLabel = editCode > 0 ? AuroraUtilityBindName(editCode) : "Click to set key";
     const std::string secondLabel = selectCode > 0 ? AuroraUtilityBindName(selectCode) : "Click to set key";
     const float arrowGap = 62.f;
     const float chipAreaTop = y;
@@ -7305,7 +7316,7 @@ static void AuroraDrawRapidEditPageBody(ImDrawList* draw, const ImRect& content)
         if (ImGui::IsItemClicked())
             ImGui::OpenPopup("##rapidSlot");
         const float hover = AuroraHoverBlend("##rapidStepHover", hovered);
-        const int chipCode = action == 0 ? b.rapidEdit : (selectedMode == 0 ? b.rapidSelect : b.rapidSelectFirst);
+        const int chipCode = action == 0 ? editCode : (selectedMode == 0 ? b.rapidSelect : b.rapidSelectFirst);
         const bool chipConflict = !missing && AuroraBindCodeConflict(chipCode);
         draw->AddRectFilled(chip.Min, chip.Max,
             chipConflict ? ImGui::GetColorU32(ImVec4(0.27f, 0.27f, 0.27f, 0.62f))
@@ -7324,7 +7335,7 @@ static void AuroraDrawRapidEditPageBody(ImDrawList* draw, const ImRect& content)
                 : AuroraToneU32(0.84f), fitted.c_str());
         {
             const int row = action == 0 ? 6 : 5;
-            const int current = action == 0 ? AuroraUtilityRapidEditSlot() : selectSlot;
+            const int current = action == 0 ? editSlot : selectSlot;
             std::vector<std::string> slotLabels;
             std::vector<bool> slotConflicts;
             for (int slot = 0; slot < 2; ++slot)
@@ -7338,7 +7349,12 @@ static void AuroraDrawRapidEditPageBody(ImDrawList* draw, const ImRect& content)
             if (AuroraDrawBindSlotSelector("##rapidSlot", slotLabels, slotConflicts, current, &chosen))
             {
                 if (action == 0)
-                    AuroraUtilitySetRapidEditSlot(chosen);
+                {
+                    if (selectedMode == 0)
+                        AuroraUtilitySetRapidEditSlot(chosen);
+                    else
+                        AuroraUtilitySetRapidResetEditSlot(chosen);
+                }
                 else if (selectedMode == 0)
                     AuroraUtilitySetRapidSelectSlot(chosen);
                 else
@@ -7386,7 +7402,7 @@ static void AuroraDrawRapidEditPageBody(ImDrawList* draw, const ImRect& content)
     const float summaryRowH = ImMax(44.f, (summaryCard.Max.y - pad - 18.f - summaryTopRow) / 3.f);
     const char* summaryLabels[4] = { "Trigger", "Action", "Edit key", "Select key" };
     const std::string summaryValues[4] = {
-        "Building Edit", selectedMode == 0 ? "Select" : "Select First", firstLabel, secondLabel };
+        selectedMode == 0 ? "Building Edit" : "Reset Building Edit", selectedMode == 0 ? "Select" : "Select First", firstLabel, secondLabel };
     for (int row = 0; row < 4; ++row)
     {
         const float rowY = summaryTopRow + summaryRowH * static_cast<float>(row);
@@ -7470,9 +7486,7 @@ static void AuroraDrawPickupPageBody(ImDrawList* draw, const ImRect& content)
     y += 32.f + 14.f;
     if (missing)
     {
-        draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_caption, ImVec2(x, y),
-            ImGui::GetColorU32(ImVec4(0.66f, 0.66f, 0.66f, 0.92f)),
-            "Set Interact in Keybinds before enabling Pickup.");
+        
         y += 22.f;
     }
 
@@ -7481,7 +7495,7 @@ static void AuroraDrawPickupPageBody(ImDrawList* draw, const ImRect& content)
         AuroraToneU32(0.86f), "Sequence");
     y += 34.f;
 
-    float delay = static_cast<float>(AuroraUtilityPickupDelayTenths());
+    float delay = static_cast<float>(AuroraUtilityPickupDelayTenths()) / 10.f;
     const float previousDelay = delay;
     const float chipTop = y;
     const float sliderY = card.Max.y - pad - 54.f;
@@ -7531,11 +7545,11 @@ static void AuroraDrawPickupPageBody(ImDrawList* draw, const ImRect& content)
         }
     }
     AuroraCrosshairSliderRow(draw, "##pickupDelay", "Delay between taps", &delay,
-        0.f, 2500.f, "%.1f ms", x, sliderY, w,
+        0.f, 250.f, "%.1f ms", x, sliderY, w,
         "Wait after each Interact tap in 0.1 ms steps. 0.1 ms is as fast as possible.");
     if (delay != previousDelay)
     {
-        const int value = static_cast<int>(std::lround(delay));
+        const int value = static_cast<int>(std::lround(delay * 10.f));
         AuroraUtilitySetPickupDelayTenths(value);
         AuroraRequestConfigSave();
     }
@@ -7726,9 +7740,7 @@ static void AuroraDrawAutoBuildPageBody(ImDrawList* draw, const ImRect& content)
     }
     else if (outputWarning)
     {
-        draw->AddText(AuroraFont(aurora_tiny_font), aurora_font_caption, ImVec2(x, y),
-            ImGui::GetColorU32(ImVec4(0.66f, 0.66f, 0.66f, 0.92f)),
-            "Choose a Place Building bind that is assigned in Keybinds.");
+        
     }
     else if (conflictWarning)
     {
@@ -7741,7 +7753,7 @@ static void AuroraDrawAutoBuildPageBody(ImDrawList* draw, const ImRect& content)
         trigger > 0 ? triggerLabel : "Click to set key",
         b.autoBuild > 0 ? AuroraUtilityBindName(b.autoBuild) : "Click to set key"
     };
-    bool autoMissing[2] = { false, false };
+    bool autoMissing[2] = { trigger <= 0, b.autoBuild <= 0 };
     AuroraDrawSequenceEditorCard(draw, editorRect, AuroraSeqAutoBuild,
         autoSteps, 2, autoMissing, nullptr);
 }
@@ -8041,7 +8053,7 @@ static void AuroraDrawWallRetakePageBody(ImDrawList* draw, const ImRect& content
         // Round 23: two rows of tiles share the card height with equal top,
         // middle and bottom breathing room.
         const float rowGap = ImClamp(areaH * 0.08f, 12.f, 24.f);
-        tileHeight = ImClamp((areaH - rowGap) * 0.5f, 86.f, 150.f);
+        tileHeight = ImClamp((areaH - rowGap) * 0.5f, 86.f, 112.f);
         rowStep = tileHeight + rowGap;
         const float blockH = tileHeight * 2.f + rowGap;
         seqTop = areaTop + ImMax(0.f, (areaH - blockH) * 0.5f);

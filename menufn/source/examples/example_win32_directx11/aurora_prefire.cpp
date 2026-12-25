@@ -25,6 +25,9 @@ void AuroraRequestConfigSave();
 #include <string>
 #include <vector>
 
+int AuroraWallAnalyzerHotkey();
+void AuroraHotkeyLabelFor(char* buffer, int size, int vk, int mods);
+
 namespace {
 
 pm::AppConfig g_config;
@@ -37,6 +40,13 @@ pm::PrefireStatusOverlay g_statusOverlay;
 // ---------------------------------------------------------------------------
 // Wall Color Analyzer state. All screen sampling stays in this file.
 // ---------------------------------------------------------------------------
+static std::string WallHotkeyText()
+{
+    char buffer[64] = {};
+    AuroraHotkeyLabelFor(buffer, sizeof(buffer), AuroraWallAnalyzerHotkey(), 0);
+    return buffer[0] ? std::string(buffer) : std::string("F1");
+}
+
 const char* kWallPromptFirst = "Place a wall, put the box around the wall, then press F1 to scan.";
 const char* kWallPromptFirstOk = "1/2 done. Now hit the wall 1 time.";
 const char* kWallPromptSecond = "Hit the wall once, put the box around the wall, then press F1 to scan.";
@@ -879,7 +889,7 @@ void AuroraPrefireWallScan()
         AuroraPrefireWallOnHotkey();
         return;
     }
-    if (g_wall.stage == 1 || g_wall.stage == 4 || g_wall.stage == 3)
+    if (g_wall.stage == 1 || g_wall.stage == 4 || g_wall.stage == 3 || g_wall.stage == 6)
         AuroraPrefireWallOnHotkey();
 }
 
@@ -967,15 +977,15 @@ AuroraWallAnalyzerView AuroraPrefireWallGetView()
                 view.patch[y][x][c] = g_wall.patch[y][x][c];
     view.wallDetected = g_config.target[0].set && g_config.target[1].set;
     if (g_wall.failed)
-        view.prompt = kWallPromptFailed;
+        view.prompt = "Not found. Move the box onto the wall and press " + WallHotkeyText() + " again.";
     else if (g_wall.stage == 1)
-        view.prompt = kWallPromptFirst;
+        view.prompt = "Place a wall, put the box around the wall, then press " + WallHotkeyText() + " to scan.";
     else if (g_wall.stage == 2 || g_wall.stage == 5)
         view.prompt = kWallPromptAnalyzing;
     else if (g_wall.stage == 3)
         view.prompt = kWallPromptFirstOk;
     else if (g_wall.stage == 4)
-        view.prompt = kWallPromptSecond;
+        view.prompt = "Hit the wall once, put the box around the wall, then press " + WallHotkeyText() + " to scan.";
     else if (g_wall.stage == 6)
         view.prompt = kWallPromptDone;
     return view;

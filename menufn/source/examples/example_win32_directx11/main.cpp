@@ -1452,6 +1452,7 @@ int AuroraGlobalHotkeyGet(int kind)
     case AuroraHotkeyKindPrefire: return aurora_prefire_hotkey_vk;
     case AuroraHotkeyKindPrefireBox: return aurora_prefire_box_hotkey_vk;
     case AuroraHotkeyKindPrefireOverlay: return aurora_prefire_overlay_hotkey_vk;
+    case AuroraHotkeyKindWall: return aurora_wall_analyzer_hotkey_vk;
     case AuroraHotkeyKindSuspend: return aurora_suspend_hotkey_vk;
     default: return 0;
     }
@@ -1486,6 +1487,10 @@ void AuroraGlobalHotkeyAssign(int kind, int virtualKey)
     case AuroraHotkeyKindPrefireOverlay:
         AuroraPrefireOverlayHotkeySet(vk);
         return;
+    case AuroraHotkeyKindWall:
+        aurora_wall_analyzer_hotkey_vk = vk;
+        AuroraRegisterWallHotkey(g_hwnd);
+        break;
     case AuroraHotkeyKindSuspend:
         aurora_suspend_hotkey_vk = vk;
         AuroraRegisterSuspendHotkey(g_hwnd);
@@ -1857,7 +1862,12 @@ static void AuroraFinishCloseAction(HWND hwnd, int action)
             SWP_NOZORDER | SWP_NOACTIVATE);
     }
     if (action == 1)
-        AuroraHideToTray(hwnd, true);
+    {
+        // Round 26: close action "Minimize" minimizes to the taskbar.
+        AuroraTrayRemove();
+        AuroraSetTaskbarButton(hwnd, !aurora_hide_from_taskbar);
+        ::ShowWindow(hwnd, SW_MINIMIZE);
+    }
     else if (action == 2)
         AuroraHideToTray(hwnd, false);
     else if (action == 3)
@@ -2032,11 +2042,13 @@ static LRESULT WINAPI WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         if (wParam == 2)
         {
             aurora_crosshair_overlay_enabled = !aurora_crosshair_overlay_enabled;
+            AuroraRequestConfigSave();
             return 0;
         }
         if (wParam == 3)
         {
             AuroraPrefireToggleEnabled();
+            AuroraRequestConfigSave();
             return 0;
         }
         if (wParam == 4)
@@ -3120,6 +3132,7 @@ static const char* kAuroraProfileBlockedKeys[] = {
     "keybinds", "hotkey", "suspendHotkey", "wallHotkey", "crosshairHotkey",
     "dragHotkeys", "dragPrefixDelay", "dragCycleEnabled", "dragCycleCount", "dragCycleModes", "utilityHotkeys", "pickupTrigger", "autoBuildTrigger",
     "wallActivation", "wallShoot", "prefireClickKey", "prefireComboKey",
+    "dragPrefixSlot", "rapidEditSlot", "rapidSelectSlot", "rapidResetEditSlot", "rapidResetSelectSlot", "autoBuildSlot", "wallBuildSlot", "wallWallSlot",
     "prefireHotkey", "prefireBoxHotkey", "prefireOverlayHotkey",
     "dragTriggerSlot", "dragConfirmSlot", "tab", "size", "pos", "crosshairActive", "settingsSection"
 };
@@ -3180,17 +3193,18 @@ std::string AuroraSanitizeProfileName(const std::string& name)
         clean.pop_back();
     if (clean.size() > 48)
         clean.resize(48);
-    if (clean.empty())
-        clean = "Profile";
     return clean;
 }
 
 bool AuroraWriteProfileFile(const std::string& name, const std::string& text)
 {
+    const std::string safeName = AuroraSanitizeProfileName(name);
+    if (safeName.empty())
+        return false;
     std::error_code error;
     std::filesystem::create_directories(AuroraProfileDirectory(), error);
     const std::filesystem::path path =
-        std::filesystem::path(AuroraProfileDirectory()) / (AuroraSanitizeProfileName(name) + ".aurora");
+        std::filesystem::path(AuroraProfileDirectory()) / (safeName + ".aurora");
     std::ofstream file(path, std::ios::binary | std::ios::trunc);
     if (!file)
         return false;
@@ -6000,6 +6014,27 @@ int main(int, char**)
             }
         }
 
+        // Round 26: the Edit Style hotkey works on every page, and a hidden
+        // window only runs the overlay ticks before it waits again.
+        AuroraEditStyleApplyPendingToggle();
+        if (::IsIconic(hwnd) || !::IsWindowVisible(hwnd))
+        {
+            static bool hiddenBindsSynced = false;
+            if (!hiddenBindsSynced)
+            {
+                hiddenBindsSynced = true;
+                AuroraSyncDragMacroBinds();
+                AuroraSyncUtilityBinds();
+            }
+            AuroraAudioSetMuted(true);
+            AuroraSystemMonitorSetIdle(true);
+            AuroraUpdaterSetVisible(false);
+            AuroraCrosshairOverlayTick();
+            AuroraPrefireOverlayTick();
+            AuroraPrefireWallTick();
+            ::MsgWaitForMultipleObjectsEx(0, nullptr, 1000, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+            continue;
+        }
         AuroraUpdateWindowAnimation(hwnd);
         AuroraCrosshairOverlayTick();
         AuroraPrefireOverlayTick();
@@ -6368,7 +6403,7 @@ int main(int, char**)
                 else
                 {
                     ::ShowWindow(hwnd, SW_MINIMIZE);
-                    AuroraSetTaskbarButton(hwnd, true);
+                    AuroraSetTaskbarButton(hwnd, !aurora_hide_from_taskbar);
                 }
             }
             if (AuroraWindowButton("##AuroraClose", closeRect, "x", true))

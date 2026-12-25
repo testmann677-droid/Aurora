@@ -154,6 +154,7 @@ void AuroraBeginHotkeyRecording();
 void AuroraCancelHotkeyRecording();
 void AuroraHotkeyLabel(char* buffer, int size);
 void AuroraHotkeyLabelFor(char* buffer, int size, int vk, int mods);
+void AuroraEditStyleApplyPendingToggle();
 void AuroraCrosshairHotkeyLabel(char* buffer, int size);
 void AuroraPrefireHotkeyLabel(char* buffer, int size);
 void AuroraBeginPrefireHotkeyRecording();

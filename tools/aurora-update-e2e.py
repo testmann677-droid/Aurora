@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Round 25: end-to-end proof of the silent auto updater.
+"""Round 26: end-to-end proof of the silent auto updater.
 
 Runs the real Aurora exe in --update-test mode against a local HTTP server
 that serves a fake aurora-latest release (same JSON shape as GitHub):
@@ -84,8 +84,8 @@ def main():
                     "tag_name": "aurora-latest",
                     "assets": [
                         {"name": "aurora-round23.exe", "browser_download_url": base + "/aurora-round23.exe"},
-                        {"name": "aurora-round26.exe", "browser_download_url": base + "/aurora-round26.exe"},
-                        {"name": "aurora-round26.exe.sha256", "browser_download_url": base + "/aurora-round26.exe.sha256"},
+                        {"name": "aurora-round27.exe", "browser_download_url": base + "/aurora-round27.exe"},
+                        {"name": "aurora-round27.exe.sha256", "browser_download_url": base + "/aurora-round27.exe.sha256"},
                     ],
                 }
                 body = json.dumps(payload).encode("utf-8")
@@ -94,14 +94,14 @@ def main():
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
-            elif self.path == "/files/aurora-round26.exe":
+            elif self.path == "/files/aurora-round27.exe":
                 self.send_response(200)
                 self.send_header("Content-Type", "application/octet-stream")
                 self.send_header("Content-Length", str(len(new_exe_bytes)))
                 self.end_headers()
                 self.wfile.write(new_exe_bytes)
-            elif self.path == "/files/aurora-round26.exe.sha256":
-                text = "%s  aurora-round26.exe\n" % (bad_hash if getattr(self.server, "bad_sha", False) else good_hash)
+            elif self.path == "/files/aurora-round27.exe.sha256":
+                text = "%s  aurora-round27.exe\n" % (bad_hash if getattr(self.server, "bad_sha", False) else good_hash)
                 body = text.encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/plain")
@@ -121,7 +121,7 @@ def main():
     def make_app_folder(name):
         folder = os.path.join(root, name)
         os.makedirs(folder, exist_ok=True)
-        target = os.path.join(folder, "aurora-round26.exe")
+        target = os.path.join(folder, "aurora-round27.exe")
         shutil.copyfile(source_exe, target)
         with open(os.path.join(folder, "aurora_config.ini"), "w", encoding="utf-8") as f:
             f.write("version 13\nsentinel keep my settings 4242\n")
@@ -144,7 +144,7 @@ def main():
             "profile sentinel 777" in open(os.path.join(folder, "profiles", "Main.aurora"), encoding="utf-8").read()
         print("success case: exit=%d marker=%r replaced=%s config=%s profile=%s" % (
             code, marker_text.strip(), replaced_ok, config_ok, profile_ok))
-        if code != 0 or not marker_ok or "Round 25" not in marker_text or not replaced_ok or not config_ok or not profile_ok:
+        if code != 0 or not marker_ok or "Round 26" not in marker_text or not replaced_ok or not config_ok or not profile_ok:
             failures.append("success case failed: " + output[-500:])
         if any("error" in output.lower() and "update-test" not in output.lower() for _ in [0]):
             pass
