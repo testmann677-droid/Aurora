@@ -79,7 +79,8 @@ float AuroraHoverBlend(const char* id, bool hovered)
 
 ImVec4 AuroraRunningTone()
 {
-    return ImVec4(0.36f, 0.86f, 0.52f, 1.f);
+    // Round 27: one white/grey status tone, no green fill.
+    return ImVec4(0.93f, 0.93f, 0.95f, 1.f);
 }
 
 ImVec4 AuroraPausedTone()
@@ -5845,8 +5846,8 @@ void AuroraEditStyleApplyPendingToggle()
 
 static ImVec4 AuroraSoftGreen()
 {
-    // Selected styles, active toggles and highlights follow the live accent.
-    return ImLerp(AuroraAccentTone(), ImVec4(0.78f, 0.78f, 0.80f, 1.f), 0.12f);
+    // Round 27: white/grey status tone, no green fill.
+    return ImVec4(0.93f, 0.93f, 0.95f, 1.f);
 }
 
 static void AuroraDrawEditStylePageBody(ImDrawList* draw, const ImRect& content)
@@ -7294,7 +7295,7 @@ static void AuroraDrawRapidEditPageBody(ImDrawList* draw, const ImRect& content)
     const float chipAreaTop = y;
     const float chipAreaBottom = settingsCard.Max.y - pad - 36.f - 16.f;
     const float chipAreaH = ImMax(52.f, chipAreaBottom - chipAreaTop);
-    const float chipHeight = ImClamp(chipAreaH - 80.f, 52.f, 220.f);
+    const float chipHeight = ImClamp(chipAreaH - 80.f, 52.f, 72.f);
     const float chipMax = ImMax(84.f, (w - arrowGap) * 0.5f);
     y = chipAreaTop + ImMax(0.f, (chipAreaH - chipHeight) * 0.5f);
     float cursorX = x;
@@ -7506,7 +7507,7 @@ static void AuroraDrawPickupPageBody(ImDrawList* draw, const ImRect& content)
     const float chipTop = y;
     const float sliderY = card.Max.y - pad - 54.f;
     const float tileAvail = ImMax(104.f, sliderY - 14.f - chipTop);
-    const float chipH = ImClamp(tileAvail * 0.75f, 104.f, 144.f);
+    const float chipH = ImClamp(tileAvail * 0.55f, 72.f, 88.f);
     const float tileTop = chipTop + (tileAvail - chipH) * 0.5f;
     const float chipGap = narrow ? 56.f : 64.f;
     const float chipW = ImMax(48.f, (w - chipGap * (visibleSteps - 1)) / visibleSteps);
