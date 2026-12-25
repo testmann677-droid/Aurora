@@ -6552,6 +6552,21 @@ int main(int, char**)
         ++g_framesRendered;
         g_pSwapChain->Present(1, 0);
         ++g_presentsRendered;
+        if (!g_captureMode && !g_perfProbe)
+        {
+            // Round 28: pace the visible menu to at most 50 frames per second.
+            // This cuts CPU while the menu is open and keeps it smooth. The
+            // hidden fast path never reaches this loop.
+            static double lastPresentAt = 0.0;
+            const double presentClock = ImGui::GetTime();
+            if (lastPresentAt > 0.0)
+            {
+                const double spare = 0.020 - (presentClock - lastPresentAt);
+                if (spare > 0.0005)
+                    ::Sleep(static_cast<DWORD>(spare * 1000.0));
+            }
+            lastPresentAt = ImGui::GetTime();
+        }
         if (!g_captureMode && !g_perfProbe && AuroraUpdaterShouldExitNow())
             done = true;
         if (done)
