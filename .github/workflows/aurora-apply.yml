@@ -22,7 +22,8 @@ jobs:
           echo "direct link: $DL"
           test -n "$DL"
           curl -sL -A "Mozilla/5.0" "https://tmpfiles.org$DL" -o /tmp/payload.tar.gz
-          tar -tzf /tmp/payload.tar.gz | head -8
+          tar -tzf /tmp/payload.tar.gz > /tmp/payload-list.txt
+          wc -l /tmp/payload-list.txt
       - name: Apply payload and push
         run: |
           set -euo pipefail
