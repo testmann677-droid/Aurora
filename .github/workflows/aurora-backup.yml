@@ -1,0 +1,18 @@
+name: Aurora backup tag
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create backup tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a backup-2026-12-25-0100 -m "Backup before round 24 changes"
+          git push origin backup-2026-12-25-0100
