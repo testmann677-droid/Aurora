@@ -1,0 +1,19 @@
+Aurora round 26 ratings - judged by the assistant from the fresh round 26 screenshots (full 1280x760, mid 1024x720, narrow 900x680)
+Home 8.7
+Drag Edit 8.7
+Rapid Edit 8.7
+Edit Style 8.6
+Pickup 8.8
+Auto Build 8.6
+Wall Retake 8.6
+Prefire 8.8
+Crosshairs 8.7
+Keybinds (Bindings) 8.7
+Keybinds (Hotkeys) 8.7
+Settings General 8.7
+Settings Window 8.8
+Settings Configs 8.5
+Settings Updates 8.6
+Wall Analyzer 8.8
+Popups 8.7
+Average 8.69 (round 25: 8.81 reported, not judged by the assistant)
