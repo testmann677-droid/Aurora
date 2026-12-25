@@ -1,0 +1,25 @@
+Aurora round 29: own ratings from fresh round 29 screenshots
+
+Sizes: 1280x760 (full), 1024x720 (mid), 900x680 (narrow). One rating per tab for all three sizes.
+
+Tab                       Rating  Notes (remaining flaws)
+Home                      9.0     Active macros card keeps some space above the tiles at full; 0% gauge rings are faint.
+Drag Edit                 9.0     Sequence card sits close to the footer at narrow (same as round 28).
+Rapid Edit                9.1     Transition badges stay compact at 13 px.
+Edit Style                9.0     Building edit key box is narrow; card stack has space above at full.
+Pickup                    9.1     Timing card sits close to the footer at narrow (same as round 28).
+Auto Build                9.0     Sequence card keeps a fixed 200 px height at full.
+Wall Retake               9.1     Cards float with space above at full.
+Prefire                   9.0     Trigger rows spread wide at full.
+Crosshairs                9.1     Style tiles now show icon above label; Color and Outline share one clean row; MONITOR below the fold at mid and narrow (scroll).
+Keybinds Bindings         9.0     Chips now start 16 px after the label and read as one line; chips are wide at full.
+Keybinds Hotkeys          9.0     Keyboard block keeps space above and below at full.
+Settings General          9.0     List ends on the last full row with no ghost row; scrollbar thumb visible at right.
+Settings Window           9.1     Clean bottom, no soft fade line; hotkey chips span the card.
+Settings Configs          9.0     Scrollbar shows even when the list fits (trailing spacer); tiles hollow at full.
+Settings Updates          9.0     Card is content sized and centred; values stay right aligned at full.
+Wall Analyzer             9.0     Prompt line slightly dimmer than the title; popup height changes while scanning.
+
+Average: 9.03  Lowest: 9.0  (round 28: 9.02, lowest 8.9)
+
+Swarm: 80 reports, 5 agents for each of the 16 tabs, sent in waves of 10. Each agent looked at the round 28 screenshots and source, rated 1-10, listed flaws and 3 improvements. Agents scored Crosshairs 8.3-8.9 (tile icon and name overlap, Color swatch over the Opacity plus button), Settings General 8.7-8.9 (soft cut and ghost row), Settings Updates 8.8-9.0 (card pinned at top, empty page below) and Keybinds Bindings 8.8-9.0 (wide label gap). All four were fixed in round 29.
