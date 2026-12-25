@@ -1,0 +1,21 @@
+name: Aurora round 29 backup tag
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create and push backup tag
+        run: |
+          set -euo pipefail
+          git tag backup-2026-12-25-0605 HEAD
+          git push origin backup-2026-12-25-0605
